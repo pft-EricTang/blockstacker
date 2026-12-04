@@ -26,9 +26,9 @@ h1{margin:4px 0 6px;font-size:28px}
 <header><b>尾牙競賽 · 2V2 PRACTICE</b><span>非官方練習頁 Unofficial</span></header>
 <div class="wrap">
   <div class="eyebrow">1–4 PLAYERS · 2V2 TEAMS · SEPARATE BOARDS · 3 MIN</div>
-  <h1>合作 / 2v2 疊方塊</h1>
-  <p class="sub">每位玩家各有自己的畫面與盤面，同時開始、同一個 3 分鐘倒數。2 人＝合作（分數相加）；4 人＝2v2（P1+P2 對 P3+P4，隊伍分數相加比高下）。Everyone has their own board. 2 players = co-op; 4 players = 2v2 team battle.</p>
-  <div class="notice">需使用電腦鍵盤。連線：按「建立房間」，把同一個邀請連結傳給其他人（最多共 4 人），點開就會自動加入，不用登入。Desktop keyboard required. Click “Create room” and send the same invite link to up to 3 others — no sign-in.</div>
+  <h1>疊方塊 Block Stacker</h1>
+  <p class="sub">鍵盤小遊戲，一局 3 分鐘，每人有自己的盤面。<b>① 選人數 → ② 選玩法 → ③ 開始</b>。Keyboard game, 3 minutes: pick players → pick mode → start.</p>
+  <div class="notice">需使用電腦鍵盤（操作說明在頁面下方）。Desktop keyboard required — controls are listed at the bottom of the page.</div>
 
 <style>
 .lobby{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -41,13 +41,21 @@ h1{margin:4px 0 6px;font-size:28px}
 .lmsg{flex-basis:100%;font-size:12px;color:var(--mut)}
 .inv{flex-basis:100%;display:flex;gap:8px}.inv input{flex:1;width:auto;text-transform:none;letter-spacing:0;font-size:12px}
 </style>
+  <div id="step1">
+    <div class="stp">① 你要怎麼玩？ How do you play?</div>
+    <div class="tiles">
+      <button class="tile sel" id="tSolo"><b>🧍 單人 Solo</b><small>自己玩，不用連線。可以練習、單挑魔王、或 PvE 闖關。</small></button>
+      <button class="tile" id="tMulti"><b>👥 多人連線 Multiplayer（最多 4 人）</b><small>建立房間後把邀請連結傳給朋友，點開就加入。2 人合作、3–4 人 2v2 或一起打魔王。</small></button>
+    </div>
+    <div class="stephint" id="stepHint"></div>
+  </div>
   <div class="lobby">
     <b style="font-size:14px">暱稱 Name</b>
     <input id="nick" maxlength="12" placeholder="你的名字 name" aria-label="nickname" autocomplete="off">
-    <b style="font-size:14px">房間 Room</b>
-    <input id="code" maxlength="12" placeholder="代碼 code" aria-label="room code">
+    <span id="roomCtl" style="display:contents"><b style="font-size:14px">房間 Room</b>
+    <input id="code" maxlength="12" placeholder="代碼 code（朋友給你的）" aria-label="room code">
     <button id="joinBtn">進入 Join</button>
-    <button id="createBtn" class="pri" style="padding:8px 14px">建立房間 Create room</button>
+    <button id="createBtn" class="pri" style="padding:8px 14px">建立房間 Create room</button></span>
     <button id="leaveBtn" class="hidden">離開 Leave</button>
     <div class="chips" id="chips"></div>
     <div class="inv hidden" id="inv"><input id="invLink" readonly aria-label="invite link"><button id="copyBtn">複製邀請連結 Copy invite link</button></div>
@@ -56,7 +64,17 @@ h1{margin:4px 0 6px;font-size:28px}
 
 <style>
 .hidden{display:none!important}
-.mb{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.mb{margin-bottom:12px;font-size:13px}
+.stp{font-weight:700;font-size:14px;margin:4px 0 8px}.stp span{font-weight:400;color:var(--mut);font-size:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile,.mcard{text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;line-height:1.45}
+.tile b,.mcard b{display:block;font-size:15px;margin-bottom:3px}.tile small,.mcard small{display:block;color:var(--mut);font-size:12px}
+.tile.sel,.mcard.sel{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,93,143,.22)}
+.mcard.dis{cursor:default;opacity:.7}
+.stephint{font-size:13px;color:var(--acc2);margin:0 0 10px;min-height:18px}
+.goRow{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}#goHint{font-size:13px;color:var(--mut)}
+@media (max-width:720px){.tiles,.modes{grid-template-columns:1fr}}
 .boss{display:flex;gap:14px;align-items:center}.bmain{flex:1;min-width:0}
 .boss{background:var(--panel);border:2px solid #ff5d5d;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .bhead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.bhead b{font-size:17px;color:#ff8a8a}.bhead span{font-size:13px;color:var(--mut)}
@@ -76,7 +94,7 @@ h1{margin:4px 0 6px;font-size:28px}
 #vsA i{background:var(--p1)}#vsB i{background:var(--p2)}.vrow span{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
 #vsSk{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:12px}.sk{opacity:.45}.sk.ok{opacity:1;color:#ffd93d;font-weight:700}
 #vsMsg{font-size:13px;min-height:18px;color:#ffd93d;font-weight:700}
-body.playing header,body.playing .eyebrow,body.playing h1,body.playing .sub,body.playing .notice,body.playing .lobby,body.playing .mb,body.playing .tp,body.playing .tables,body.playing .status{display:none!important}
+body.playing header,body.playing .eyebrow,body.playing h1,body.playing .sub,body.playing .notice,body.playing .lobby,body.playing #step1,body.playing .mb,body.playing .tp,body.playing .tables,body.playing .status{display:none!important}
 body.playing .wrap{max-width:1500px;padding:4px 10px 8px}
 body.playing .boss{padding:6px 10px;margin-bottom:6px;gap:10px}
 body.playing .boss canvas{width:66px;height:54px}
@@ -144,7 +162,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
 .ov p{margin:0;font-size:13px;color:#c5cbe0;max-width:420px}
 .status{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 4px;min-height:20px}
 </style>
-  <div class="mb hidden" id="mb"><button id="modeBtn">模式：一般 Normal</button><span id="modeTx"></span></div>
+  <div class="mb hidden" id="mb">
+    <div class="stp">② 選玩法 Pick a mode <span id="modeTx"></span></div>
+    <div class="modes">
+      <button class="mcard sel" id="mdN"><b>🎯 一般 Normal</b><small>單人：純練習刷分。<br>2 人：合作，分數相加。<br>3–4 人：2v2 對戰，用 1–4 技能陷害對手。</small></button>
+      <button class="mcard" id="mdB"><b>👾 Boss 單挑</b><small>全隊合力打倒一隻大魔王，消行就是攻擊。集滿能量按 Q 必殺。<br>單人、多人都能玩。</small></button>
+      <button class="mcard" id="mdP"><b>🏆 PvE 闖關</b><small>連打 3 隻魔王，每過一關選一項強化並加時 30 秒。<br>單人、多人都能玩。</small></button>
+    </div>
+    <div class="goRow"><button class="pri" id="goBtn">③ ▶ 開始遊戲 Start</button><span id="goHint"></span></div>
+  </div>
   <div id="hud"><div class="boss hidden" id="boss"><canvas id="bossCv" width="132" height="108"></canvas><div class="bmain">
     <div class="bhead"><b id="bossName">👾 巨塊魔王 TETRO-TITAN</b><span id="bossPh"></span><span id="bossHpTx"></span></div>
     <div class="bbar"><i id="bossFill"></i><u style="left:70%"></u><u style="left:40%"></u></div>
@@ -252,7 +278,7 @@ let NET=INART?'none':'peer',room=null,rm0=null,fake={},roles={};
 let rm=null,role='solo',mySlot=0,hostSnap=null,actId=0,acts=[],heldStr='',lastAct={},hardDrop=true;
 let peer=null,hostConn=null,guests=[],connTimer=0;
 const lastToast=[-1,-1,-1,-1],toastT=[0,0,0,0];
-let campaign=false,bossMode=false,hostTeam=0,teamNames=['',''],cmdId=0,cmds=[],tpSig='';
+let multi=false,campaign=false,bossMode=false,hostTeam=0,teamNames=['',''],cmdId=0,cmds=[],tpSig='';
 const countTeam=(t,except)=>{let n=(except!=='host'&&hostTeam===t)?1:0;guests.forEach(c=>{if(c.open&&c.slot>=1&&c!==except&&c.team===t)n++});return n};
 const canTeam=(who,t)=>countTeam(t,who)<2;
 function seatList(){
@@ -308,7 +334,11 @@ function feedPartner(i,pr){
 }
 function curNp(){return role==='host'?nPlayers():(hostSnap?hostSnap.np:Math.max(1,mySlot+1))}
 function lobbyUI(){
-  const inr=!!rm;
+  const inr=!!rm,mu=multi||inr;
+  if(!mu)$('lmsg').textContent='';
+  $('roomCtl').classList.toggle('hidden',!mu);$('chips').classList.toggle('hidden',!mu);
+  $('tSolo').classList.toggle('sel',!mu);$('tMulti').classList.toggle('sel',mu);
+  $('stepHint').textContent=mu?(inr?'你在房間裡了：把下方邀請連結傳給朋友，等大家按「準備」。':'👉 輸入暱稱 → 按「建立房間」→ 把邀請連結傳給朋友（最多 4 人）。朋友給你連結就直接點開。'):'👉 單人：直接在下面選玩法，按「開始遊戲」。要和朋友玩就改選「多人連線」。';
   $('joinBtn').classList.toggle('hidden',inr);$('createBtn').classList.toggle('hidden',inr);$('code').disabled=inr;
   $('leaveBtn').classList.toggle('hidden',!inr);$('inv').classList.toggle('hidden',!inr);
   if(inr)$('invLink').value=inviteLink();
@@ -451,7 +481,11 @@ function pickTeam(t){
   if(isHost()){if(rm&&!gameActive()&&canTeam('host',t)){hostTeam=t;lobbyUI();paint()}}
   else if(role==='guest')sendCmd('team',t);
 }
-$('modeBtn').onclick=e=>{e.currentTarget.blur();if(isHost()&&!gameActive()){if(!bossMode){bossMode=true;campaign=false}else if(!campaign)campaign=true;else{bossMode=false;campaign=false}lobbyUI();paint()}};
+function setMode(n){if(!isHost()||gameActive())return;bossMode=n>=1;campaign=n===2;lobbyUI();paint()}
+$('mdN').onclick=e=>{e.currentTarget.blur();setMode(0)};$('mdB').onclick=e=>{e.currentTarget.blur();setMode(1)};$('mdP').onclick=e=>{e.currentTarget.blur();setMode(2)};
+$('tMulti').onclick=e=>{e.currentTarget.blur();multi=true;lobbyUI()};
+$('tSolo').onclick=e=>{e.currentTarget.blur();if(rm){setMsg('要回到單人，請先按「離開 Leave」。 Press Leave first to go back to solo.');return}multi=false;lobbyUI()};
+$('goBtn').onclick=e=>{e.currentTarget.blur();if(S&&S.state==='pause')togglePause();else startGame()};
 $('tp').addEventListener('click',e=>{const b=e.target.closest('.swp');if(b){b.blur();swapWith(+b.dataset.seat)}});
 $('jtA').onclick=e=>{e.currentTarget.blur();pickTeam(0)};
 $('jtB').onclick=e=>{e.currentTarget.blur();pickTeam(1)};
@@ -1018,9 +1052,11 @@ let lastBh=-1;
 function renderBoss(sn){fxSync(sn);
   const lobby=sn.s==='idle'||sn.s==='over';
   $('mb').classList.toggle('hidden',!(lobby&&role!=='pending'&&role!=='spec'));
-  $('modeBtn').classList.toggle('hidden',!isHost());
-  $('modeBtn').textContent=sn.cg?'模式：PvE 闖關（3 關魔王）🏆 點擊切換':sn.bm?'模式：Boss 單挑 👾 點擊切換':'模式：一般 Normal 點擊切換';
-  $('modeTx').textContent=isHost()?(sn.cg?'連打 3 隻魔王，每關後選一項強化；每過一關 +30 秒':sn.bm?'打倒一隻大魔王':''):(sn.cg?'主機選擇：PvE 闖關':sn.bm?'主機選擇：Boss 單挑':'主機選擇：一般模式');
+  const cur=sn.cg?2:sn.bm?1:0;
+  ['mdN','mdB','mdP'].forEach((id,k)=>{const e=$(id);e.classList.toggle('sel',k===cur);e.classList.toggle('dis',!isHost())});
+  $('modeTx').textContent=isHost()?'':'— 由主機選擇，你只要按「準備」';
+  $('goBtn').classList.toggle('hidden',!isHost());
+  $('goHint').textContent=!isHost()?'':rm?(sn.wt&&sn.wt.length?'等待玩家按「準備」：'+sn.wt.join('、'):'全員已準備，可以開始。'):'單人：按下去就開始。'
   const bs=sn.bs,show=!!sn.bm&&!!bs&&sn.s!=='wait';
   $('boss').classList.toggle('hidden',!show);
   if(!show){lastBh=-1;return}
@@ -1082,6 +1118,7 @@ function paint(){
   sb.classList.toggle('hidden',!host);
   const lobbyState=sn.s==='idle'||sn.s==='over';
   sb.disabled=host&&!!rm&&lobbyState&&waiting.length>0;
+  $('goBtn').disabled=sb.disabled;
   $('rst').disabled=!host;$('pse').disabled=!host;
   $('pse').textContent=sn.s==='pause'?'繼續 Resume':'暫停 Pause';
   const waitTxt=waiting.length?'等待玩家按「準備」：'+waiting.join('、')+'。 Waiting for: '+waiting.join(', '):'';
