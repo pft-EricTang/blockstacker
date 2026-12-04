@@ -203,6 +203,7 @@ function lobbyUI(){
   $('leaveBtn').classList.toggle('hidden',!inr);$('inv').classList.toggle('hidden',!inr);
   if(inr)$('invLink').value=inviteLink();
   const sn0=(isHost()||!hostSnap)?snapshot():hostSnap;
+  if(role==='host')sn0.nn=[myNick,1,2,3].map((v,i)=>i===0?myNick:((guests.find(c=>c.open&&c.slot===i)||{}).nm)||'');
   const np=inr?curNp():1,me=role==='host'||!inr?0:role==='guest'?mySlot:-1;
   const box=$('chips');box.textContent='';
   for(let i=0;i<4;i++){
@@ -213,7 +214,9 @@ function lobbyUI(){
     c.textContent=team+(i<np?dn(sn0,i)+(i===me?' · 你 You':'')+(i===0&&inr?' · 主機':''):'P'+(i+1)+' · 等待中 …');
     box.appendChild(c);
   }
-  if(role==='spec'){const c=document.createElement('span');c.className='chip on';c.textContent='觀戰 Spectating';box.appendChild(c)}
+  if(role==='host'){const w=guests.filter(c=>c.open&&c.slot===0);
+    if(w.length){const c=document.createElement('span');c.className='chip on';c.textContent='等待下一局：'+w.map(x=>x.nm||'新玩家').join('、');box.appendChild(c)}}
+  if(role==='spec'){const c=document.createElement('span');c.className='chip on';c.textContent='觀戰中，下一局加入 Spectating — join next round';box.appendChild(c)}
   if(role==='pending'){const c=document.createElement('span');c.className='chip';c.textContent='連線中… Connecting…';box.appendChild(c)}
 }
 function acceptConn(c){
@@ -326,7 +329,7 @@ $('nick').addEventListener('keydown',e=>e.stopPropagation());
 $('nick').addEventListener('input',()=>{
   myNick=cleanName($('nick').value);
   try{localStorage.setItem('pf_nick',myNick)}catch(e){}
-  if(role==='guest')guestSend({nm:myNick,ep:EP});
+  if(role==='guest'||role==='spec')guestSend({nm:myNick,ep:EP});
   lobbyUI();paint();
 });
 addEventListener('beforeunload',()=>{try{peer&&peer.destroy()}catch(e){}});
@@ -563,6 +566,7 @@ function paint(){
   else{$('tsl').textContent=sn.np>1?'TEAM SCORE 團隊分數':'SCORE 分數';$('ts').textContent=sum(0,4).toLocaleString();$('ts').style.color=''}
   $('tm').textContent=fmt(sn.tm);
   const host=isHost(),sb=$('startBtn');
+  if(role==='host'&&sn.s==='over'&&nPlayers()<4&&guests.some(c=>c.open&&c.slot===0)){assignSlots();lobbyUI()}
   $('ov').classList.toggle('hidden',sn.s==='play');
   sb.classList.toggle('hidden',!host);
   $('rst').disabled=!host;$('pse').disabled=!host;
@@ -586,8 +590,9 @@ function paint(){
     }
     sb.textContent='再玩一次 Play again';
   }
-  const mode=!rm?'單人 Solo':role==='host'?'主機 Host (P1)':role==='guest'?'玩家 Player (P'+(mySlot+1)+')':role==='spec'?'觀戰 Spectator':'連線中 Connecting';
-  $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+' · 分數不會儲存。 Scores are not saved.';
+  const mode=!rm?'單人 Solo':role==='host'?'主機 Host (P1)':role==='guest'?'玩家 Player (P'+(mySlot+1)+')':role==='spec'?'觀戰中，等主機開下一局 Spectating':'連線中 Connecting';
+  const wait=role==='host'?guests.filter(c=>c.open&&c.slot===0).length:0;
+  $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+(wait?' · 有 '+wait+' 位玩家等待下一局':'')+' · 分數不會儲存。 Scores are not saved.';
 }
 
 /* ---------- main loop ---------- */
