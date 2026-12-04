@@ -276,6 +276,7 @@ h3{margin:0 0 8px;font-size:15px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <div id="pad" class="hidden">
   <div id="padSk"></div>
   <div class="padrow">
@@ -417,13 +418,47 @@ function acceptConn(c){
   };
   c.on('close',gone);c.on('error',gone);
 }
+/* ---------- WebSocket relay (Supabase Realtime) — works where WebRTC is blocked ---------- */
+class RConn{constructor(p,id){this.p=p;this.id=id;this.open=false;this.h={}}
+ on(e,f){this.h[e]=f}_emit(e,a){this.h[e]&&this.h[e](a)}
+ send(m){this.p._tx(this.p.isHost?'h2g':'g2h',this.p.isHost?{to:this.id,m}:{c:this.p.cid,m})}
+ close(){this.open=false}
+ _rx(pl){if(pl.ack&&!this.open){this.open=true;this.p.hid=pl.hid;clearInterval(this.p._hi);this._emit('open')}else if(pl.m!==undefined)this._emit('data',pl.m)}}
+class RelayPeer{constructor(code,isHost){this.h={};this.isHost=isHost;this.conns={};this.conn=null;this.hid=null;this.dead=false;
+  this.cid=Math.random().toString(36).slice(2,10);
+  const sb=this.sb=window.supabase.createClient(LB_CFG.url,LB_CFG.key,{realtime:{params:{eventsPerSecond:60}}});
+  const ch=this.ch=sb.channel('bs-'+code,{config:{broadcast:{self:false},presence:{key:this.cid}}});
+  ch.on('broadcast',{event:'hello'},({payload})=>this._hello(payload));
+  ch.on('broadcast',{event:'g2h'},({payload})=>{if(this.isHost){const c=this.conns[payload.c];c&&c._emit('data',payload.m)}});
+  ch.on('broadcast',{event:'h2g'},({payload})=>{if(!this.isHost&&this.conn&&(payload.to===this.cid||payload.to==='*'))this.conn._rx(payload)});
+  ch.on('presence',{event:'leave'},({key})=>{
+   if(this.isHost){const c=this.conns[key];if(c){delete this.conns[key];c.open=false;c._emit('close')}}
+   else if(this.conn&&key===this.hid){this.conn.open=false;this.conn._emit('close')}});
+  ch.subscribe(st=>{if(this.dead)return;if(st==='SUBSCRIBED')this._ready();else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')this._emit('error',{type:'network'})})}
+ on(e,f){this.h[e]=f}_emit(e,a){this.h[e]&&this.h[e](a)}
+ _tx(event,payload){if(this.dead)return;try{this.ch.send({type:'broadcast',event,payload}).catch(()=>{})}catch(e){}}
+ bcast(m){this._tx('h2g',{to:'*',m})}
+ _ready(){
+  if(!this.isHost){this.ch.track({h:0});this._emit('open');return}
+  setTimeout(()=>{if(this.dead)return;const st=this.ch.presenceState();
+   const other=Object.keys(st).some(k=>k!==this.cid&&(st[k]||[]).some(x=>x.h===1));
+   if(other){this._emit('error',{type:'unavailable-id'});return}
+   this.ch.track({h:1});this._emit('open')},1200)}
+ connect(){const c=this.conn=new RConn(this,null);const hi=()=>this._tx('hello',{c:this.cid});hi();this._hi=setInterval(hi,1500);return c}
+ _hello(p){if(!this.isHost||!p)return;let c=this.conns[p.c];
+  if(!c){c=this.conns[p.c]=new RConn(this,p.c);c.open=true;this._emit('connection',c);setTimeout(()=>c._emit('open'),0)}
+  this._tx('h2g',{to:p.c,ack:1,hid:this.cid})}
+ reconnect(){}
+ destroy(){this.dead=true;clearInterval(this._hi);try{this.sb.removeChannel(this.ch)}catch(e){}}}
+const USE_RELAY=()=>!!(window.supabase&&LB_CFG.url&&LB_CFG.key)&&!/[?&]net=p2p/.test(location.search);
+function mkPeer(code,host){return USE_RELAY()?new RelayPeer(code,host):new Peer(host?'pfcoop-'+code+'-host':undefined,PEEROPT)}
 function becomeGuest(code){
   try{peer&&peer.destroy()}catch(e){}
-  peer=new Peer(undefined,PEEROPT);
+  peer=mkPeer(code,false);
   peer.on('error',err=>{setMsg('連線錯誤（'+err.type+'）。可能是網路限制，請重試。Connection error — your network may block peer-to-peer.')});
   peer.on('open',()=>{
-    hostConn=peer.connect('pfcoop-'+code+'-host',{reliable:true});
-    connTimer=setTimeout(()=>{if(!hostConn||!hostConn.open)setMsg('連線逾時：請確認主機還開著；若在公司網路或 VPN，請改用手機熱點、關閉 VPN 後重新整理再試。Timed out — check the host is still open; on a corporate network/VPN, try a phone hotspot and reload.')},12000);
+    hostConn=USE_RELAY()?peer.connect():peer.connect('pfcoop-'+code+'-host',{reliable:true});
+    connTimer=setTimeout(()=>{if(!hostConn||!hostConn.open)setMsg('連線逾時：請確認房間代碼正確、主機的分頁還開著，然後重新整理再試。Timed out — check the room code and that the host tab is still open, then reload.')},12000);
     hostConn.on('open',()=>{clearTimeout(connTimer);guestSend({hello:1,ep:EP,nm:myNick});setMsg('已連上主機，等待開局。Connected — waiting for the host.')});
     hostConn.on('data',m=>{
       if(!m)return;
@@ -476,12 +511,12 @@ function enterRoom(code){
   if(!code)code=Math.random().toString(36).slice(2,6);
   if(NET==='room'){enterRoomRoom(code);return}
   if(NET==='none')return;
-  if(typeof Peer==='undefined'){setMsg('無法載入連線元件（需要網路），目前僅單人練習。Could not load the networking library; solo only.');return}
+  if(!USE_RELAY()&&typeof Peer==='undefined'){setMsg('無法載入連線元件（需要網路），目前僅單人練習。Could not load the networking library; solo only.');return}
   cleanup();S=null;hostSnap=null;rm={code};role='pending';mySlot=0;
   $('code').value=code;
   try{const u=new URL(location.href);u.search='?room='+code;history.replaceState(null,'',u.toString())}catch(e){}
   setMsg('連線中… Connecting…');lobbyUI();paint();
-  peer=new Peer('pfcoop-'+code+'-host',PEEROPT);
+  peer=mkPeer(code,true);
   peer.on('open',()=>{role='host';setMsg('你是主機（P1）。把邀請連結傳給最多 3 位其他人。You are the host — send the invite link to up to 3 others.');lobbyUI();paint()});
   peer.on('connection',acceptConn);
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
@@ -1356,7 +1391,7 @@ function loop(t){
   if(isHost()){
     step(dt);acc+=dt;
     paint();
-    if(role==='host'&&acc>=50){acc=0;if(NET==='room'){if(rm0)rm0.presence({snap:snapshot(),roles}).catch(()=>{})}else{const m={snap:snapshot()};guests.forEach(c=>{if(c&&c.open){try{c.send(m)}catch(e){}}})}}
+    if(role==='host'&&acc>=50){acc=0;if(NET==='room'){if(rm0)rm0.presence({snap:snapshot(),roles}).catch(()=>{})}else{const m={snap:snapshot()};if(peer&&peer.bcast)peer.bcast(m);else guests.forEach(c=>{if(c&&c.open){try{c.send(m)}catch(e){}}})}}
   }
 }
 lobbyUI();paint();requestAnimationFrame(loop);
