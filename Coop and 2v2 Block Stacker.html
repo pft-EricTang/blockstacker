@@ -245,7 +245,7 @@ kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:
 h3{margin:0 0 8px;font-size:15px}
 @media (max-width:720px){.tables{grid-template-columns:1fr}}
 </style>
-  <div class="lbw" id="lbw"><h3>🏆 排行榜 Leaderboard <small style="font-weight:400;color:var(--mut)">（存在這台裝置 · saved on this device）</small></h3>
+  <div class="lbw" id="lbw"><h3>🏆 排行榜 Leaderboard <small id="lbSrc" style="font-weight:400;color:var(--mut)"></small></h3>
   <div class="lbt" id="lbt"><button data-b="score" class="on">🎯 最高分 Score</button><button data-b="boss">👾 魔王速殺 Boss time</button><button data-b="pve">🏆 PvE 闖關</button></div>
   <ol id="lbl"></ol><button id="lbClr" class="lbc">清除紀錄 Clear</button></div>
 <div class="tables">
@@ -272,7 +272,7 @@ h3{margin:0 0 8px;font-size:15px}
       </table>
     </div>
   </div>
-  <p class="sub" style="margin-top:16px">每 10 行升一級（各自計算）。主機（先進房者）負責開始、暫停與重來；主機分頁需保持在前景。Host (first in the room) starts, pauses and restarts; keep the host tab in the foreground. Records are saved on this device only.</p>
+  <p class="sub" style="margin-top:16px">每 10 行升一級（各自計算）。主機（先進房者）負責開始、暫停與重來；主機分頁需保持在前景。Host (first in the room) starts, pauses and restarts; keep the host tab in the foreground.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -879,16 +879,22 @@ const SFX=(()=>{let ac=null,mg,bgm,sg,nb,muted=false,bon=false,step=0,nextT=0,ti
  const unlock=()=>init();addEventListener('pointerdown',unlock,{passive:true});addEventListener('keydown',unlock);
  return{sfx,snap,setMute,init,get muted(){return muted},stopBgm}})();
 /* ---------- leaderboard (local, per device) ---------- */
-const LB=(()=>{const KEY='bsLB1';let d={score:[],boss:[],pve:[]},tab='score',prevS=null,msg='',hi=null;
+const LB_CFG={url:'https://nqkvrpvadfqpyjqbkvxv.supabase.co',key:'sb_publishable_gT1l6dx42Am44wLbEU71bA_JcPGr0ZT'}; // Supabase project URL + publishable key
+const LB=(()=>{const REM=!!(LB_CFG.url&&LB_CFG.key);let rows=null;
+ const H={apikey:LB_CFG.key,Authorization:'Bearer '+LB_CFG.key,'Content-Type':'application/json'};
+ const ORD={score:'v.desc',boss:'v.asc',pve:'v.desc,x.desc'};
+ function post(b,e){if(!REM)return;fetch(LB_CFG.url+'/rest/v1/scores',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({board:b,name:e.n.slice(0,60),v:e.v,x:e.x||0,mode:e.m,np:e.np||1})}).then(()=>{if(tab===b)pull()}).catch(()=>{})}
+ function pull(){if(!REM)return;const b=tab;fetch(LB_CFG.url+'/rest/v1/scores?board=eq.'+b+'&order='+ORD[b]+'&limit=10&select=name,v,x,mode,created_at',{headers:H}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(b!==tab)return;rows=j.map(r=>({n:r.name,v:r.v,x:r.x,m:r.mode,t:new Date(r.created_at).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})}));render()}).catch(()=>{rows=null;render()})}
+ const KEY='bsLB1';let d={score:[],boss:[],pve:[]},tab='score',prevS=null,msg='',hi=null;
  try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.score&&r.boss&&r.pve)d=r}catch(e){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
  const cmp={score:(a,b)=>b.v-a.v,boss:(a,b)=>a.v-b.v,pve:(a,b)=>b.v-a.v||b.x-a.x};
  const fm=(b,e)=>b==='boss'?(Math.floor(e.v/60)+':'+String(e.v%60).padStart(2,'0')):b==='pve'?(e.v+'/3 關 · '+e.x.toLocaleString()+' 分'):e.v.toLocaleString()+' 分';
- function add(b,e){d[b].push(e);d[b].sort(cmp[b]);const i=d[b].indexOf(e);d[b]=d[b].slice(0,10);save();hi=e;return d[b].includes(e)?i+1:0}
- function render(){const ol=document.getElementById('lbl');if(!ol)return;ol.textContent='';
+ function add(b,e){post(b,e);d[b].push(e);d[b].sort(cmp[b]);const i=d[b].indexOf(e);d[b]=d[b].slice(0,10);save();hi=e;return d[b].includes(e)?i+1:0}
+ function render(){const ol=document.getElementById('lbl');if(!ol)return;ol.textContent='';const list=REM&&rows?rows:d[tab];const hd=document.getElementById('lbSrc');if(hd)hd.textContent=REM&&rows?'🌐 共用排行榜 Shared':'💾 本機排行榜 Local';
   document.querySelectorAll('#lbt button').forEach(x=>x.classList.toggle('on',x.dataset.b===tab));
-  if(!d[tab].length){const li=document.createElement('li');li.textContent='還沒有紀錄，打一局吧！ No records yet.';li.style.listStyle='none';li.style.marginLeft='-26px';ol.appendChild(li);return}
-  d[tab].forEach(e=>{const li=document.createElement('li');if(e===hi)li.className='me';const b=document.createElement('b');b.textContent=fm(tab,e);li.appendChild(b);
+  if(!list.length){const li=document.createElement('li');li.textContent='還沒有紀錄，打一局吧！ No records yet.';li.style.listStyle='none';li.style.marginLeft='-26px';ol.appendChild(li);return}
+  list.forEach(e=>{const li=document.createElement('li');if(e===hi||(REM&&rows&&hi&&e.n===hi.n&&e.v===hi.v))li.className='me';const b=document.createElement('b');b.textContent=fm(tab,e);li.appendChild(b);
    li.appendChild(document.createTextNode('　'+e.n));const sm=document.createElement('small');sm.textContent=e.m+' · '+e.t;li.appendChild(sm);ol.appendChild(li)})}
  function snap(sn){const p=prevS;prevS=sn.s;
   if(sn.s!=='over'){if(sn.s==='play')msg='';return}
@@ -896,13 +902,13 @@ const LB=(()=>{const KEY='bsLB1';let d={score:[],boss:[],pve:[]},tab='score',pre
   const me=myIdx();if(me<0||!sn.pl[me])return;
   const nm=(sn.nn&&sn.nn[me])||'玩家',today=new Date(),t=(today.getMonth()+1)+'/'+today.getDate();
   const sum=sn.pl.reduce((a,q)=>a+q.sc,0),names=sn.pl.map((q,i)=>(sn.nn&&sn.nn[i])||('P'+(i+1)));
-  if(sn.bs&&sn.bs.cg){const cl=sn.w==='boss'?3:sn.bs.cl;const r=add('pve',{n:names.join('、'),v:cl,x:sum,m:sn.np+'人',t});tab='pve';msg=r?'🏅 PvE 排行榜第 '+r+' 名':''}
-  else if(sn.bs){if(sn.w==='boss'){const r=add('boss',{n:names.join('、'),v:Math.max(1,Math.round(sn.du-sn.tm)),m:sn.np+'人',t});tab='boss';msg=r?'🏅 魔王速殺榜第 '+r+' 名':''}else msg=''}
+  if(sn.bs&&sn.bs.cg){const cl=sn.w==='boss'?3:sn.bs.cl;const r=isHost()?add('pve',{n:names.join('、'),v:cl,x:sum,m:sn.np+'人',np:sn.np,t}):0;tab='pve';msg=r?'🏅 PvE 排行榜第 '+r+' 名':''}
+  else if(sn.bs){if(sn.w==='boss'){const r=isHost()?add('boss',{n:names.join('、'),v:Math.max(1,Math.round(sn.du-sn.tm)),m:sn.np+'人',np:sn.np,t}):0;tab='boss';msg=r?'🏅 魔王速殺榜第 '+r+' 名':''}else msg=''}
   else{const sc=sn.pl[me].sc;if(sc>0){const r=add('score',{n:nm,v:sc,m:sn.vs?'2v2':sn.np>1?'合作':'單人',t});tab='score';msg=r?'🏅 個人最高分榜第 '+r+' 名':''}else msg=''}
   render()}
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lbt button');if(b){tab=b.dataset.b;render()}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lbt button');if(b){tab=b.dataset.b;rows=null;render();pull()}
   if(e.target.id==='lbClr'&&confirm('清除這台裝置上的所有排行榜紀錄？ Clear all local records?')){d={score:[],boss:[],pve:[]};hi=null;save();render()}});
- setTimeout(render,0);
+ setTimeout(()=>{render();pull()},0);
  return{snap,get msg(){return msg}}})();
 function localAct(code){
   {const m={ml:'move',mr:'move',ms:'move',rl:'rot',rr:'rot',hd:'hd',hold:'hold'}[code];if(m&&S!==undefined)SFX.sfx(m)}
@@ -1340,7 +1346,7 @@ function paint(){
   renderTeams(sn);renderBoss(sn);renderVs(sn);layoutArena(sn);
   const wait=role==='host'?guests.filter(c=>c.open&&c.slot===0).length:0;
   const mode=!rm?'單人 Solo':role==='host'?'主機 Host':role==='guest'?'玩家 Player (P'+(mySlot+1)+')':role==='spec'?'觀戰中，等主機開下一局 Spectating':'連線中 Connecting';
-  $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+(wait?' · 有 '+wait+' 位玩家等待下一局':'')+' · 排行榜存在本機。 Records saved on this device.';
+  $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+(wait?' · 有 '+wait+' 位玩家等待下一局':'')+' · 排行榜在頁面下方。';
 }
 
 /* ---------- main loop ---------- */
