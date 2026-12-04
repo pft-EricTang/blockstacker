@@ -423,14 +423,16 @@ class RConn{constructor(p,id){this.p=p;this.id=id;this.open=false;this.h={}}
  on(e,f){this.h[e]=f}_emit(e,a){this.h[e]&&this.h[e](a)}
  send(m){this.p._tx(this.p.isHost?'h2g':'g2h',this.p.isHost?{to:this.id,m}:{c:this.p.cid,m})}
  close(){this.open=false}
- _rx(pl){if(pl.ack&&!this.open){this.open=true;this.p.hid=pl.hid;clearInterval(this.p._hi);this._emit('open')}else if(pl.m!==undefined)this._emit('data',pl.m)}}
+ _rx(pl){if(pl.ack&&!this.open){this.open=true;this.p.hid=pl.hid;clearInterval(this.p._hi);this.p.lastRx=Date.now();this.p._ka=setInterval(()=>{this.p._tx('g2h',{c:this.p.cid,m:{ka:1}});if(this.open&&Date.now()-this.p.lastRx>12000){this.open=false;clearInterval(this.p._ka);this._emit('close')}},3000);this._emit('open')}else if(pl.m!==undefined)this._emit('data',pl.m)}}
 class RelayPeer{constructor(code,isHost){this.h={};this.isHost=isHost;this.conns={};this.conn=null;this.hid=null;this.dead=false;
   this.cid=Math.random().toString(36).slice(2,10);
   const sb=this.sb=window.supabase.createClient(LB_CFG.url,LB_CFG.key,{realtime:{params:{eventsPerSecond:60}}});
   const ch=this.ch=sb.channel('bs-'+code,{config:{broadcast:{self:false},presence:{key:this.cid}}});
   ch.on('broadcast',{event:'hello'},({payload})=>this._hello(payload));
-  ch.on('broadcast',{event:'g2h'},({payload})=>{if(this.isHost){const c=this.conns[payload.c];c&&c._emit('data',payload.m)}});
-  ch.on('broadcast',{event:'h2g'},({payload})=>{if(!this.isHost&&this.conn&&(payload.to===this.cid||payload.to==='*'))this.conn._rx(payload)});
+  ch.on('broadcast',{event:'g2h'},({payload})=>{if(this.isHost){const c=this.conns[payload.c];if(c){c.seen=Date.now();c._emit('data',payload.m)}}});
+  ch.on('broadcast',{event:'whohost'},()=>{if(this.isHost&&this.active)this._tx('iamhost',{})});
+  ch.on('broadcast',{event:'iamhost'},()=>{this.other=true});
+  ch.on('broadcast',{event:'h2g'},({payload})=>{if(!this.isHost&&this.conn&&(payload.to===this.cid||payload.to==='*')){this.lastRx=Date.now();this.conn._rx(payload)}});
   ch.on('presence',{event:'leave'},({key})=>{
    if(this.isHost){const c=this.conns[key];if(c){delete this.conns[key];c.open=false;c._emit('close')}}
    else if(this.conn&&key===this.hid){this.conn.open=false;this.conn._emit('close')}});
@@ -440,16 +442,17 @@ class RelayPeer{constructor(code,isHost){this.h={};this.isHost=isHost;this.conns
  bcast(m){this._tx('h2g',{to:'*',m})}
  _ready(){
   if(!this.isHost){this.ch.track({h:0});this._emit('open');return}
-  setTimeout(()=>{if(this.dead)return;const st=this.ch.presenceState();
-   const other=Object.keys(st).some(k=>k!==this.cid&&(st[k]||[]).some(x=>x.h===1));
-   if(other){this._emit('error',{type:'unavailable-id'});return}
-   this.ch.track({h:1});this._emit('open')},1200)}
+  this.other=false;this._tx('whohost',{});
+  setTimeout(()=>{if(this.dead)return;
+   if(this.other){this._emit('error',{type:'unavailable-id'});return}
+   this.active=true;this.ch.track({h:1});this._emit('open');
+   this._wd=setInterval(()=>{const t=Date.now();Object.keys(this.conns).forEach(k=>{const c=this.conns[k];if(c.seen&&t-c.seen>12000){delete this.conns[k];c.open=false;c._emit('close')}})},3000)},1800)}
  connect(){const c=this.conn=new RConn(this,null);const hi=()=>this._tx('hello',{c:this.cid});hi();this._hi=setInterval(hi,1500);return c}
  _hello(p){if(!this.isHost||!p)return;let c=this.conns[p.c];
   if(!c){c=this.conns[p.c]=new RConn(this,p.c);c.open=true;this._emit('connection',c);setTimeout(()=>c._emit('open'),0)}
   this._tx('h2g',{to:p.c,ack:1,hid:this.cid})}
  reconnect(){}
- destroy(){this.dead=true;clearInterval(this._hi);try{this.sb.removeChannel(this.ch)}catch(e){}}}
+ destroy(){this.dead=true;clearInterval(this._hi);clearInterval(this._ka);clearInterval(this._wd);try{this.sb.removeChannel(this.ch)}catch(e){}}}
 const USE_RELAY=()=>!!(window.supabase&&LB_CFG.url&&LB_CFG.key)&&!/[?&]net=p2p/.test(location.search);
 function mkPeer(code,host){return USE_RELAY()?new RelayPeer(code,host):new Peer(host?'pfcoop-'+code+'-host':undefined,PEEROPT)}
 function becomeGuest(code){
