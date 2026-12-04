@@ -33,6 +33,7 @@ h1{margin:4px 0 6px;font-size:28px}
 <style>
 .lobby{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .lobby input{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:130px;text-transform:lowercase;letter-spacing:.1em}
+.lobby input#nick{width:120px;text-transform:none;letter-spacing:0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .chip{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--mut)}
 .chip.on{color:var(--tx)}
@@ -41,6 +42,8 @@ h1{margin:4px 0 6px;font-size:28px}
 .inv{flex-basis:100%;display:flex;gap:8px}.inv input{flex:1;width:auto;text-transform:none;letter-spacing:0;font-size:12px}
 </style>
   <div class="lobby">
+    <b style="font-size:14px">暱稱 Name</b>
+    <input id="nick" maxlength="12" placeholder="你的名字 name" aria-label="nickname" autocomplete="off">
     <b style="font-size:14px">房間 Room</b>
     <input id="code" maxlength="12" placeholder="代碼 code" aria-label="room code">
     <button id="joinBtn">進入 Join</button>
@@ -84,7 +87,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
 </style>
   <div class="team">
     <div class="box grow"><div class="lbl" id="tsl">TEAM SCORE 團隊分數</div><div class="val" id="ts">0</div></div>
-    <div class="box grow hidden" id="tsBox"><div class="lbl">TEAM B 隊伍 B</div><div class="val" id="tsB" style="color:var(--p2)">0</div></div>
+    <div class="box grow hidden" id="tsBox"><div class="lbl" id="tsBl">TEAM B 隊伍 B</div><div class="val" id="tsB" style="color:var(--p2)">0</div></div>
     <div class="box grow"><div class="lbl">TIME 時間</div><div class="val" id="tm">03:00</div></div>
     <div class="box ctl">
       <button id="rst">重來 Restart</button><button id="pse">暫停 Pause</button>
@@ -169,6 +172,10 @@ let NET=INART?'none':'peer',room=null,rm0=null,fake={},roles={};
 let rm=null,role='solo',mySlot=0,hostSnap=null,actId=0,acts=[],heldStr='',lastAct={},hardDrop=true;
 let peer=null,hostConn=null,guests=[],connTimer=0;
 const lastToast=[-1,-1,-1,-1],toastT=[0,0,0,0];
+const cleanName=t=>String(t==null?'':t).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,12);
+let myNick='';try{myNick=cleanName(localStorage.getItem('pf_nick'))}catch(e){}
+const dn=(sn,i)=>{const n=sn&&sn.nn&&sn.nn[i];return n?n+' (P'+(i+1)+')':'P'+(i+1)};
+const dnShort=(sn,i)=>(sn&&sn.nn&&sn.nn[i])||('P'+(i+1));
 const keys={};
 const gameActive=()=>!!S&&(S.state==='play'||S.state==='pause');
 const playerGuests=()=>guests.filter(c=>c.open&&c.slot>=1);
@@ -195,14 +202,15 @@ function lobbyUI(){
   $('joinBtn').classList.toggle('hidden',inr);$('createBtn').classList.toggle('hidden',inr);$('code').disabled=inr;
   $('leaveBtn').classList.toggle('hidden',!inr);$('inv').classList.toggle('hidden',!inr);
   if(inr)$('invLink').value=inviteLink();
+  const sn0=(isHost()||!hostSnap)?snapshot():hostSnap;
   const np=inr?curNp():1,me=role==='host'||!inr?0:role==='guest'?mySlot:-1;
   const box=$('chips');box.textContent='';
   for(let i=0;i<4;i++){
     if(!inr&&i>0)break;
     const c=document.createElement('span');
     c.className='chip '+(i<2?'ta':'tb')+(i<np?' on':'');
-    const team=(inr&&np>=3)?(i<2?'A':'B')+' · ':'';
-    c.textContent=team+'P'+(i+1)+' · '+(i<np?(i===me?'你 You':(i===0?'主機 Host':'玩家 Player')):'等待中 …');
+    const team=(inr&&np>=3)?(i<2?'A · ':'B · '):'';
+    c.textContent=team+(i<np?dn(sn0,i)+(i===me?' · 你 You':'')+(i===0&&inr?' · 主機':''):'P'+(i+1)+' · 等待中 …');
     box.appendChild(c);
   }
   if(role==='spec'){const c=document.createElement('span');c.className='chip on';c.textContent='觀戰 Spectating';box.appendChild(c)}
@@ -216,7 +224,7 @@ function acceptConn(c){
     else{assignSlots();setMsg('已有 '+nPlayers()+' 位玩家。按開始：1 人單人、2 人合作、3–4 人 2v2。Players: '+nPlayers()+'. Press Start.')}
     lobbyUI();paint();
   });
-  c.on('data',m=>{if(m&&(Array.isArray(m.acts)||typeof m.held==='string')){c.last=m;if(gameActive()&&c.slot>=1)feedPartner(c.slot,m)}});
+  c.on('data',m=>{if(m&&typeof m.nm==='string'){const n=cleanName(m.nm);if(n!==c.nm){c.nm=n;lobbyUI();paint()}}if(m&&(Array.isArray(m.acts)||typeof m.held==='string')){c.last=m;if(gameActive()&&c.slot>=1)feedPartner(c.slot,m)}});
   const gone=()=>{
     const was=c.slot;guests=guests.filter(x=>x!==c);
     if(gameActive()&&was>=1&&S.pl[was]&&!S.pl[was].dead){S.pl[was].dead=true;S.pl[was].p=null;checkEnd()}
@@ -232,7 +240,7 @@ function becomeGuest(code){
   peer.on('open',()=>{
     hostConn=peer.connect('pfcoop-'+code+'-host',{reliable:true});
     connTimer=setTimeout(()=>{if(!hostConn||!hostConn.open)setMsg('連線逾時：主機可能已離開，或公司網路擋住了點對點連線。Timed out — host gone, or the network blocks WebRTC.')},12000);
-    hostConn.on('open',()=>{clearTimeout(connTimer);guestSend({hello:1,ep:EP});setMsg('已連上主機，等待開局。Connected — waiting for the host.')});
+    hostConn.on('open',()=>{clearTimeout(connTimer);guestSend({hello:1,ep:EP,nm:myNick});setMsg('已連上主機，等待開局。Connected — waiting for the host.')});
     hostConn.on('data',m=>{
       if(!m)return;
       if(m.role){role=m.role;mySlot=m.slot||0;lobbyUI()}
@@ -257,7 +265,7 @@ function onRoomPeers(){
     others.forEach(p=>{
       let c=fake[p.peer];
       if(!c){c=fake[p.peer]=makeFake(p.peer);acceptConn(c);c.open=true;c._emit('open')}
-      if(c.lastP!==p.presence){c.lastP=p.presence;c._emit('data',{acts:p.presence.acts,held:p.presence.held,ep:p.presence.ep})}
+      if(c.lastP!==p.presence){c.lastP=p.presence;c._emit('data',{acts:p.presence.acts,held:p.presence.held,ep:p.presence.ep,nm:p.presence.nm})}
     });
     Object.keys(fake).forEach(id=>{if(!others.some(p=>p.peer===id)){const c=fake[id];delete fake[id];delete roles[id];c.open=false;c._emit('close')}});
   }else{
@@ -273,7 +281,7 @@ async function enterRoomRoom(code){
   $('code').value=code;setMsg('連線中… Connecting…');lobbyUI();paint();
   try{rm0=await room.join('tetris-'+code)}catch(e){rm0=null;rm=null;role='solo';setMsg('無法進入房間，請稍後再試。Could not join the room.');lobbyUI();paint();return}
   try{history.replaceState(null,'','#room-'+code)}catch(e){}
-  rm0.presence({t:Date.now(),ep:EP,acts:[],held:''}).catch(()=>{});
+  rm0.presence({t:Date.now(),ep:EP,acts:[],held:'',nm:myNick}).catch(()=>{});
   rm0.onPeers(onRoomPeers);
   setMsg('已進入房間 '+code+'。把邀請連結傳給其他人（需登入同組織或受邀）。Joined room '+code+'.');
   onRoomPeers();
@@ -313,6 +321,14 @@ $('copyBtn').onclick=async()=>{
   catch(e){el.select();setMsg('請按 Ctrl+C 複製連結。Press Ctrl+C to copy.')}
 };
 $('code').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')enterRoom($('code').value)});
+$('nick').value=myNick;
+$('nick').addEventListener('keydown',e=>e.stopPropagation());
+$('nick').addEventListener('input',()=>{
+  myNick=cleanName($('nick').value);
+  try{localStorage.setItem('pf_nick',myNick)}catch(e){}
+  if(role==='guest')guestSend({nm:myNick,ep:EP});
+  lobbyUI();paint();
+});
 addEventListener('beforeunload',()=>{try{peer&&peer.destroy()}catch(e){}});
 if(INART){$('joinBtn').disabled=true;$('createBtn').disabled=true;setMsg('連線功能載入中… Loading online mode…')}
 else setMsg(location.protocol==='file:'?'提示：直接開啟本機檔案時，邀請連結無法分享；請先把檔案放到網站（例如 GitHub Pages）。Tip: host this file on a website so the invite link can be shared.':'可單人練習，或按「建立房間」邀請最多 3 人。Play solo, or create a room for up to 3 friends.');
@@ -437,18 +453,20 @@ function snapshot(){
     pls.push({b:q.grid.map(r=>r.map(v=>v||'.').join('')).join(''),p:q.p?[q.p.t,q.p.r,q.p.x,q.p.y]:0,h:q.hold,q:nx,
       sc:q.score,ln:q.lines,lv:q.level,cb:Math.max(0,q.combo-1),d:q.dead?1:0,tn:q.tn,tt:q.tt});
   }
-  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,w:S?S.why:'',pl:pls};
+  const nn=[];for(let i=0;i<np;i++)nn.push(i===0?myNick:(((guests.find(c=>c.slot===i)||{}).nm)||(S&&S.names&&S.names[i])||''));
+  if(S)S.names=nn;
+  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,w:S?S.why:'',nn,pl:pls};
 }
 
 /* ---------- local input ---------- */
 const isHost=()=>role==='host'||role==='solo';
 function localAct(code){
   if(isHost())act(0,code);
-  else if(role==='guest'){acts=[...acts.slice(-15),[++actId,code]];guestSend({acts,held:heldStr,ep:EP})}
+  else if(role==='guest'){acts=[...acts.slice(-15),[++actId,code]];guestSend({acts,held:heldStr,ep:EP,nm:myNick})}
 }
 function syncHeld(){
   if(isHost()){if(S&&S.pl[0])S.pl[0].held={a:!!keys.a,d:!!keys.d,s:!!keys.s}}
-  else if(role==='guest'){heldStr=(keys.a?'a':'')+(keys.d?'d':'')+(keys.s?'s':'');guestSend({held:heldStr,acts,ep:EP})}
+  else if(role==='guest'){heldStr=(keys.a?'a':'')+(keys.d?'d':'')+(keys.s?'s':'');guestSend({held:heldStr,acts,ep:EP,nm:myNick})}
 }
 function playing(){const s=isHost()?(S&&S.state):(hostSnap&&hostSnap.s);return s==='play'}
 addEventListener('keydown',e=>{
@@ -535,13 +553,13 @@ function paint(){
     cd.el.classList.toggle('me',i===me&&sn.np>1);
     if(i<sn.np){
       cd.el.style.setProperty('--pc',vs?TC[i<2?0:1]:PC[i&1]);
-      $('nm'+i).textContent=sn.np===1?'單人 SOLO':(vs?(i<2?'隊伍 A · ':'隊伍 B · '):'')+'P'+(i+1)+(i===me?' · 你 YOU':'');
+      $('nm'+i).textContent=sn.np===1?(sn.nn&&sn.nn[0]?sn.nn[0]+' · 單人 SOLO':'單人 SOLO'):(vs?(i<2?'隊伍 A · ':'隊伍 B · '):'')+dn(sn,i)+(i===me?' · 你 YOU':'');
       $('ls'+i).textContent=sn.pl[i].d?'出局 out':'';
       drawPlayer(i,sn.pl[i])}
   });
   const sum=(a,b)=>sn.pl.slice(a,b).reduce((t,q)=>t+q.sc,0);
   $('tsBox').classList.toggle('hidden',!vs);
-  if(vs){$('tsl').textContent='TEAM A 隊伍 A（P1+P2）';$('ts').textContent=sum(0,2).toLocaleString();$('ts').style.color='var(--p1)';$('tsB').textContent=sum(2,4).toLocaleString()}
+  if(vs){$('tsl').textContent='TEAM A 隊伍 A（'+[0,1].map(i=>dnShort(sn,i)).join('+')+'）';$('ts').textContent=sum(0,2).toLocaleString();$('ts').style.color='var(--p1)';$('tsB').textContent=sum(2,4).toLocaleString();$('tsBl').textContent='TEAM B 隊伍 B（'+[2,3].filter(i=>i<sn.np).map(i=>dnShort(sn,i)).join('+')+'）'}
   else{$('tsl').textContent=sn.np>1?'TEAM SCORE 團隊分數':'SCORE 分數';$('ts').textContent=sum(0,4).toLocaleString();$('ts').style.color=''}
   $('tm').textContent=fmt(sn.tm);
   const host=isHost(),sb=$('startBtn');
@@ -559,8 +577,9 @@ function paint(){
   else if(sn.s==='over'){
     const A=sum(0,2),B=sum(2,4),tot=sum(0,4);
     if(vs){
-      $('ovt').textContent=A>B?'隊伍 A 獲勝！Team A wins!':B>A?'隊伍 B 獲勝！Team B wins!':'平手！Draw!';
-      $('ovp').textContent=`隊伍 A ${A.toLocaleString()} : 隊伍 B ${B.toLocaleString()} · 個人 ${sn.pl.map((q,i)=>'P'+(i+1)+' '+q.sc.toLocaleString()).join(' / ')}`;
+      const ta=[0,1].filter(i=>i<sn.np).map(i=>dnShort(sn,i)).join('、'),tb=[2,3].filter(i=>i<sn.np).map(i=>dnShort(sn,i)).join('、');
+      $('ovt').textContent=A>B?`隊伍 A（${ta}）獲勝！Team A wins!`:B>A?`隊伍 B（${tb}）獲勝！Team B wins!`:'平手！Draw!';
+      $('ovp').textContent=`隊伍 A ${A.toLocaleString()} : 隊伍 B ${B.toLocaleString()} · 個人 ${sn.pl.map((q,i)=>dnShort(sn,i)+' '+q.sc.toLocaleString()).join(' / ')}`;
     }else{
       $('ovt').textContent=sn.w==='time'?'時間到！ Time\'s up!':'全員出局 All topped out';
       $('ovp').textContent=`${sn.np>1?'團隊分數 Team score ':'分數 Score '}${tot.toLocaleString()} · 總行數 Lines ${sn.pl.reduce((a,q)=>a+q.ln,0)}`;
