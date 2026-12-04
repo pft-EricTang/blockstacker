@@ -57,6 +57,7 @@ h1{margin:4px 0 6px;font-size:28px}
 <style>
 .hidden{display:none!important}
 .mb{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.boss{display:flex;gap:14px;align-items:center}.bmain{flex:1;min-width:0}
 .boss{background:var(--panel);border:2px solid #ff5d5d;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .bhead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.bhead b{font-size:17px;color:#ff8a8a}.bhead span{font-size:13px;color:var(--mut)}
 .bbar{position:relative;height:22px;background:#241418;border-radius:11px;overflow:hidden;margin:8px 0 6px;border:1px solid #5a2a30}
@@ -64,6 +65,12 @@ h1{margin:4px 0 6px;font-size:28px}
 .bbar u{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.55)}
 .boss.hit{animation:bhit .3s}@keyframes bhit{30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
 #bossMsg{font-size:14px;min-height:20px}#bossMsg.warn{color:#ffd93d;font-weight:700}
+.pcard.shake{animation:shk .45s}@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+.pcard.warnT{animation:wrn .5s infinite alternate;border-radius:10px}@keyframes wrn{from{box-shadow:0 0 0 2px #ff5d5d,0 0 8px #ff5d5d}to{box-shadow:0 0 0 3px #ffd93d,0 0 26px #ff5d5d}}
+.pcard.shield{animation:shd .7s}@keyframes shd{from{box-shadow:0 0 0 4px #4cd964,0 0 34px #4cd964}to{box-shadow:0 0 0 0 transparent}}
+.pcard.heal{animation:shd .9s}
+.boss.roar{animation:roar .8s}@keyframes roar{20%{transform:scale(1.03) translateX(-5px)}40%{transform:scale(1.03) translateX(5px)}60%{transform:scale(1.02) translateX(-3px)}}
+.boss.chg{border-color:#ffd93d;box-shadow:0 0 18px rgba(255,93,93,.55)}
 .tp.bossm .tcol:nth-child(2),.tp.bossm .tcol button,.tp.bossm .th input{display:none}
 .tp{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:stretch}
 .tcol{flex:1;min-width:220px;background:var(--panel);border:2px solid var(--tc);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
@@ -103,11 +110,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
 .status{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 4px;min-height:20px}
 </style>
   <div class="mb hidden" id="mb"><button id="modeBtn">模式：一般 Normal</button><span id="modeTx"></span></div>
-  <div class="boss hidden" id="boss">
+  <div class="boss hidden" id="boss"><canvas id="bossCv" width="132" height="108"></canvas><div class="bmain">
     <div class="bhead"><b id="bossName">👾 巨塊魔王 TETRO-TITAN</b><span id="bossPh"></span><span id="bossHpTx"></span></div>
     <div class="bbar"><i id="bossFill"></i><u style="left:70%"></u><u style="left:40%"></u></div>
     <div id="bossMsg"></div>
-  </div>
+  </div></div>
   <div class="tp hidden" id="tp">
     <div class="tcol" style="--tc:var(--p1)"><div class="th"><b>隊伍 A</b><input id="tnA" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team A name"></div><ul id="tlA"></ul><button id="jtA">換到此隊 Join A</button></div>
     <div class="tcol" style="--tc:var(--p2)"><div class="th"><b>隊伍 B</b><input id="tnB" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team B name"></div><ul id="tlB"></ul><button id="jtB">換到此隊 Join B</button></div>
@@ -658,7 +665,7 @@ function drawPlayer(i,q){
   [...q.q].forEach((t,k)=>mini(cd.n,t,t==='I'?0:t==='O'?1:.5,k*2.5+.2,17));
   $('sc'+i).textContent=q.sc.toLocaleString();
   $('st'+i).textContent=`${q.lv} · ${q.ln} · ${q.cb}`;
-  if(q.tn!==lastToast[i]){lastToast[i]=q.tn;if(q.tt){const e=$('t'+i);e.textContent=q.tt;e.classList.add('on');clearTimeout(toastT[i]);toastT[i]=setTimeout(()=>e.classList.remove('on'),1100)}}
+  if(q.tn!==lastToast[i]){lastToast[i]=q.tn;if(q.tt){fxToast(i,q.tt);const e=$('t'+i);e.textContent=q.tt;e.classList.add('on');clearTimeout(toastT[i]);toastT[i]=setTimeout(()=>e.classList.remove('on'),1100)}}
 }
 const TC=['#ff5d8f','#35d6e8'];
 const tName=(sn,t)=>(sn.tmn&&sn.tmn[t])||('隊伍 '+'AB'[t]);
@@ -699,8 +706,115 @@ function renderTeams(sn){
     :role==='guest'?'按「準備」後，等主機開始。可換隊、可改自己隊的名稱。 Press Ready, then wait for the host.'
     :'觀戰中 Spectating';
 }
+
+/* ---------- FX: boss sprite, bolts, particles ---------- */
+const FX={hit:0,parts:[],bolts:[],nums:[],tgt:-1,charge:0,phase:0,dead:0,deadAt:0,lastW:null,pd:[],w:0,h:0,t0:performance.now(),running:false,confetti:0};
+const BOSSPAT=['..XXXXXXX..','.XXXXXXXXX.','XXEEXXXEEXX','XXEEXXXEEXX','XXXXXXXXXXX','XXXMMMMMXXX','XXMXMXMXMXX','.XXXXXXXXX.','..XX...XX..'];
+const BCOL=['#b266ff','#ff9f43','#ff5d5d'];
+const fxc=document.createElement('canvas');fxc.id='fx';fxc.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60';document.body.appendChild(fxc);
+const fxx=fxc.getContext('2d'),bcv=$('bossCv'),bcx=bcv.getContext('2d');
+function fxSize(){const d=devicePixelRatio||1;fxc.width=innerWidth*d;fxc.height=innerHeight*d;fxx.setTransform(d,0,0,d,0,0);FX.w=innerWidth;FX.h=innerHeight}
+addEventListener('resize',fxSize);fxSize();
+const rectOf=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,l:r.left,t:r.top}};
+function burst(x,y,n,col,spd=3,life=700){for(let k=0;k<n;k++){const a=Math.random()*6.283,v=(.3+Math.random())*spd;FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,g:.08,c:Array.isArray(col)?col[k%col.length]:col,s:2+Math.random()*3,t:0,life:life*(.6+Math.random()*.6)})}}
+function fxToast(i,tt){
+  const cd=cards[i];if(!cd)return;
+  const bx=rectOf($('b'+i)),m=/⚔(\d+)(?: ×([\d.]+))?/.exec(tt||'');
+  const big=/TETRIS|PERFECT|T-SPIN/.test(tt||'');
+  if(/SINGLE|DOUBLE|TRIPLE|TETRIS|T-SPIN/.test(tt||''))burst(bx.x,bx.y+bx.h*.3,big?34:14,[COL.I,COL.O,COL.T,COL.S,COL.Z],big?5:3);
+  if(m&&FX.on){
+    const dmg=+m[1],mult=m[2];const bt=rectOf(bcv);
+    FX.bolts.push({x:bx.x,y:bx.y,sx:bx.x,sy:bx.y,t:0,d:dmg,mult,c:PC[i&1],tr:[]});
+  }
+}
+function fxSync(sn){
+  const bs=sn.bs,on=!!bs&&sn.s!=='wait';FX.on=on;
+  if(!on){FX.phase=0;FX.dead=0;FX.charge=0;FX.lastW=null;clearWarn();return}
+  const boss=$('boss');
+  if(sn.s==='play'&&bs.h>0)FX.dead=0;
+  if(bs.p>FX.phase&&sn.s==='play'){
+    boss.classList.remove('roar');void boss.offsetWidth;boss.classList.add('roar');
+    const bt=rectOf(bcv);burst(bt.x,bt.y,60,[BCOL[bs.p],'#fff'],6,1100);
+    sn.pl.forEach((q,k)=>{if(FX.pd[k]===1&&!q.d){const e=cards[k].el;e.classList.remove('heal');void e.offsetWidth;e.classList.add('heal')}});
+  }
+  FX.phase=bs.p;
+  FX.pd=sn.pl.map(q=>q.d);
+  const w=bs.w;
+  FX.charge=w?1:0;FX.tgt=w?w.t:-1;
+  boss.classList.toggle('chg',!!w);
+  clearWarn();if(w&&cards[w.t])cards[w.t].el.classList.add('warnT');
+  if(FX.lastW&&!w&&sn.s==='play'){
+    const t=FX.lastW.t,e=cards[t]&&cards[t].el;
+    if(e){const blocked=/擋/.test(bs.n||'');const cls=blocked?'shield':'shake';e.classList.remove('shield','shake');void e.offsetWidth;e.classList.add(cls);
+      const r=rectOf(e);burst(r.x,r.y+r.h*.35,blocked?30:24,blocked?['#4cd964','#fff']:['#6b7280','#ff5d5d'],4,800)}
+  }
+  FX.lastW=w||null;
+  if(sn.s==='over'&&sn.w==='boss'&&!FX.dead){FX.dead=1;FX.deadAt=performance.now();FX.confetti=1;const bt=rectOf(bcv);burst(bt.x,bt.y,90,[COL.I,COL.O,COL.T,COL.S,COL.Z,COL.L],7,1400)}
+}
+function clearWarn(){cards.forEach(c=>c.el.classList.remove('warnT'))}
+function drawBoss(now){
+  const c=bcx,T=(now-FX.t0)/1000;c.clearRect(0,0,132,108);
+  const S=12,ox=0,oy=0,ph=Math.min(2,FX.phase),col=BCOL[ph];
+  const bob=FX.dead?0:Math.sin(T*2.2)*(FX.charge?1:3);
+  const shake=FX.hit>0?(Math.random()-.5)*8*FX.hit:(FX.charge?Math.sin(T*40)*1.5:0);
+  const lookx=FX.tgt>=0?(FX.tgt-1.5)*0.5:Math.sin(T*.9)*.6;
+  const deadT=FX.dead?(performance.now()-FX.deadAt)/1000:0;
+  for(let r=0;r<BOSSPAT.length;r++)for(let k=0;k<11;k++){
+    const ch=BOSSPAT[r][k];if(ch==='.')continue;
+    let x=k*S+shake,y=r*S+bob+shake*.3,a=1;
+    if(FX.dead){const sd=(r*13+k*7)%10/10;x+=(k-5)*S*deadT*(1+sd)*2.2;y+=deadT*deadT*60*(.5+sd)-deadT*40;a=Math.max(0,1-deadT/1.6)}
+    c.globalAlpha=a;
+    let f=col;
+    if(ch==='E'){f=FX.charge?'#ffd93d':'#fff'}
+    if(ch==='M'){f=FX.charge?'#ffd93d':'#241418'}
+    if(FX.charge&&ch==='X')f=ph===2?'#ff3b3b':col;
+    c.fillStyle=f;c.fillRect(x+1,y+1,S-2,S-2);
+    c.fillStyle='rgba(255,255,255,.22)';c.fillRect(x+1,y+1,S-2,3);
+    if(ch==='E'){c.fillStyle=FX.charge?'#c00':'#111';const px=Math.max(-2,Math.min(2,lookx*3));c.fillRect(x+3+px+(k>5?0:0),y+4,5,6)}
+    if(FX.hit>0){c.fillStyle='rgba(255,255,255,'+(FX.hit*.8)+')';c.fillRect(x+1,y+1,S-2,S-2)}
+  }
+  c.globalAlpha=1;
+}
+function fxFrame(now){
+  const dt=16;
+  fxx.clearRect(0,0,FX.w,FX.h);
+  if(FX.hit>0)FX.hit=Math.max(0,FX.hit-.07);
+  const bt=rectOf(bcv);
+  // bolts
+  FX.bolts=FX.bolts.filter(b=>{
+    b.t+=dt/450;const e=Math.min(1,b.t),k=e*e*(3-2*e);
+    const mx=(b.sx+bt.x)/2,my=Math.min(b.sy,bt.y)-80;
+    const x=(1-k)*(1-k)*b.sx+2*(1-k)*k*mx+k*k*bt.x,y=(1-k)*(1-k)*b.sy+2*(1-k)*k*my+k*k*bt.y;
+    b.tr.push([x,y]);if(b.tr.length>12)b.tr.shift();
+    const sz=5+Math.min(10,b.d/12);
+    b.tr.forEach((q,j)=>{fxx.globalAlpha=j/b.tr.length*.6;fxx.fillStyle=b.c;fxx.beginPath();fxx.arc(q[0],q[1],sz*j/b.tr.length,0,6.283);fxx.fill()});
+    fxx.globalAlpha=1;fxx.fillStyle='#fff';fxx.beginPath();fxx.arc(x,y,sz*.6,0,6.283);fxx.fill();
+    if(b.t>=1){
+      FX.hit=1;burst(bt.x,bt.y,10+Math.min(30,b.d/4),[b.c,'#fff','#ffd93d'],4.5,600);
+      FX.nums.push({x:bt.x+(Math.random()-.5)*50,y:bt.y-30,t:0,s:'-'+b.d,m:b.mult,big:b.d>=80});
+      return false}
+    return true});
+  // numbers
+  FX.nums=FX.nums.filter(n=>{n.t+=dt/900;if(n.t>=1)return false;
+    fxx.globalAlpha=1-n.t*n.t;fxx.font='bold '+(n.big?30:22)+'px sans-serif';fxx.textAlign='center';
+    fxx.lineWidth=4;fxx.strokeStyle='#000';fxx.fillStyle=n.m?'#ffd93d':'#fff';
+    const y=n.y-n.t*50,sc=1+Math.max(0,.3-n.t)*2;fxx.save();fxx.translate(n.x,y);fxx.scale(sc,sc);
+    fxx.strokeText(n.s,0,0);fxx.fillText(n.s,0,0);
+    if(n.m){fxx.font='bold 13px sans-serif';fxx.fillStyle='#ffd93d';fxx.strokeText('協同 ×'+n.m,0,16);fxx.fillText('協同 ×'+n.m,0,16)}
+    fxx.restore();fxx.globalAlpha=1;return true});
+  // particles
+  FX.parts=FX.parts.filter(p=>{p.t+=dt;if(p.t>=p.life)return false;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;
+    fxx.globalAlpha=1-p.t/p.life;fxx.fillStyle=p.c;fxx.fillRect(p.x,p.y,p.s,p.s);fxx.globalAlpha=1;return true});
+  // confetti rain on victory
+  if(FX.confetti&&FX.dead){
+    if(performance.now()-FX.deadAt>4500)FX.confetti=0;
+    else for(let k=0;k<2;k++)FX.parts.push({x:Math.random()*FX.w,y:-10,vx:(Math.random()-.5)*2,vy:1+Math.random()*2,g:.01,c:[COL.I,COL.O,COL.T,COL.S,COL.Z,COL.L][Math.random()*6|0],s:4+Math.random()*4,t:0,life:2600})}
+  if(FX.on||FX.parts.length)drawBoss(now);
+  requestAnimationFrame(fxFrame);
+}
+requestAnimationFrame(fxFrame);
 let lastBh=-1;
-function renderBoss(sn){
+function renderBoss(sn){fxSync(sn);
   const lobby=sn.s==='idle'||sn.s==='over';
   $('mb').classList.toggle('hidden',!(lobby&&role!=='pending'&&role!=='spec'));
   $('modeBtn').classList.toggle('hidden',!isHost());
