@@ -28,7 +28,7 @@ h1{margin:4px 0 6px;font-size:28px}
   <div class="eyebrow">1–4 PLAYERS · 2V2 TEAMS · SEPARATE BOARDS · 3 MIN</div>
   <h1>疊方塊 Block Stacker</h1>
   <p class="sub">鍵盤小遊戲，一局 3 分鐘，每人有自己的盤面。<b>① 選人數 → ② 選玩法 → ③ 開始</b>。Keyboard game, 3 minutes: pick players → pick mode → start.</p>
-  <div class="notice">電腦：用鍵盤（操作說明在頁面下方）。手機／平板：遊戲中會出現螢幕按鈕。Desktop: keyboard. Phone/tablet: on-screen buttons appear in game.</div>
+  <div class="notice">電腦：用鍵盤（操作說明在頁面下方）。手機／平板：點棋盤＝旋轉、左右滑＝移動、下滑＝加速、快速長下滑＝直落，也可用下方按鈕。Phone: tap board = rotate, swipe = move / drop, or use the buttons.</div>
 
 <style>
 .lobby{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -308,6 +308,9 @@ const cards=[0,1,2,3].map(i=>{
 const INART=typeof claude!=='undefined'&&!!claude&&typeof claude.use==='function';
 const ART_URL='https://claude.ai/artifact/RaZdCvfhuj3WYZoj7LfNRL';
 let NET=INART?'none':'peer',room=null,rm0=null,fake={},roles={};
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp','turn:openrelay.metered.ca:80?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+const PEEROPT={config:{iceServers:ICE}};
 let rm=null,role='solo',mySlot=0,hostSnap=null,actId=0,acts=[],heldStr='',lastAct={},hardDrop=true;
 let peer=null,hostConn=null,guests=[],connTimer=0;
 const lastToast=[-1,-1,-1,-1],toastT=[0,0,0,0];
@@ -379,6 +382,7 @@ function lobbyUI(){
   const lb=sn0.lb||[],me=role==='host'||!inr?0:role==='guest'?mySlot:-1;
   const box=$('chips');box.textContent='';
   for(let i=0;i<4;i++){
+    if(role==='pending')break;
     if(!inr&&i>0)break;
     const p=lb[i],c=document.createElement('span');
     c.className='chip '+(p&&p.t===1?'tb':'ta')+(p?' on':'');
@@ -409,11 +413,11 @@ function acceptConn(c){
 }
 function becomeGuest(code){
   try{peer&&peer.destroy()}catch(e){}
-  peer=new Peer();
+  peer=new Peer(undefined,PEEROPT);
   peer.on('error',err=>{setMsg('連線錯誤（'+err.type+'）。可能是網路限制，請重試。Connection error — your network may block peer-to-peer.')});
   peer.on('open',()=>{
     hostConn=peer.connect('pfcoop-'+code+'-host',{reliable:true});
-    connTimer=setTimeout(()=>{if(!hostConn||!hostConn.open)setMsg('連線逾時：主機可能已離開，或公司網路擋住了點對點連線。Timed out — host gone, or the network blocks WebRTC.')},12000);
+    connTimer=setTimeout(()=>{if(!hostConn||!hostConn.open)setMsg('連線逾時：請確認主機還開著；若在公司網路或 VPN，請改用手機熱點、關閉 VPN 後重新整理再試。Timed out — check the host is still open; on a corporate network/VPN, try a phone hotspot and reload.')},12000);
     hostConn.on('open',()=>{clearTimeout(connTimer);guestSend({hello:1,ep:EP,nm:myNick});setMsg('已連上主機，等待開局。Connected — waiting for the host.')});
     hostConn.on('data',m=>{
       if(!m)return;
@@ -471,7 +475,7 @@ function enterRoom(code){
   $('code').value=code;
   try{const u=new URL(location.href);u.search='?room='+code;history.replaceState(null,'',u.toString())}catch(e){}
   setMsg('連線中… Connecting…');lobbyUI();paint();
-  peer=new Peer('pfcoop-'+code+'-host');
+  peer=new Peer('pfcoop-'+code+'-host',PEEROPT);
   peer.on('open',()=>{role='host';setMsg('你是主機（P1）。把邀請連結傳給最多 3 位其他人。You are the host — send the invite link to up to 3 others.');lobbyUI();paint()});
   peer.on('connection',acceptConn);
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
@@ -1057,6 +1061,24 @@ function padKey(type,k){window.dispatchEvent(new KeyboardEvent(type,{key:k,bubbl
 padEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);b.classList.add('on');b._k=b.dataset.k;padKey('keydown',b._k)});
 const padUp=e=>{const b=e.target.closest('button');if(!b||!b._k)return;b.classList.remove('on');padKey('keyup',b._k);b._k=null};
 padEl.addEventListener('pointerup',padUp);padEl.addEventListener('pointercancel',padUp);padEl.addEventListener('lostpointercapture',padUp);
+// swipe gestures on the board (touch devices): tap=rotate, drag=move, swipe down=soft/hard drop
+(function(){const ar=$('arena');let g=null;
+ const tap=k=>{padKey('keydown',k);padKey('keyup',k)};
+ ar.addEventListener('pointerdown',e=>{if(!IS_TOUCH||!document.body.classList.contains('playing')||e.target.closest('button,#perk,input'))return;
+  const cv=e.target.closest('.pcard')&&e.target.closest('.pcard').querySelector('canvas');const cell=cv?cv.getBoundingClientRect().width/10:28;
+  g={x:e.clientX,y:e.clientY,t:Date.now(),cell:Math.max(14,cell),mx:0,sd:false,moved:false}});
+ ar.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  const n=Math.trunc(dx/g.cell);if(n!==g.mx){const d=n>g.mx?'d':'a';for(let i=0;i<Math.abs(n-g.mx);i++)tap(d);g.mx=n;g.moved=true}
+  if(dy>g.cell*1.2&&Math.abs(dy)>Math.abs(dx)&&!g.sd){g.sd=true;g.moved=true;padKey('keydown','s')}
+  if(Math.abs(dx)>6||Math.abs(dy)>6)g.moved=true});
+ const end=e=>{if(!g)return;const dy=e.clientY-g.y,dt=Date.now()-g.t;
+  if(g.sd)padKey('keyup','s');
+  if(g.sd&&dy>g.cell*4&&dt<350)tap('w');
+  else if(!g.moved&&dt<300)tap('p');
+  g=null};
+ ar.addEventListener('pointerup',end);ar.addEventListener('pointercancel',()=>{if(g&&g.sd)padKey('keyup','s');g=null});
+ ar.style.touchAction='none';
+})();
 let padSig='';
 function renderPad(sn,playing){
   const show=IS_TOUCH&&playing;
