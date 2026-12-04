@@ -234,6 +234,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
   <div class="status" id="status"></div>
 
 <style>
+.lbw{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lbt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.lbt button{padding:4px 10px;font-size:12px}.lbt button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#lbl{margin:0;padding-left:26px;font-size:13px}#lbl li{padding:3px 0;border-bottom:1px dashed var(--line)}#lbl li b{color:var(--acc)}#lbl li small{color:var(--mut);margin-left:6px}#lbl li.me{background:rgba(255,217,61,.25)}
+.lbc{margin-top:8px;padding:2px 8px;font-size:11px}
 .tables{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
 table{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
@@ -241,7 +245,10 @@ kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:
 h3{margin:0 0 8px;font-size:15px}
 @media (max-width:720px){.tables{grid-template-columns:1fr}}
 </style>
-  <div class="tables">
+  <div class="lbw" id="lbw"><h3>🏆 排行榜 Leaderboard <small style="font-weight:400;color:var(--mut)">（存在這台裝置 · saved on this device）</small></h3>
+  <div class="lbt" id="lbt"><button data-b="score" class="on">🎯 最高分 Score</button><button data-b="boss">👾 魔王速殺 Boss time</button><button data-b="pve">🏆 PvE 闖關</button></div>
+  <ol id="lbl"></ol><button id="lbClr" class="lbc">清除紀錄 Clear</button></div>
+<div class="tables">
     <div><h3>操作 Controls（兩人相同）</h3>
       <table>
         <tr><td><kbd>A</kbd> / <kbd>D</kbd></td><td>左 / 右移動 Move</td></tr>
@@ -265,7 +272,7 @@ h3{margin:0 0 8px;font-size:15px}
       </table>
     </div>
   </div>
-  <p class="sub" style="margin-top:16px">每 10 行升一級（各自計算）。主機（先進房者）負責開始、暫停與重來；主機分頁需保持在前景。Host (first in the room) starts, pauses and restarts; keep the host tab in the foreground. Scores are not saved.</p>
+  <p class="sub" style="margin-top:16px">每 10 行升一級（各自計算）。主機（先進房者）負責開始、暫停與重來；主機分頁需保持在前景。Host (first in the room) starts, pauses and restarts; keep the host tab in the foreground. Records are saved on this device only.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -798,11 +805,11 @@ function snapshot(){
 /* ---------- local input ---------- */
 const isHost=()=>role==='host'||role==='solo';
 /* ---------- audio (WebAudio synth, no files) ---------- */
-const SFX=(()=>{let ac=null,mg,bgm,sg,nb,muted=false,bon=false,step=0,nextT=0,timer=0,prev=null,tempo=108,lastMove=0;
+const SFX=(()=>{let ac=null,mg,bgm,sg,nb,muted=false,bon=false,step=0,nextT=0,timer=0,prev=null,tempo=128,lastMove=0;
  try{muted=localStorage.getItem('bsMute')==='1'}catch(e){}
  function init(){if(ac){if(ac.state==='suspended')ac.resume();return}
   try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=muted?0:1;mg.connect(ac.destination);
-   bgm=ac.createGain();bgm.gain.value=.14;bgm.connect(mg);sg=ac.createGain();sg.gain.value=.5;sg.connect(mg);
+   bgm=ac.createGain();bgm.gain.value=.12;bgm.connect(mg);sg=ac.createGain();sg.gain.value=.5;sg.connect(mg);
    nb=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
  function tone(f,t,d,type,g,dest,to){const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);
   e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(e);e.connect(dest);o.start(t);o.stop(t+d+.03)}
@@ -830,14 +837,17 @@ const SFX=(()=>{let ac=null,mg,bgm,sg,nb,muted=false,bon=false,step=0,nextT=0,ti
    case'lose':arp([67,64,60,55],t,.2,'triangle',.2*v,.4);break;
    case'end':arp([72,67,64,60],t,.14,'square',.12*v,.25);break;
   }}
- const roots=[45,41,48,43],chords=[[57,60,64],[53,57,60],[60,64,67],[55,59,62]];
+ // original party electro-house groove (four-on-floor, offbeat bass, chant-style stabs)
+ const roots=[41,37,44,39],chords=[[53,56,60],[49,53,56],[56,60,63],[51,55,58]],hook=[[72,72,68,72],[75,75,72,68],[72,72,68,72],[70,70,72,75]];
  function sched(){if(!ac||!bon)return;const sd=60/tempo/4;
-  while(nextT<ac.currentTime+.18){const bar=Math.floor(step/16)%4,s=step%16,t=nextT;
-   if(s%8===0)tone(110,t,.14,'sine',.9,bgm,42);
-   if(s%4===2)noise(t,.04,.25,bgm,6000);
-   if([0,3,6,8,11,14].includes(s))tone(N(roots[bar]),t,sd*2.2,'triangle',.7,bgm);
-   if(s%2===0){const ch=chords[bar];tone(N(ch[(s/2)%3]+(s%8>=4?12:0)),t,sd*1.6,'square',.16,bgm)}
-   if(s===0&&bar%2===0)tone(N(chords[bar][2]+12),t,sd*7,'sine',.3,bgm);
+  while(nextT<ac.currentTime+.18){const bar=Math.floor(step/16)%4,s=step%16,t=nextT,ch=chords[bar];
+   if(s%4===0)tone(150,t,.2,'sine',1,bgm,42);
+   if(s%8===4){noise(t,.14,.5,bgm,1200);tone(220,t,.06,'triangle',.25,bgm)}
+   if(s%4===2)noise(t,.09,.28,bgm,7000);else if(s%2===1)noise(t,.03,.09,bgm,9000);
+   if(s%4!==0)tone(N(roots[bar]),t,sd*1.7,'sawtooth',.4,bgm);
+   if([0,3,6,10,12].includes(s))ch.forEach(m=>tone(N(m+12),t,sd*1.3,'sawtooth',.11,bgm));
+   if(s>=8&&s%2===0&&s<16)tone(N(hook[bar][(s-8)/2]+12*0),t,sd*1.6,'square',.12,bgm);
+   if(bar===3&&s===14){noise(t,.18,.3,bgm,1800);tone(620,t,.16,'sawtooth',.18,bgm,420)}
    nextT+=sd;step++}}
  function startBgm(){init();if(!ac||bon)return;bon=true;step=0;nextT=ac.currentTime+.1;clearInterval(timer);timer=setInterval(sched,60)}
  function stopBgm(){bon=false;clearInterval(timer)}
@@ -845,7 +855,7 @@ const SFX=(()=>{let ac=null,mg,bgm,sg,nb,muted=false,bon=false,step=0,nextT=0,ti
   const b=document.getElementById('sndBtn');if(b)b.textContent=m?'🔇':'🔊'}
  function snap(sn){const p=prev;prev=sn;const s=sn.s;
   if(s==='play'||s==='perk'){if(!bon)startBgm()}else stopBgm();
-  if(s==='play'){let tp=108;if(sn.bs)tp=112+14*Math.min(2,sn.bs.p||0);else if(sn.du&&sn.du-sn.tm<30)tp=124;tempo=tp}
+  if(s==='play'){let tp=128;if(sn.bs)tp=128+6*Math.min(2,sn.bs.p||0);else if(sn.du&&sn.du-sn.tm<30)tp=138;tempo=tp}
   if(!p)return;
   if(p.s!==s){
    if(s==='play'&&(p.s==='idle'||p.s==='over'||p.s==='wait'))sfx('start');
@@ -868,6 +878,32 @@ const SFX=(()=>{let ac=null,mg,bgm,sg,nb,muted=false,bon=false,step=0,nextT=0,ti
  }
  const unlock=()=>init();addEventListener('pointerdown',unlock,{passive:true});addEventListener('keydown',unlock);
  return{sfx,snap,setMute,init,get muted(){return muted},stopBgm}})();
+/* ---------- leaderboard (local, per device) ---------- */
+const LB=(()=>{const KEY='bsLB1';let d={score:[],boss:[],pve:[]},tab='score',prevS=null,msg='',hi=null;
+ try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.score&&r.boss&&r.pve)d=r}catch(e){}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+ const cmp={score:(a,b)=>b.v-a.v,boss:(a,b)=>a.v-b.v,pve:(a,b)=>b.v-a.v||b.x-a.x};
+ const fm=(b,e)=>b==='boss'?(Math.floor(e.v/60)+':'+String(e.v%60).padStart(2,'0')):b==='pve'?(e.v+'/3 關 · '+e.x.toLocaleString()+' 分'):e.v.toLocaleString()+' 分';
+ function add(b,e){d[b].push(e);d[b].sort(cmp[b]);const i=d[b].indexOf(e);d[b]=d[b].slice(0,10);save();hi=e;return d[b].includes(e)?i+1:0}
+ function render(){const ol=document.getElementById('lbl');if(!ol)return;ol.textContent='';
+  document.querySelectorAll('#lbt button').forEach(x=>x.classList.toggle('on',x.dataset.b===tab));
+  if(!d[tab].length){const li=document.createElement('li');li.textContent='還沒有紀錄，打一局吧！ No records yet.';li.style.listStyle='none';li.style.marginLeft='-26px';ol.appendChild(li);return}
+  d[tab].forEach(e=>{const li=document.createElement('li');if(e===hi)li.className='me';const b=document.createElement('b');b.textContent=fm(tab,e);li.appendChild(b);
+   li.appendChild(document.createTextNode('　'+e.n));const sm=document.createElement('small');sm.textContent=e.m+' · '+e.t;li.appendChild(sm);ol.appendChild(li)})}
+ function snap(sn){const p=prevS;prevS=sn.s;
+  if(sn.s!=='over'){if(sn.s==='play')msg='';return}
+  if(p==='over'||p===null||p==='idle'||p==='wait')return;
+  const me=myIdx();if(me<0||!sn.pl[me])return;
+  const nm=(sn.nn&&sn.nn[me])||'玩家',today=new Date(),t=(today.getMonth()+1)+'/'+today.getDate();
+  const sum=sn.pl.reduce((a,q)=>a+q.sc,0),names=sn.pl.map((q,i)=>(sn.nn&&sn.nn[i])||('P'+(i+1)));
+  if(sn.bs&&sn.bs.cg){const cl=sn.w==='boss'?3:sn.bs.cl;const r=add('pve',{n:names.join('、'),v:cl,x:sum,m:sn.np+'人',t});tab='pve';msg=r?'🏅 PvE 排行榜第 '+r+' 名':''}
+  else if(sn.bs){if(sn.w==='boss'){const r=add('boss',{n:names.join('、'),v:Math.max(1,Math.round(sn.du-sn.tm)),m:sn.np+'人',t});tab='boss';msg=r?'🏅 魔王速殺榜第 '+r+' 名':''}else msg=''}
+  else{const sc=sn.pl[me].sc;if(sc>0){const r=add('score',{n:nm,v:sc,m:sn.vs?'2v2':sn.np>1?'合作':'單人',t});tab='score';msg=r?'🏅 個人最高分榜第 '+r+' 名':''}else msg=''}
+  render()}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lbt button');if(b){tab=b.dataset.b;render()}
+  if(e.target.id==='lbClr'&&confirm('清除這台裝置上的所有排行榜紀錄？ Clear all local records?')){d={score:[],boss:[],pve:[]};hi=null;save();render()}});
+ setTimeout(render,0);
+ return{snap,get msg(){return msg}}})();
 function localAct(code){
   {const m={ml:'move',mr:'move',ms:'move',rl:'rot',rr:'rot',hd:'hd',hold:'hold'}[code];if(m&&S!==undefined)SFX.sfx(m)}
   if(isHost())act(0,code);
@@ -1300,10 +1336,11 @@ function paint(){
     $('ovp').textContent+=host&&rm&&waitTxt?'　｜　再來一局：'+waitTxt:'';
     sb.textContent='再玩一次 Play again';
   }
+  LB.snap(sn);if(sn.s==='over'&&LB.msg)$('ovp').textContent+=' · '+LB.msg;
   renderTeams(sn);renderBoss(sn);renderVs(sn);layoutArena(sn);
   const wait=role==='host'?guests.filter(c=>c.open&&c.slot===0).length:0;
   const mode=!rm?'單人 Solo':role==='host'?'主機 Host':role==='guest'?'玩家 Player (P'+(mySlot+1)+')':role==='spec'?'觀戰中，等主機開下一局 Spectating':'連線中 Connecting';
-  $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+(wait?' · 有 '+wait+' 位玩家等待下一局':'')+' · 分數不會儲存。 Scores are not saved.';
+  $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+(wait?' · 有 '+wait+' 位玩家等待下一局':'')+' · 排行榜存在本機。 Records saved on this device.';
 }
 
 /* ---------- main loop ---------- */
