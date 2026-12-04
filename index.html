@@ -315,8 +315,7 @@ const cards=[0,1,2,3].map(i=>{
 const INART=typeof claude!=='undefined'&&!!claude&&typeof claude.use==='function';
 const ART_URL='https://claude.ai/artifact/RaZdCvfhuj3WYZoj7LfNRL';
 let NET=INART?'none':'peer',room=null,rm0=null,fake={},roles={};
-const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
-  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443?transport=tcp','turn:openrelay.metered.ca:80?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]; // no TURN: the free public relays are dead and stall ICE for 15s+
 const PEEROPT={config:{iceServers:ICE}};
 let rm=null,role='solo',mySlot=0,hostSnap=null,actId=0,acts=[],heldStr='',lastAct={},hardDrop=true;
 let peer=null,hostConn=null,guests=[],connTimer=0;
