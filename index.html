@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合作 / 2v2 疊方塊 | Co-op & 2v2 Block Stacker (3 min)</title>
+<style>
+:root{--bg:#10131c;--panel:#1a1f2e;--line:#2b3247;--tx:#e8ecf5;--mut:#8b93a9;--acc:#ff5d8f;--acc2:#ffc857;--p1:#ff5d8f;--p2:#35d6e8}
+@media (prefers-color-scheme:light){:root{--bg:#f2f4f9;--panel:#fff;--line:#d9deea;--tx:#1b2030;--mut:#667089}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+header b{letter-spacing:.08em}
+header span{color:var(--mut);font-size:13px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+.eyebrow{color:var(--acc);font-size:12px;letter-spacing:.2em;font-weight:700}
+h1{margin:4px 0 6px;font-size:28px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.notice{border:1px solid var(--acc2);color:var(--acc2);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+</style>
+<header><b>尾牙競賽 · 2V2 PRACTICE</b><span>非官方練習頁 Unofficial</span></header>
+<div class="wrap">
+  <div class="eyebrow">1–4 PLAYERS · 2V2 TEAMS · SEPARATE BOARDS · 3 MIN</div>
+  <h1>合作 / 2v2 疊方塊</h1>
+  <p class="sub">每位玩家各有自己的畫面與盤面，同時開始、同一個 3 分鐘倒數。2 人＝合作（分數相加）；4 人＝2v2（P1+P2 對 P3+P4，隊伍分數相加比高下）。Everyone has their own board. 2 players = co-op; 4 players = 2v2 team battle.</p>
+  <div class="notice">需使用電腦鍵盤。連線：按「建立房間」，把同一個邀請連結傳給其他人（最多共 4 人），點開就會自動加入，不用登入。Desktop keyboard required. Click “Create room” and send the same invite link to up to 3 others — no sign-in.</div>
+
+<style>
+.lobby{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lobby input{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:130px;text-transform:lowercase;letter-spacing:.1em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:12px;color:var(--mut)}
+.chip.on{color:var(--tx)}
+.chip.ta.on{border-color:var(--p1)}.chip.tb.on{border-color:var(--p2)}
+.lmsg{flex-basis:100%;font-size:12px;color:var(--mut)}
+.inv{flex-basis:100%;display:flex;gap:8px}.inv input{flex:1;width:auto;text-transform:none;letter-spacing:0;font-size:12px}
+</style>
+  <div class="lobby">
+    <b style="font-size:14px">房間 Room</b>
+    <input id="code" maxlength="12" placeholder="代碼 code" aria-label="room code">
+    <button id="joinBtn">進入 Join</button>
+    <button id="createBtn" class="pri" style="padding:8px 14px">建立房間 Create room</button>
+    <button id="leaveBtn" class="hidden">離開 Leave</button>
+    <div class="chips" id="chips"></div>
+    <div class="inv hidden" id="inv"><input id="invLink" readonly aria-label="invite link"><button id="copyBtn">複製邀請連結 Copy invite link</button></div>
+    <div class="lmsg" id="lmsg"></div>
+  </div>
+
+<style>
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:8px;padding:8px 12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;padding:10px 22px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.team{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-bottom:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.lbl{font-size:11px;letter-spacing:.15em;color:var(--mut);margin-bottom:2px}
+.val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.team .grow{flex:1;min-width:150px}
+.team .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tog{display:flex;gap:6px;align-items:center;font-size:12px}
+.arena.small .bwrap canvas{width:196px;height:392px}
+.arena{position:relative;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.pcard{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px}
+.pcard.me{border-color:var(--pc)}
+.ph{display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin-bottom:8px;color:var(--pc)}
+.pb{display:flex;gap:10px}
+.pb canvas{display:block;border-radius:6px;background:#0b0e16}
+.side{width:104px;display:flex;flex-direction:column;gap:8px}
+.side .box{padding:6px 8px}
+.side .val{font-size:18px}
+.bwrap{position:relative}
+.toast{position:absolute;left:0;right:0;top:36%;text-align:center;font-weight:800;font-size:17px;color:var(--acc2);text-shadow:0 2px 8px #000;pointer-events:none;opacity:0;transition:opacity .25s;padding:0 6px}
+.toast.on{opacity:1}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,10,16,.86);border-radius:12px;text-align:center;padding:16px;color:#fff;z-index:2}
+.ov h2{margin:0;font-size:26px}
+.ov p{margin:0;font-size:13px;color:#c5cbe0;max-width:420px}
+.status{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 4px;min-height:20px}
+</style>
+  <div class="team">
+    <div class="box grow"><div class="lbl" id="tsl">TEAM SCORE 團隊分數</div><div class="val" id="ts">0</div></div>
+    <div class="box grow hidden" id="tsBox"><div class="lbl">TEAM B 隊伍 B</div><div class="val" id="tsB" style="color:var(--p2)">0</div></div>
+    <div class="box grow"><div class="lbl">TIME 時間</div><div class="val" id="tm">03:00</div></div>
+    <div class="box ctl">
+      <button id="rst">重來 Restart</button><button id="pse">暫停 Pause</button>
+      <span class="tog">Hard Drop 硬降 <button id="hdBtn" style="padding:2px 10px">ON</button></span>
+    </div>
+  </div>
+  <div class="arena" id="arena">
+    <div class="ov" id="ov">
+      <h2 id="ovt">Ready? 準備好了嗎？</h2>
+      <p id="ovp"></p>
+      <button class="pri" id="startBtn">開始 Start</button>
+    </div>
+  </div>
+  <div class="status" id="status"></div>
+
+<style>
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+h3{margin:0 0 8px;font-size:15px}
+@media (max-width:720px){.tables{grid-template-columns:1fr}}
+</style>
+  <div class="tables">
+    <div><h3>操作 Controls（兩人相同）</h3>
+      <table>
+        <tr><td><kbd>A</kbd> / <kbd>D</kbd></td><td>左 / 右移動 Move</td></tr>
+        <tr><td><kbd>S</kbd></td><td>軟降 Soft drop</td></tr>
+        <tr><td><kbd>W</kbd></td><td>硬降 Hard drop</td></tr>
+        <tr><td><kbd>L</kbd> / <kbd>P</kbd></td><td>逆時針 / 順時針 Rotate CCW / CW</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>暫存 Hold</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>暫停 / 繼續（僅主機）Pause (host only)</td></tr>
+      </table>
+    </div>
+    <div><h3>模式與規則 Modes &amp; rules</h3>
+      <table>
+        <tr><td>1 人 Solo</td><td>單人練習</td></tr>
+        <tr><td>2 人 Co-op</td><td>各自盤面，兩人分數相加成團隊成績</td></tr>
+        <tr><td>3–4 人 2v2</td><td>隊伍 A（P1+P2）對 隊伍 B（P3+P4），隊伍分數相加，3 分鐘後比高下。依進房順序分配</td></tr>
+        <tr><td>方塊順序 Sequence</td><td>所有人拿到完全相同的方塊順序，公平比較</td></tr>
+        <tr><td>計分 Scoring</td><td>消行 100/300/500/800、T-Spin、B2B ×1.5、Combo、Perfect Clear，皆 × 各自等級</td></tr>
+        <tr><td>堆到頂 Top out</td><td>只有自己出局，其他人繼續；全員出局或時間到才結束</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:16px">每 10 行升一級（各自計算）。主機（先進房者）負責開始、暫停與重來；主機分頁需保持在前景。Host (first in the room) starts, pauses and restarts; keep the host tab in the foreground. Scores are not saved.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(()=>{
+const ROWS=20,COLS=10,CS=28,DUR=180000,DAS=150,ARR=45,SOFT=40;
+const COL={I:'#35d6e8',O:'#ffd93d',T:'#b266ff',S:'#4cd964',Z:'#ff5d5d',J:'#4d7cff',L:'#ff9f43'};
+const PC=['#ff5d8f','#35d6e8'];
+const SH={
+ I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],
+ T:[[0,1,0],[1,1,1],[0,0,0]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],
+ J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]]};
+const $=id=>document.getElementById(id);
+const rotCW=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse());
+const rotCCW=m=>m[0].map((_,i)=>m.map(r=>r[r.length-1-i]));
+const rotN=(m,n)=>{let r=m;for(let i=0;i<n;i++)r=rotCW(r);return r};
+const EP=Math.random().toString(36).slice(2,8);
+
+/* ---------- build two player cards ---------- */
+const cards=[0,1,2,3].map(i=>{
+  const d=document.createElement('div');d.className='pcard';d.style.setProperty('--pc',PC[i&1]);
+  d.innerHTML=`<div class="ph"><span id="nm${i}">P${i+1}</span><span id="ls${i}"></span></div>
+  <div class="pb"><div class="bwrap"><canvas id="b${i}" width="${COLS*CS}" height="${ROWS*CS}"></canvas><div class="toast" id="t${i}"></div></div>
+  <div class="side"><div class="box"><div class="lbl">HOLD 暫存</div><canvas id="h${i}" width="88" height="56"></canvas></div>
+  <div class="box"><div class="lbl">NEXT 下一個</div><canvas id="n${i}" width="88" height="200"></canvas></div>
+  <div class="box"><div class="lbl">SCORE 分數</div><div class="val" id="sc${i}">0</div></div>
+  <div class="box"><div class="lbl">LV · LINES · COMBO</div><div class="val" id="st${i}" style="font-size:14px">1 · 0 · 0</div></div></div></div>`;
+  $('arena').insertBefore(d,$('ov'));
+  return {el:d,b:d.querySelector('#b'+i).getContext('2d'),h:d.querySelector('#h'+i).getContext('2d'),n:d.querySelector('#n'+i).getContext('2d')};
+});
+
+/* ---------- network: PeerJS / WebRTC, host-authoritative, up to 4 players ---------- */
+const INART=typeof claude!=='undefined'&&!!claude&&typeof claude.use==='function';
+const ART_URL='https://claude.ai/artifact/RaZdCvfhuj3WYZoj7LfNRL';
+let NET=INART?'none':'peer',room=null,rm0=null,fake={},roles={};
+let rm=null,role='solo',mySlot=0,hostSnap=null,actId=0,acts=[],heldStr='',lastAct={},hardDrop=true;
+let peer=null,hostConn=null,guests=[],connTimer=0;
+const lastToast=[-1,-1,-1,-1],toastT=[0,0,0,0];
+const keys={};
+const gameActive=()=>!!S&&(S.state==='play'||S.state==='pause');
+const playerGuests=()=>guests.filter(c=>c.open&&c.slot>=1);
+const nPlayers=()=>1+playerGuests().length;
+const setMsg=t=>{$('lmsg').textContent=t};
+const guestSend=m=>{if(NET==='room'){if(rm0)rm0.presence(m).catch(()=>{})}else if(hostConn&&hostConn.open){try{hostConn.send(m)}catch(e){}}};
+function inviteLink(){if(NET==='room')return ART_URL+'#room-'+rm.code;const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',rm.code);return u.toString()}
+function cleanup(){clearTimeout(connTimer);try{peer&&peer.destroy()}catch(e){}peer=hostConn=null;guests=[];if(rm0){rm0.leave().catch(()=>{});rm0=null}fake={};roles={}}
+function assignSlots(){
+  guests=guests.filter(c=>c.open);let k=0;
+  guests.forEach(c=>{c.slot=k<3?++k:0;try{c.send({role:c.slot?'guest':'spec',slot:c.slot})}catch(e){}});
+}
+function feedPartner(i,pr){
+  if(!pr||!S||i<1||i>=S.np||!S.pl[i])return;
+  const pl=S.pl[i];
+  if(typeof pr.held==='string')pl.held={a:pr.held.includes('a'),d:pr.held.includes('d'),s:pr.held.includes('s')};
+  if(!Array.isArray(pr.acts))return;
+  const ep=pr.ep||'x',seen=lastAct[ep]||0;
+  for(const a of pr.acts){if(Array.isArray(a)&&a[0]>seen){lastAct[ep]=Math.max(lastAct[ep]||0,a[0]);act(i,String(a[1]))}}
+}
+function curNp(){return role==='host'?nPlayers():(hostSnap?hostSnap.np:Math.max(1,mySlot+1))}
+function lobbyUI(){
+  const inr=!!rm;
+  $('joinBtn').classList.toggle('hidden',inr);$('createBtn').classList.toggle('hidden',inr);$('code').disabled=inr;
+  $('leaveBtn').classList.toggle('hidden',!inr);$('inv').classList.toggle('hidden',!inr);
+  if(inr)$('invLink').value=inviteLink();
+  const np=inr?curNp():1,me=role==='host'||!inr?0:role==='guest'?mySlot:-1;
+  const box=$('chips');box.textContent='';
+  for(let i=0;i<4;i++){
+    if(!inr&&i>0)break;
+    const c=document.createElement('span');
+    c.className='chip '+(i<2?'ta':'tb')+(i<np?' on':'');
+    const team=(inr&&np>=3)?(i<2?'A':'B')+' · ':'';
+    c.textContent=team+'P'+(i+1)+' · '+(i<np?(i===me?'你 You':(i===0?'主機 Host':'玩家 Player')):'等待中 …');
+    box.appendChild(c);
+  }
+  if(role==='spec'){const c=document.createElement('span');c.className='chip on';c.textContent='觀戰 Spectating';box.appendChild(c)}
+  if(role==='pending'){const c=document.createElement('span');c.className='chip';c.textContent='連線中… Connecting…';box.appendChild(c)}
+}
+function acceptConn(c){
+  c.slot=0;
+  c.on('open',()=>{
+    guests.push(c);
+    if(gameActive()){try{c.send({role:'spec',slot:0})}catch(e){}setMsg('有人在遊戲中加入，下一局才能上場。Someone joined mid-game; they play next round.')}
+    else{assignSlots();setMsg('已有 '+nPlayers()+' 位玩家。按開始：1 人單人、2 人合作、3–4 人 2v2。Players: '+nPlayers()+'. Press Start.')}
+    lobbyUI();paint();
+  });
+  c.on('data',m=>{if(m&&(Array.isArray(m.acts)||typeof m.held==='string')){c.last=m;if(gameActive()&&c.slot>=1)feedPartner(c.slot,m)}});
+  const gone=()=>{
+    const was=c.slot;guests=guests.filter(x=>x!==c);
+    if(gameActive()&&was>=1&&S.pl[was]&&!S.pl[was].dead){S.pl[was].dead=true;S.pl[was].p=null;checkEnd()}
+    else if(!gameActive())assignSlots();
+    setMsg('有玩家離線。A player disconnected.');lobbyUI();paint();
+  };
+  c.on('close',gone);c.on('error',gone);
+}
+function becomeGuest(code){
+  try{peer&&peer.destroy()}catch(e){}
+  peer=new Peer();
+  peer.on('error',err=>{setMsg('連線錯誤（'+err.type+'）。可能是網路限制，請重試。Connection error — your network may block peer-to-peer.')});
+  peer.on('open',()=>{
+    hostConn=peer.connect('pfcoop-'+code+'-host',{reliable:true});
+    connTimer=setTimeout(()=>{if(!hostConn||!hostConn.open)setMsg('連線逾時：主機可能已離開，或公司網路擋住了點對點連線。Timed out — host gone, or the network blocks WebRTC.')},12000);
+    hostConn.on('open',()=>{clearTimeout(connTimer);guestSend({hello:1,ep:EP});setMsg('已連上主機，等待開局。Connected — waiting for the host.')});
+    hostConn.on('data',m=>{
+      if(!m)return;
+      if(m.role){role=m.role;mySlot=m.slot||0;lobbyUI()}
+      if(m.snap){hostSnap=m.snap;paint();lobbyUI()}
+    });
+    const gone=()=>{if(rm){setMsg('主機已離開，回到單人練習。Host left — back to solo.');leaveRoom()}};
+    hostConn.on('close',gone);hostConn.on('error',gone);
+  });
+}
+/* ---------- room transport (claude.ai artifact) ---------- */
+const roster=()=>rm0?rm0.peers().filter(p=>p.kind==='viewer'&&p.presence&&p.presence.t).sort((a,b)=>a.presence.t-b.presence.t||(a.peer<b.peer?-1:1)):[];
+function makeFake(id){
+  const h={};
+  return{id,open:false,slot:0,last:null,lastP:null,on(ev,fn){h[ev]=fn},send(m){if(m&&m.role)roles[id]=[m.role,m.slot||0]},_emit(ev,a){h[ev]&&h[ev](a)}};
+}
+function onRoomPeers(){
+  const r=roster(),me=r.findIndex(p=>p.sameTab);
+  if(me<0||!rm)return;
+  if(me===0){
+    if(role!=='host'){role='host';S=null;hostSnap=null;mySlot=0;setMsg('你是主機（P1）。把邀請連結傳給最多 3 位其他人（需登入）。You are the host.')}
+    const others=r.filter(p=>!p.sameTab);
+    others.forEach(p=>{
+      let c=fake[p.peer];
+      if(!c){c=fake[p.peer]=makeFake(p.peer);acceptConn(c);c.open=true;c._emit('open')}
+      if(c.lastP!==p.presence){c.lastP=p.presence;c._emit('data',{acts:p.presence.acts,held:p.presence.held,ep:p.presence.ep})}
+    });
+    Object.keys(fake).forEach(id=>{if(!others.some(p=>p.peer===id)){const c=fake[id];delete fake[id];delete roles[id];c.open=false;c._emit('close')}});
+  }else{
+    hostSnap=r[0].presence.snap||null;
+    const ro=r[0].presence.roles&&r[0].presence.roles[r[me].peer];
+    const nr=ro?ro[0]:'pending',ns=ro?ro[1]:0;
+    if(role!==nr||mySlot!==ns){role=nr;mySlot=ns;S=null}
+  }
+  lobbyUI();paint();
+}
+async function enterRoomRoom(code){
+  cleanup();S=null;hostSnap=null;rm={code};role='pending';mySlot=0;
+  $('code').value=code;setMsg('連線中… Connecting…');lobbyUI();paint();
+  try{rm0=await room.join('tetris-'+code)}catch(e){rm0=null;rm=null;role='solo';setMsg('無法進入房間，請稍後再試。Could not join the room.');lobbyUI();paint();return}
+  try{history.replaceState(null,'','#room-'+code)}catch(e){}
+  rm0.presence({t:Date.now(),ep:EP,acts:[],held:''}).catch(()=>{});
+  rm0.onPeers(onRoomPeers);
+  setMsg('已進入房間 '+code+'。把邀請連結傳給其他人（需登入同組織或受邀）。Joined room '+code+'.');
+  onRoomPeers();
+}
+
+function enterRoom(code){
+  code=(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);
+  if(!code)code=Math.random().toString(36).slice(2,6);
+  if(NET==='room'){enterRoomRoom(code);return}
+  if(NET==='none')return;
+  if(typeof Peer==='undefined'){setMsg('無法載入連線元件（需要網路），目前僅單人練習。Could not load the networking library; solo only.');return}
+  cleanup();S=null;hostSnap=null;rm={code};role='pending';mySlot=0;
+  $('code').value=code;
+  try{const u=new URL(location.href);u.search='?room='+code;history.replaceState(null,'',u.toString())}catch(e){}
+  setMsg('連線中… Connecting…');lobbyUI();paint();
+  peer=new Peer('pfcoop-'+code+'-host');
+  peer.on('open',()=>{role='host';setMsg('你是主機（P1）。把邀請連結傳給最多 3 位其他人。You are the host — send the invite link to up to 3 others.');lobbyUI();paint()});
+  peer.on('connection',acceptConn);
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',err=>{
+    if(err.type==='unavailable-id')becomeGuest(code);
+    else setMsg('連線錯誤（'+err.type+'）。請重試或換一個代碼。Connection error — retry or use another code.');
+  });
+}
+function leaveRoom(){
+  cleanup();rm=null;role='solo';mySlot=0;S=null;hostSnap=null;
+  try{const u=new URL(location.href);u.search='';history.replaceState(null,'',u.toString())}catch(e){}
+  setMsg('已離開房間，回到單人練習。Left the room — solo practice.');if(NET==='room'){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  lobbyUI();paint();
+}
+$('joinBtn').onclick=()=>enterRoom($('code').value);
+$('createBtn').onclick=()=>{$('code').value='';enterRoom('')};
+$('leaveBtn').onclick=()=>leaveRoom();
+$('copyBtn').onclick=async()=>{
+  const el=$('invLink');
+  try{await navigator.clipboard.writeText(el.value);setMsg('已複製邀請連結！Invite link copied.')}
+  catch(e){el.select();setMsg('請按 Ctrl+C 複製連結。Press Ctrl+C to copy.')}
+};
+$('code').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')enterRoom($('code').value)});
+addEventListener('beforeunload',()=>{try{peer&&peer.destroy()}catch(e){}});
+if(INART){$('joinBtn').disabled=true;$('createBtn').disabled=true;setMsg('連線功能載入中… Loading online mode…')}
+else setMsg(location.protocol==='file:'?'提示：直接開啟本機檔案時，邀請連結無法分享；請先把檔案放到網站（例如 GitHub Pages）。Tip: host this file on a website so the invite link can be shared.':'可單人練習，或按「建立房間」邀請最多 3 人。Play solo, or create a room for up to 3 friends.');
+(async()=>{
+  await new Promise(r=>setTimeout(r,0));
+  if(INART){
+    try{room=await claude.use('room')}catch(e){room=null}
+    if(room){NET='room';$('joinBtn').disabled=false;$('createBtn').disabled=false;setMsg('可單人練習，或按「建立房間」邀請最多 3 人（對方需登入同組織或受邀）。Solo, or create a room for up to 3 signed-in friends.')}
+    else setMsg('此環境無法連線（需登入並開啟已發佈的頁面）。目前僅單人練習。Online mode unavailable; solo only.');
+  }
+  const hq=(location.hash.match(/^#room-([a-z0-9]{1,12})$/)||[])[1];
+  const q=new URLSearchParams(location.search).get('room')||hq;
+  if(NET!=='none'&&q)enterRoom(q);
+})();
+
+/* ---------- host simulation: two independent boards ---------- */
+let S=null;
+function pieceAt(k){
+  while(S.seq.length<=k){const a=Object.keys(SH);for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}S.seq.push(...a)}
+  return S.seq[k]}
+function mkPl(){return{grid:Array.from({length:ROWS},()=>Array(COLS).fill(0)),ix:0,hold:'',score:0,lines:0,level:1,combo:0,b2b:false,
+  p:null,dead:false,tn:0,tt:'',held:{a:false,d:false,s:false},dirPrev:0,hT:0,sT:0}}
+function newSim(np){
+  S={np,pl:[],seq:[],elapsed:0,state:'play',why:''};
+  for(let i=0;i<np;i++)S.pl.push(mkPl());
+  S.pl[0].held={a:!!keys.a,d:!!keys.d,s:!!keys.s};
+  for(let i=0;i<np;i++)nextFor(i);
+  for(const k in lastAct)delete lastAct[k];
+}
+function spawn(i,t){
+  const pl=S.pl[i],m=SH[t].map(r=>r.slice()),n=m.length;
+  const p={t,m,r:0,x:Math.round(COLS/2-n/2),y:t==='I'?-1:0,lastRot:false,lockT:0,lockMoves:0,grav:0,canHold:pl.p?pl.p.canHold:true};
+  pl.p=p;
+  if(hit(m,p.x,p.y,pl)){pl.dead=true;pl.p=null;checkEnd()}
+}
+function nextFor(i){const pl=S.pl[i];const t=pieceAt(pl.ix++);spawn(i,t);if(S.pl[i].p)S.pl[i].p.canHold=true}
+function checkEnd(){if(S&&S.state==='play'&&S.pl.every(q=>q.dead)){S.state='over';S.why='top'}}
+function hit(m,x,y,pl){
+  for(let r=0;r<m.length;r++)for(let c=0;c<m.length;c++)if(m[r][c]){
+    const gx=x+c,gy=y+r;
+    if(gx<0||gx>=COLS||gy>=ROWS)return true;
+    if(gy>=0&&pl.grid[gy][gx])return true}
+  return false}
+const onGround=pl=>hit(pl.p.m,pl.p.x,pl.p.y+1,pl);
+function touched(pl){const p=pl.p;if(onGround(pl)&&p.lockMoves<15){p.lockT=0;p.lockMoves++}}
+function move(pl,dx,dy){const p=pl.p;if(!p)return false;
+  if(!hit(p.m,p.x+dx,p.y+dy,pl)){p.x+=dx;p.y+=dy;p.lastRot=false;touched(pl);return true}return false}
+function rotate(pl,dir){
+  const p=pl.p;if(!p||p.t==='O')return;
+  const nm=dir>0?rotCW(p.m):rotCCW(p.m);
+  for(const[k,j]of[[0,0],[-1,0],[1,0],[0,-1],[-1,-1],[1,-1],[-2,0],[2,0],[0,-2]]){
+    if(!hit(nm,p.x+k,p.y+j,pl)){p.m=nm;p.x+=k;p.y+=j;p.r=(p.r+(dir>0?1:3))%4;p.lastRot=true;touched(pl);return}}
+}
+function tspin(pl){
+  const p=pl.p;if(p.t!=='T'||!p.lastRot)return 0;
+  const blk=(c,r)=>hit([[1]],p.x+c,p.y+r,pl)?1:0;
+  const cs=[blk(0,0),blk(2,0),blk(0,2),blk(2,2)];
+  if(cs[0]+cs[1]+cs[2]+cs[3]<3)return 0;
+  const f=[[0,1],[1,3],[2,3],[0,2]][p.r];
+  return cs[f[0]]&&cs[f[1]]?2:1;
+}
+function toast(pl,t){pl.tn++;pl.tt=t}
+function lock(i){
+  const pl=S.pl[i],p=pl.p,ts=tspin(pl);
+  for(let r=0;r<p.m.length;r++)for(let c=0;c<p.m.length;c++)if(p.m[r][c]){
+    const gy=p.y+r;if(gy<0){pl.dead=true;pl.p=null;checkEnd();return}pl.grid[gy][p.x+c]=p.t}
+  let cl=0;
+  for(let r=ROWS-1;r>=0;r--){if(pl.grid[r].every(v=>v)){pl.grid.splice(r,1);pl.grid.unshift(Array(COLS).fill(0));cl++;r++}}
+  let pts=0,label='';
+  const hard=cl===4||(ts===2&&cl>0);
+  if(ts===2){pts=[400,800,1200,1600][cl];label=cl?'T-SPIN '+['','SINGLE','DOUBLE','TRIPLE'][cl]:'T-SPIN'}
+  else if(ts===1){pts=[0,100,300,500,800][cl]+100;label='MINI T-SPIN'}
+  else if(cl){pts=[0,100,300,500,800][cl];label=['','SINGLE','DOUBLE','TRIPLE','TETRIS'][cl]}
+  if(cl){
+    if(hard&&pl.b2b){pts=Math.round(pts*1.5);label='B2B '+label}
+    pl.b2b=hard;pl.combo++;
+    if(pl.combo>=2)pts+=Math.min(50*(pl.combo-1),1000);
+    if(pl.grid.every(r=>r.every(v=>!v))){pts+=cl===4&&pl.b2b&&hard?3200:[0,800,1200,1800,2000][cl];label+=' · PERFECT CLEAR'}
+    pl.score+=pts*pl.level;pl.lines+=cl;pl.level=Math.max(pl.level,1+Math.floor(pl.lines/10));
+    toast(pl,label+(pl.combo>=2?' · '+(pl.combo-1)+' COMBO':''));
+  }else{if(pts){pl.score+=pts*pl.level;toast(pl,label)}pl.combo=0}
+  nextFor(i);
+}
+function doHold(i){
+  const pl=S.pl[i],p=pl.p;if(!p||!p.canHold)return;
+  const t=p.t,h=pl.hold;pl.hold=t;
+  if(h){spawn(i,h)}else nextFor(i);
+  if(S.pl[i].p)S.pl[i].p.canHold=false;
+}
+function hardDropNow(i){
+  const pl=S.pl[i],p=pl.p;let n=0;while(!hit(p.m,p.x,p.y+1,pl)){p.y++;n++}
+  pl.score+=2*n;if(n)p.lastRot=false;lock(i)}
+function softStep(i){const pl=S.pl[i];if(move(pl,0,1)){pl.score+=1;pl.p.grav=0}}
+function act(i,a){
+  if(!S||S.state!=='play'||!S.pl[i]||S.pl[i].dead||!S.pl[i].p)return;
+  const pl=S.pl[i];
+  switch(a){case'ml':move(pl,-1,0);break;case'mr':move(pl,1,0);break;case'ms':softStep(i);break;
+    case'hd':hardDropNow(i);break;case'rl':rotate(pl,-1);break;case'rr':rotate(pl,1);break;case'hold':doHold(i);break}
+}
+const gravMs=pl=>Math.max(60,800-(pl.level-1)*65);
+function step(dt){
+  if(!S||S.state!=='play')return;
+  S.elapsed+=dt;if(S.elapsed>=DUR){S.elapsed=DUR;S.state='over';S.why='time';return}
+  for(let i=0;i<S.pl.length;i++){
+    const pl=S.pl[i];if(pl.dead||!pl.p)continue;
+    const dir=(pl.held.d?1:0)-(pl.held.a?1:0);
+    if(dir!==pl.dirPrev){pl.dirPrev=dir;pl.hT=0}
+    if(dir){pl.hT+=dt;while(pl.hT>=DAS+ARR){pl.hT-=ARR;move(pl,dir,0)}}
+    if(pl.held.s){pl.sT+=dt;while(pl.sT>=SOFT){pl.sT-=SOFT;softStep(i)}}else pl.sT=0;
+    if(!pl.p)continue;
+    if(onGround(pl)){pl.p.lockT+=dt;if(pl.p.lockT>=500||(pl.p.lockMoves>=15&&pl.p.lockT>=150))lock(i)}
+    else{pl.p.grav+=dt;const g=gravMs(pl);while(pl.p&&pl.p.grav>=g){pl.p.grav-=g;if(!move(pl,0,1))break}}
+  }
+}
+function snapshot(){
+  const np=S?S.np:nPlayers();
+  const pls=[];
+  for(let i=0;i<np;i++){
+    const q=S&&S.pl[i];
+    if(!q){pls.push({b:'.'.repeat(COLS*ROWS),p:0,h:'',q:'',sc:0,ln:0,lv:1,cb:0,d:0,tn:0,tt:''});continue}
+    let nx='';for(let k=0;k<5;k++)nx+=pieceAt(q.ix+k);
+    pls.push({b:q.grid.map(r=>r.map(v=>v||'.').join('')).join(''),p:q.p?[q.p.t,q.p.r,q.p.x,q.p.y]:0,h:q.hold,q:nx,
+      sc:q.score,ln:q.lines,lv:q.level,cb:Math.max(0,q.combo-1),d:q.dead?1:0,tn:q.tn,tt:q.tt});
+  }
+  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,w:S?S.why:'',pl:pls};
+}
+
+/* ---------- local input ---------- */
+const isHost=()=>role==='host'||role==='solo';
+function localAct(code){
+  if(isHost())act(0,code);
+  else if(role==='guest'){acts=[...acts.slice(-15),[++actId,code]];guestSend({acts,held:heldStr,ep:EP})}
+}
+function syncHeld(){
+  if(isHost()){if(S&&S.pl[0])S.pl[0].held={a:!!keys.a,d:!!keys.d,s:!!keys.s}}
+  else if(role==='guest'){heldStr=(keys.a?'a':'')+(keys.d?'d':'')+(keys.s?'s':'');guestSend({held:heldStr,acts,ep:EP})}
+}
+function playing(){const s=isHost()?(S&&S.state):(hostSnap&&hostSnap.s);return s==='play'}
+addEventListener('keydown',e=>{
+  if(e.target&&e.target.tagName==='INPUT')return;
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if((k.length===1&&'adswlp '.includes(k))||k==='Escape'||k==='Enter')e.preventDefault();
+  if(k==='Enter'&&isHost()&&(!S||S.state==='over')){startGame();return}
+  if(k==='Escape'){if(isHost())togglePause();return}
+  if(!playing()||e.repeat)return;
+  if(keys[k])return;
+  if(k==='a'||k==='d'||k==='s'){keys[k]=true;syncHeld();localAct(k==='a'?'ml':k==='d'?'mr':'ms')}
+  else if(k==='w'){if(hardDrop)localAct('hd')}
+  else if(k==='l')localAct('rl');else if(k==='p')localAct('rr');else if(k===' ')localAct('hold');
+  if(isHost())paint();
+});
+addEventListener('keyup',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(k===' '&&!(e.target&&e.target.tagName==='INPUT'))e.preventDefault();
+  if(k==='a'||k==='d'||k==='s'){keys[k]=false;syncHeld()}
+});
+addEventListener('blur',()=>{for(const k of['a','d','s'])keys[k]=false;syncHeld();if(role==='solo'&&S&&S.state==='play')togglePause()});
+
+/* ---------- controls ---------- */
+function startGame(){
+  if(!isHost())return;
+  assignSlots();newSim(nPlayers());
+  playerGuests().forEach(c=>feedPartner(c.slot,c.last));
+  paint();
+}
+function togglePause(){
+  if(!isHost()||!S)return;
+  if(S.state==='play')S.state='pause';else if(S.state==='pause')S.state='play';
+  paint();
+}
+$('startBtn').onclick=e=>{e.currentTarget.blur();if(S&&S.state==='pause')togglePause();else startGame()};
+$('rst').onclick=e=>{e.currentTarget.blur();startGame()};
+$('pse').onclick=e=>{e.currentTarget.blur();togglePause()};
+$('hdBtn').onclick=e=>{e.currentTarget.blur();hardDrop=!hardDrop;$('hdBtn').textContent=hardDrop?'ON':'OFF'};
+
+/* ---------- render (host and guest share it) ---------- */
+function cell(ctx,x,y,col,s,a=1,out){
+  ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fillRect(x*s+1,y*s+1,s-2,s-2);
+  ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x*s+1,y*s+1,s-2,Math.max(2,s/7));
+  if(out){ctx.strokeStyle=out;ctx.lineWidth=1.5;ctx.strokeRect(x*s+2,y*s+2,s-4,s-4)}
+  ctx.globalAlpha=1}
+const fmt=ms=>{const s=Math.max(0,Math.ceil((DUR-ms)/1000));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const myIdx=()=>isHost()?0:role==='guest'?mySlot:-1;
+function mini(ctx,t,ox,oy,s){const m=SH[t],top=m.findIndex(r=>r.some(v=>v));
+  for(let r=0;r<m.length;r++)for(let c=0;c<m.length;c++)if(m[r][c])cell(ctx,ox+c,oy+r-top,COL[t],s)}
+function drawPlayer(i,q){
+  const cd=cards[i],bc=cd.b;
+  bc.clearRect(0,0,COLS*CS,ROWS*CS);
+  bc.strokeStyle='rgba(255,255,255,.05)';bc.lineWidth=1;
+  for(let k=1;k<COLS;k++){bc.beginPath();bc.moveTo(k*CS,0);bc.lineTo(k*CS,ROWS*CS);bc.stroke()}
+  for(let k=1;k<ROWS;k++){bc.beginPath();bc.moveTo(0,k*CS);bc.lineTo(COLS*CS,k*CS);bc.stroke()}
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const v=q.b[r*COLS+c];if(v!=='.')cell(bc,c,r,COL[v],CS)}
+  if(q.p){
+    const p={t:q.p[0],m:rotN(SH[q.p[0]],q.p[1]),x:q.p[2],y:q.p[3]};
+    const free=y=>{for(let r=0;r<p.m.length;r++)for(let c=0;c<p.m.length;c++)if(p.m[r][c]){
+      const gx=p.x+c,gy=y+r;if(gx<0||gx>=COLS||gy>=ROWS)return false;if(gy>=0&&q.b[gy*COLS+gx]!=='.')return false}return true};
+    let gy=p.y;while(free(gy+1))gy++;
+    for(let r=0;r<p.m.length;r++)for(let c=0;c<p.m.length;c++)if(p.m[r][c]){
+      if(gy!==p.y&&gy+r>=0)cell(bc,p.x+c,gy+r,COL[p.t],CS,.22);
+      if(p.y+r>=0)cell(bc,p.x+c,p.y+r,COL[p.t],CS)}
+  }
+  if(q.d){bc.fillStyle='rgba(8,10,16,.7)';bc.fillRect(0,0,COLS*CS,ROWS*CS);bc.fillStyle='#fff';bc.font='bold 22px sans-serif';bc.textAlign='center';bc.fillText('TOP OUT',COLS*CS/2,ROWS*CS/2);bc.textAlign='left'}
+  cd.h.clearRect(0,0,88,56);cd.n.clearRect(0,0,88,200);
+  if(q.h)mini(cd.h,q.h,q.h==='I'?0:q.h==='O'?1:.5,.3,20);
+  [...q.q].forEach((t,k)=>mini(cd.n,t,t==='I'?0:t==='O'?1:.5,k*2.5+.2,17));
+  $('sc'+i).textContent=q.sc.toLocaleString();
+  $('st'+i).textContent=`${q.lv} · ${q.ln} · ${q.cb}`;
+  if(q.tn!==lastToast[i]){lastToast[i]=q.tn;if(q.tt){const e=$('t'+i);e.textContent=q.tt;e.classList.add('on');clearTimeout(toastT[i]);toastT[i]=setTimeout(()=>e.classList.remove('on'),1100)}}
+}
+const TC=['#ff5d8f','#35d6e8'];
+function paint(){
+  let sn;
+  if(isHost())sn=snapshot();
+  else if(hostSnap)sn=hostSnap;
+  else{sn=snapshot();sn.s='wait'}
+  const me=myIdx(),vs=sn.np>=3;
+  $('arena').classList.toggle('small',sn.np>=3);
+  cards.forEach((cd,i)=>{
+    cd.el.classList.toggle('hidden',i>=sn.np);
+    cd.el.classList.toggle('me',i===me&&sn.np>1);
+    if(i<sn.np){
+      cd.el.style.setProperty('--pc',vs?TC[i<2?0:1]:PC[i&1]);
+      $('nm'+i).textContent=sn.np===1?'單人 SOLO':(vs?(i<2?'隊伍 A · ':'隊伍 B · '):'')+'P'+(i+1)+(i===me?' · 你 YOU':'');
+      $('ls'+i).textContent=sn.pl[i].d?'出局 out':'';
+      drawPlayer(i,sn.pl[i])}
+  });
+  const sum=(a,b)=>sn.pl.slice(a,b).reduce((t,q)=>t+q.sc,0);
+  $('tsBox').classList.toggle('hidden',!vs);
+  if(vs){$('tsl').textContent='TEAM A 隊伍 A（P1+P2）';$('ts').textContent=sum(0,2).toLocaleString();$('ts').style.color='var(--p1)';$('tsB').textContent=sum(2,4).toLocaleString()}
+  else{$('tsl').textContent=sn.np>1?'TEAM SCORE 團隊分數':'SCORE 分數';$('ts').textContent=sum(0,4).toLocaleString();$('ts').style.color=''}
+  $('tm').textContent=fmt(sn.tm);
+  const host=isHost(),sb=$('startBtn');
+  $('ov').classList.toggle('hidden',sn.s==='play');
+  sb.classList.toggle('hidden',!host);
+  $('rst').disabled=!host;$('pse').disabled=!host;
+  $('pse').textContent=sn.s==='pause'?'繼續 Resume':'暫停 Pause';
+  if(sn.s==='idle'){
+    $('ovt').textContent='Ready? 準備好了嗎？';
+    const n=sn.np;
+    $('ovp').textContent=host?(rm?(n===1?'目前只有你，開始將是單人。Just you so far — starting is solo.':n===2?'2 人：合作模式，分數相加。Co-op: scores add up.':n===3?'3 人：2v2 但隊伍 B 只有 1 人，建議等第 4 人。Team B has only one player — wait for a 4th?':'4 人：2v2！P1+P2 對 P3+P4。Team battle: P1+P2 vs P3+P4.'):'按開始或 Enter。Press Start or Enter.'):(role==='guest'?'等待主機開始… Waiting for the host to start…':role==='pending'?'連線中… Connecting…':'觀戰中 Spectating');
+    sb.textContent='開始 Start';
+  }else if(sn.s==='wait'){$('ovt').textContent='連線中… Connecting…';$('ovp').textContent='等待主機畫面 Waiting for the host'}
+  else if(sn.s==='pause'){$('ovt').textContent='已暫停 Paused';$('ovp').textContent=host?'按 Esc 繼續。Press Esc to resume.':'等待主機繼續 Waiting for host';sb.textContent='繼續 Resume'}
+  else if(sn.s==='over'){
+    const A=sum(0,2),B=sum(2,4),tot=sum(0,4);
+    if(vs){
+      $('ovt').textContent=A>B?'隊伍 A 獲勝！Team A wins!':B>A?'隊伍 B 獲勝！Team B wins!':'平手！Draw!';
+      $('ovp').textContent=`隊伍 A ${A.toLocaleString()} : 隊伍 B ${B.toLocaleString()} · 個人 ${sn.pl.map((q,i)=>'P'+(i+1)+' '+q.sc.toLocaleString()).join(' / ')}`;
+    }else{
+      $('ovt').textContent=sn.w==='time'?'時間到！ Time\'s up!':'全員出局 All topped out';
+      $('ovp').textContent=`${sn.np>1?'團隊分數 Team score ':'分數 Score '}${tot.toLocaleString()} · 總行數 Lines ${sn.pl.reduce((a,q)=>a+q.ln,0)}`;
+    }
+    sb.textContent='再玩一次 Play again';
+  }
+  const mode=!rm?'單人 Solo':role==='host'?'主機 Host (P1)':role==='guest'?'玩家 Player (P'+(mySlot+1)+')':role==='spec'?'觀戰 Spectator':'連線中 Connecting';
+  $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+' · 分數不會儲存。 Scores are not saved.';
+}
+
+/* ---------- main loop ---------- */
+let last=performance.now(),acc=0;
+function loop(t){
+  requestAnimationFrame(loop);
+  const dt=Math.min(50,t-last);last=t;
+  if(isHost()){
+    step(dt);acc+=dt;
+    paint();
+    if(role==='host'&&acc>=50){acc=0;if(NET==='room'){if(rm0)rm0.presence({snap:snapshot(),roles}).catch(()=>{})}else{const m={snap:snapshot()};guests.forEach(c=>{if(c&&c.open){try{c.send(m)}catch(e){}}})}}
+  }
+}
+lobbyUI();paint();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
