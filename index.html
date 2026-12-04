@@ -56,6 +56,23 @@ h1{margin:4px 0 6px;font-size:28px}
 
 <style>
 .hidden{display:none!important}
+.mb{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.boss{background:var(--panel);border:2px solid #ff5d5d;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.bhead{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.bhead b{font-size:17px;color:#ff8a8a}.bhead span{font-size:13px;color:var(--mut)}
+.bbar{position:relative;height:22px;background:#241418;border-radius:11px;overflow:hidden;margin:8px 0 6px;border:1px solid #5a2a30}
+.bbar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#ff5d5d,#ff9f43);transition:width .25s}
+.bbar u{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.55)}
+.boss.hit{animation:bhit .3s}@keyframes bhit{30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+#bossMsg{font-size:14px;min-height:20px}#bossMsg.warn{color:#ffd93d;font-weight:700}
+.tp.bossm .tcol:nth-child(2),.tp.bossm .tcol button,.tp.bossm .th input{display:none}
+.tp{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;align-items:stretch}
+.tcol{flex:1;min-width:220px;background:var(--panel);border:2px solid var(--tc);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.tcol .th{display:flex;gap:8px;align-items:center}.tcol .th b{color:var(--tc)}
+.tcol .th input{flex:1;min-width:0;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.tcol ul{list-style:none;margin:0;padding:0;min-height:56px;font-size:14px}
+.tcol li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.tcol li.empty{color:var(--mut);border:none}
+.tctl{flex-basis:180px;display:flex;flex-direction:column;gap:8px;justify-content:center;font-size:12px;color:var(--mut)}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--tx);border-radius:8px;padding:8px 12px}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;padding:10px 22px}
@@ -85,6 +102,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
 .ov p{margin:0;font-size:13px;color:#c5cbe0;max-width:420px}
 .status{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 4px;min-height:20px}
 </style>
+  <div class="mb hidden" id="mb"><button id="modeBtn">模式：一般 Normal</button><span id="modeTx"></span></div>
+  <div class="boss hidden" id="boss">
+    <div class="bhead"><b id="bossName">👾 巨塊魔王 TETRO-TITAN</b><span id="bossPh"></span><span id="bossHpTx"></span></div>
+    <div class="bbar"><i id="bossFill"></i><u style="left:70%"></u><u style="left:40%"></u></div>
+    <div id="bossMsg"></div>
+  </div>
+  <div class="tp hidden" id="tp">
+    <div class="tcol" style="--tc:var(--p1)"><div class="th"><b>隊伍 A</b><input id="tnA" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team A name"></div><ul id="tlA"></ul><button id="jtA">換到此隊 Join A</button></div>
+    <div class="tcol" style="--tc:var(--p2)"><div class="th"><b>隊伍 B</b><input id="tnB" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team B name"></div><ul id="tlB"></ul><button id="jtB">換到此隊 Join B</button></div>
+    <div class="tctl"><button class="pri" id="rdyBtn">準備 Ready</button><div id="tpHint"></div></div>
+  </div>
   <div class="team">
     <div class="box grow"><div class="lbl" id="tsl">TEAM SCORE 團隊分數</div><div class="val" id="ts">0</div></div>
     <div class="box grow hidden" id="tsBox"><div class="lbl" id="tsBl">TEAM B 隊伍 B</div><div class="val" id="tsB" style="color:var(--p2)">0</div></div>
@@ -140,7 +168,7 @@ h3{margin:0 0 8px;font-size:15px}
 <script>
 (()=>{
 const ROWS=20,COLS=10,CS=28,DUR=180000,DAS=150,ARR=45,SOFT=40;
-const COL={I:'#35d6e8',O:'#ffd93d',T:'#b266ff',S:'#4cd964',Z:'#ff5d5d',J:'#4d7cff',L:'#ff9f43'};
+const COL={G:'#6b7280',I:'#35d6e8',O:'#ffd93d',T:'#b266ff',S:'#4cd964',Z:'#ff5d5d',J:'#4d7cff',L:'#ff9f43'};
 const PC=['#ff5d8f','#35d6e8'];
 const SH={
  I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],
@@ -172,6 +200,29 @@ let NET=INART?'none':'peer',room=null,rm0=null,fake={},roles={};
 let rm=null,role='solo',mySlot=0,hostSnap=null,actId=0,acts=[],heldStr='',lastAct={},hardDrop=true;
 let peer=null,hostConn=null,guests=[],connTimer=0;
 const lastToast=[-1,-1,-1,-1],toastT=[0,0,0,0];
+let bossMode=false,hostTeam=0,teamNames=['',''],cmdId=0,cmds=[],tpSig='';
+const countTeam=(t,except)=>{let n=(except!=='host'&&hostTeam===t)?1:0;guests.forEach(c=>{if(c.open&&c.slot>=1&&c!==except&&c.team===t)n++});return n};
+const canTeam=(who,t)=>countTeam(t,who)<2;
+function seatList(){
+  const r=[{seat:0,name:myNick,team:bossMode?0:hostTeam,ready:true,host:true}];
+  playerGuests().sort((a,b)=>a.slot-b.slot).forEach(c=>r.push({seat:c.slot,name:c.nm||'',team:bossMode?0:(c.team===1?1:0),ready:!!c.ready,host:false}));
+  return r;
+}
+function applyCmds(c,list){
+  const seen=c.cmdSeen||0;let ch=false;
+  for(const q of list){
+    if(!Array.isArray(q)||!(q[0]>seen))continue;
+    c.cmdSeen=Math.max(c.cmdSeen||0,q[0]);
+    const ty=q[1],v=q[2];
+    if(c.slot<1)continue;
+    if(ty==='tn'){teamNames[c.team===1?1:0]=cleanName(v);ch=true;continue}
+    if(gameActive())continue;
+    if(ty==='team'&&(v===0||v===1)){if(canTeam(c,v)){c.team=v;c.ready=false;ch=true}}
+    else if(ty==='rd'){c.ready=!!v;ch=true}
+  }
+  if(ch){lobbyUI();paint()}
+}
+function sendCmd(ty,v){cmds=[...cmds.slice(-7),[++cmdId,ty,v]];guestSend({cmds,ep:EP,nm:myNick})}
 const cleanName=t=>String(t==null?'':t).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,12);
 let myNick='';try{myNick=cleanName(localStorage.getItem('pf_nick'))}catch(e){}
 const dn=(sn,i)=>{const n=sn&&sn.nn&&sn.nn[i];return n?n+' (P'+(i+1)+')':'P'+(i+1)};
@@ -186,7 +237,9 @@ function inviteLink(){if(NET==='room')return ART_URL+'#room-'+rm.code;const u=ne
 function cleanup(){clearTimeout(connTimer);try{peer&&peer.destroy()}catch(e){}peer=hostConn=null;guests=[];if(rm0){rm0.leave().catch(()=>{});rm0=null}fake={};roles={}}
 function assignSlots(){
   guests=guests.filter(c=>c.open);let k=0;
-  guests.forEach(c=>{c.slot=k<3?++k:0;try{c.send({role:c.slot?'guest':'spec',slot:c.slot})}catch(e){}});
+  guests.forEach(c=>{c.slot=k<3?++k:0;
+    if(c.slot&&c.team===undefined)c.team=countTeam(0,c)<2?0:1;
+    try{c.send({role:c.slot?'guest':'spec',slot:c.slot})}catch(e){}});
 }
 function feedPartner(i,pr){
   if(!pr||!S||i<1||i>=S.np||!S.pl[i])return;
@@ -203,15 +256,13 @@ function lobbyUI(){
   $('leaveBtn').classList.toggle('hidden',!inr);$('inv').classList.toggle('hidden',!inr);
   if(inr)$('invLink').value=inviteLink();
   const sn0=(isHost()||!hostSnap)?snapshot():hostSnap;
-  if(role==='host')sn0.nn=[myNick,1,2,3].map((v,i)=>i===0?myNick:((guests.find(c=>c.open&&c.slot===i)||{}).nm)||'');
-  const np=inr?curNp():1,me=role==='host'||!inr?0:role==='guest'?mySlot:-1;
+  const lb=sn0.lb||[],me=role==='host'||!inr?0:role==='guest'?mySlot:-1;
   const box=$('chips');box.textContent='';
   for(let i=0;i<4;i++){
     if(!inr&&i>0)break;
-    const c=document.createElement('span');
-    c.className='chip '+(i<2?'ta':'tb')+(i<np?' on':'');
-    const team=(inr&&np>=3)?(i<2?'A · ':'B · '):'';
-    c.textContent=team+(i<np?dn(sn0,i)+(i===me?' · 你 You':'')+(i===0&&inr?' · 主機':''):'P'+(i+1)+' · 等待中 …');
+    const p=lb[i],c=document.createElement('span');
+    c.className='chip '+(p&&p.t===1?'tb':'ta')+(p?' on':'');
+    c.textContent=p?((inr&&lb.length>1?'AB'[p.t]+' · ':'')+dn(sn0,i)+(i===me?' · 你 You':'')+(p.h&&inr?' · 主機':'')):'P'+(i+1)+' · 等待中 …';
     box.appendChild(c);
   }
   if(role==='host'){const w=guests.filter(c=>c.open&&c.slot===0);
@@ -227,7 +278,7 @@ function acceptConn(c){
     else{assignSlots();setMsg('已有 '+nPlayers()+' 位玩家。按開始：1 人單人、2 人合作、3–4 人 2v2。Players: '+nPlayers()+'. Press Start.')}
     lobbyUI();paint();
   });
-  c.on('data',m=>{if(m&&typeof m.nm==='string'){const n=cleanName(m.nm);if(n!==c.nm){c.nm=n;lobbyUI();paint()}}if(m&&(Array.isArray(m.acts)||typeof m.held==='string')){c.last=m;if(gameActive()&&c.slot>=1)feedPartner(c.slot,m)}});
+  c.on('data',m=>{if(m&&Array.isArray(m.cmds))applyCmds(c,m.cmds);if(m&&typeof m.nm==='string'){const n=cleanName(m.nm);if(n!==c.nm){c.nm=n;lobbyUI();paint()}}if(m&&(Array.isArray(m.acts)||typeof m.held==='string')){c.last=m;if(gameActive()&&c.slot>=1)feedPartner(c.slot,m)}});
   const gone=()=>{
     const was=c.slot;guests=guests.filter(x=>x!==c);
     if(gameActive()&&was>=1&&S.pl[was]&&!S.pl[was].dead){S.pl[was].dead=true;S.pl[was].p=null;checkEnd()}
@@ -268,7 +319,7 @@ function onRoomPeers(){
     others.forEach(p=>{
       let c=fake[p.peer];
       if(!c){c=fake[p.peer]=makeFake(p.peer);acceptConn(c);c.open=true;c._emit('open')}
-      if(c.lastP!==p.presence){c.lastP=p.presence;c._emit('data',{acts:p.presence.acts,held:p.presence.held,ep:p.presence.ep,nm:p.presence.nm})}
+      if(c.lastP!==p.presence){c.lastP=p.presence;c._emit('data',{acts:p.presence.acts,held:p.presence.held,ep:p.presence.ep,nm:p.presence.nm,cmds:p.presence.cmds})}
     });
     Object.keys(fake).forEach(id=>{if(!others.some(p=>p.peer===id)){const c=fake[id];delete fake[id];delete roles[id];c.open=false;c._emit('close')}});
   }else{
@@ -332,6 +383,23 @@ $('nick').addEventListener('input',()=>{
   if(role==='guest'||role==='spec')guestSend({nm:myNick,ep:EP});
   lobbyUI();paint();
 });
+function pickTeam(t){
+  if(isHost()){if(rm&&!gameActive()&&canTeam('host',t)){hostTeam=t;lobbyUI();paint()}}
+  else if(role==='guest')sendCmd('team',t);
+}
+$('modeBtn').onclick=e=>{e.currentTarget.blur();if(isHost()&&!gameActive()){bossMode=!bossMode;lobbyUI();paint()}};
+$('jtA').onclick=e=>{e.currentTarget.blur();pickTeam(0)};
+$('jtB').onclick=e=>{e.currentTarget.blur();pickTeam(1)};
+$('rdyBtn').onclick=e=>{e.currentTarget.blur();if(role==='guest'){const m=hostSnap&&hostSnap.lb&&hostSnap.lb[mySlot];sendCmd('rd',!(m&&m.r))}};
+['A','B'].forEach((L,t)=>{
+  const el=$('tn'+L);
+  el.addEventListener('keydown',e=>e.stopPropagation());
+  el.addEventListener('input',()=>{
+    const v=cleanName(el.value);
+    if(isHost()){if(hostTeam===t){teamNames[t]=v;paint()}}
+    else if(role==='guest')sendCmd('tn',v);
+  });
+});
 addEventListener('beforeunload',()=>{try{peer&&peer.destroy()}catch(e){}});
 if(INART){$('joinBtn').disabled=true;$('createBtn').disabled=true;setMsg('連線功能載入中… Loading online mode…')}
 else setMsg(location.protocol==='file:'?'提示：直接開啟本機檔案時，邀請連結無法分享；請先把檔案放到網站（例如 GitHub Pages）。Tip: host this file on a website so the invite link can be shared.':'可單人練習，或按「建立房間」邀請最多 3 人。Play solo, or create a room for up to 3 friends.');
@@ -355,7 +423,8 @@ function pieceAt(k){
 function mkPl(){return{grid:Array.from({length:ROWS},()=>Array(COLS).fill(0)),ix:0,hold:'',score:0,lines:0,level:1,combo:0,b2b:false,
   p:null,dead:false,tn:0,tt:'',held:{a:false,d:false,s:false},dirPrev:0,hT:0,sT:0}}
 function newSim(np){
-  S={np,pl:[],seq:[],elapsed:0,state:'play',why:''};
+  S={np,pl:[],seq:[],elapsed:0,state:'play',why:'',team:seatList().map(x=>x.team),_rd:0};
+  if(bossMode){const mx=450*np;S.boss={max:mx,hp:mx,phase:0,atk:15000,warn:null,note:'',noteT:0,rec:[]};S.dmg=Array(np).fill(0)}
   for(let i=0;i<np;i++)S.pl.push(mkPl());
   S.pl[0].held={a:!!keys.a,d:!!keys.d,s:!!keys.s};
   for(let i=0;i<np;i++)nextFor(i);
@@ -368,6 +437,47 @@ function spawn(i,t){
   if(hit(m,p.x,p.y,pl)){pl.dead=true;pl.p=null;checkEnd()}
 }
 function nextFor(i){const pl=S.pl[i];const t=pieceAt(pl.ix++);spawn(i,t);if(S.pl[i].p)S.pl[i].p.canHold=true}
+const BATK=[14000,10000,7000],BGAR=[1,1,2];
+function bnote(t){S.boss.note=t;S.boss.noteT=3500}
+function addGarbage(i,n){
+  const pl=S.pl[i];if(!pl||pl.dead)return;let over=false;
+  for(let k=0;k<n;k++){
+    if(pl.grid.shift().some(v=>v))over=true;
+    const h=Math.random()*COLS|0;pl.grid.push(Array.from({length:COLS},(_,c)=>c===h?0:'G'))}
+  if(over){pl.dead=true;pl.p=null;checkEnd();return}
+  if(pl.p){while(hit(pl.p.m,pl.p.x,pl.p.y,pl)&&pl.p.y>-3)pl.p.y--;if(hit(pl.p.m,pl.p.x,pl.p.y,pl)){pl.dead=true;pl.p=null;checkEnd()}}
+}
+function bossHit(i,cl,ts,b2bf,pl){
+  const b=S.boss;
+  let base=ts===2?[30,70,110,150][cl]:ts===1?[5,15,30,45,60][cl]:[0,10,25,45,80][cl];
+  base+=Math.min(3*Math.max(0,pl.combo-1),30);
+  if(b2bf)base=Math.round(base*1.5);
+  if(pl.grid.every(r=>r.every(v=>!v)))base+=150;
+  const now=S.elapsed;b.rec=b.rec.filter(r=>now-r.t<2500&&r.i!==i);b.rec.push({i,t:now});
+  const mult=1+0.25*(b.rec.length-1);
+  const dmg=Math.round(base*mult);
+  b.hp-=dmg;S.dmg[i]+=dmg;
+  if(b.warn&&b.warn.t===i){b.warn=null;b.atk=BATK[b.phase];bnote('擋下了攻擊！ Blocked!')}
+  const ph=b.hp<=0?3:b.hp/b.max>0.7?0:b.hp/b.max>0.4?1:2;
+  if(b.hp<=0){b.hp=0;S.state='over';S.why='boss'}
+  else if(ph>b.phase){
+    b.phase=ph;b.atk=BATK[ph];b.warn=null;
+    S.pl.forEach((q,k)=>{if(q.dead){q.dead=false;q.grid=Array.from({length:ROWS},()=>Array(COLS).fill(0));nextFor(k)}});
+    bnote('魔王進入第 '+(ph+1)+' 階段！倒下的隊友已復活 Phase '+(ph+1)+' — revived!')}
+  return ' · ⚔'+dmg+(mult>1?' ×'+mult:'');
+}
+function bossStep(dt){
+  const b=S.boss;if(!b)return;
+  if(b.noteT>0){b.noteT-=dt;if(b.noteT<=0)b.note=''}
+  if(b.warn){
+    if(S.pl[b.warn.t].dead){b.warn=null;b.atk=BATK[b.phase]}
+    else{b.warn.l-=dt;if(b.warn.l<=0){addGarbage(b.warn.t,BGAR[b.phase]);b.warn=null;b.atk=BATK[b.phase]}}
+  }else{
+    b.atk-=dt;
+    if(b.atk<=0){const al=S.pl.map((q,k)=>k).filter(k=>!S.pl[k].dead);
+      if(al.length)b.warn={t:al[Math.random()*al.length|0],l:3000};else b.atk=BATK[b.phase]}
+  }
+}
 function checkEnd(){if(S&&S.state==='play'&&S.pl.every(q=>q.dead)){S.state='over';S.why='top'}}
 function hit(m,x,y,pl){
   for(let r=0;r<m.length;r++)for(let c=0;c<m.length;c++)if(m[r][c]){
@@ -398,7 +508,7 @@ function lock(i){
   const pl=S.pl[i],p=pl.p,ts=tspin(pl);
   for(let r=0;r<p.m.length;r++)for(let c=0;c<p.m.length;c++)if(p.m[r][c]){
     const gy=p.y+r;if(gy<0){pl.dead=true;pl.p=null;checkEnd();return}pl.grid[gy][p.x+c]=p.t}
-  let cl=0;
+  let cl=0,b2bf=false;
   for(let r=ROWS-1;r>=0;r--){if(pl.grid[r].every(v=>v)){pl.grid.splice(r,1);pl.grid.unshift(Array(COLS).fill(0));cl++;r++}}
   let pts=0,label='';
   const hard=cl===4||(ts===2&&cl>0);
@@ -406,12 +516,12 @@ function lock(i){
   else if(ts===1){pts=[0,100,300,500,800][cl]+100;label='MINI T-SPIN'}
   else if(cl){pts=[0,100,300,500,800][cl];label=['','SINGLE','DOUBLE','TRIPLE','TETRIS'][cl]}
   if(cl){
-    if(hard&&pl.b2b){pts=Math.round(pts*1.5);label='B2B '+label}
+    if(hard&&pl.b2b){pts=Math.round(pts*1.5);label='B2B '+label;b2bf=true}
     pl.b2b=hard;pl.combo++;
     if(pl.combo>=2)pts+=Math.min(50*(pl.combo-1),1000);
     if(pl.grid.every(r=>r.every(v=>!v))){pts+=cl===4&&pl.b2b&&hard?3200:[0,800,1200,1800,2000][cl];label+=' · PERFECT CLEAR'}
     pl.score+=pts*pl.level;pl.lines+=cl;pl.level=Math.max(pl.level,1+Math.floor(pl.lines/10));
-    toast(pl,label+(pl.combo>=2?' · '+(pl.combo-1)+' COMBO':''));
+    toast(pl,label+(pl.combo>=2?' · '+(pl.combo-1)+' COMBO':'')+(S.boss&&S.state==='play'?bossHit(i,cl,ts,b2bf,pl):''));
   }else{if(pts){pl.score+=pts*pl.level;toast(pl,label)}pl.combo=0}
   nextFor(i);
 }
@@ -435,6 +545,7 @@ const gravMs=pl=>Math.max(60,800-(pl.level-1)*65);
 function step(dt){
   if(!S||S.state!=='play')return;
   S.elapsed+=dt;if(S.elapsed>=DUR){S.elapsed=DUR;S.state='over';S.why='time';return}
+  bossStep(dt);if(S.state!=='play')return;
   for(let i=0;i<S.pl.length;i++){
     const pl=S.pl[i];if(pl.dead||!pl.p)continue;
     const dir=(pl.held.d?1:0)-(pl.held.a?1:0);
@@ -456,9 +567,14 @@ function snapshot(){
     pls.push({b:q.grid.map(r=>r.map(v=>v||'.').join('')).join(''),p:q.p?[q.p.t,q.p.r,q.p.x,q.p.y]:0,h:q.hold,q:nx,
       sc:q.score,ln:q.lines,lv:q.level,cb:Math.max(0,q.combo-1),d:q.dead?1:0,tn:q.tn,tt:q.tt});
   }
-  const nn=[];for(let i=0;i<np;i++)nn.push(i===0?myNick:(((guests.find(c=>c.slot===i)||{}).nm)||(S&&S.names&&S.names[i])||''));
+  const lbL=seatList(),nn=[];
+  for(let i=0;i<np;i++)nn.push(lbL[i]?lbL[i].name:((S&&S.names&&S.names[i])||''));
   if(S)S.names=nn;
-  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,w:S?S.why:'',nn,pl:pls};
+  const tms=S?S.team.slice(0,np):lbL.slice(0,np).map(x=>x.team);
+  const vs=tms.includes(0)&&tms.includes(1);
+  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,w:S?S.why:'',nn,tms,vs,tmn:teamNames.slice(),bm:bossMode?1:0,
+    bs:S&&S.boss?{h:Math.round(S.boss.hp),m:S.boss.max,p:S.boss.phase,w:S.boss.warn?{t:S.boss.warn.t,l:Math.round(S.boss.warn.l)}:0,n:S.boss.note,d:S.dmg.slice()}:0,
+    lb:lbL.map(x=>({n:x.name,t:x.team,r:x.ready?1:0,h:x.host?1:0})),wt:lbL.filter(x=>!x.host&&!x.ready).map(x=>x.name||('P'+(x.seat+1))),pl:pls};
 }
 
 /* ---------- local input ---------- */
@@ -495,6 +611,7 @@ addEventListener('blur',()=>{for(const k of['a','d','s'])keys[k]=false;syncHeld(
 /* ---------- controls ---------- */
 function startGame(){
   if(!isHost())return;
+  if(rm&&!gameActive()&&playerGuests().some(c=>!c.ready))return;
   assignSlots();newSim(nPlayers());
   playerGuests().forEach(c=>feedPartner(c.slot,c.last));
   paint();
@@ -544,54 +661,139 @@ function drawPlayer(i,q){
   if(q.tn!==lastToast[i]){lastToast[i]=q.tn;if(q.tt){const e=$('t'+i);e.textContent=q.tt;e.classList.add('on');clearTimeout(toastT[i]);toastT[i]=setTimeout(()=>e.classList.remove('on'),1100)}}
 }
 const TC=['#ff5d8f','#35d6e8'];
+const tName=(sn,t)=>(sn.tmn&&sn.tmn[t])||('隊伍 '+'AB'[t]);
+const teamOf=(sn,i)=>(sn.tms&&sn.tms[i])||0;
+function renderTeams(sn){
+  const show=!!rm&&(sn.s==='idle'||sn.s==='over')&&role!=='pending';
+  $('tp').classList.toggle('hidden',!show);
+  $('tp').classList.toggle('bossm',!!sn.bm);
+  if(!show)return;
+  const me=myIdx(),lb=sn.lb||[],mine=lb[me];
+  const sig=JSON.stringify([lb,me,role,sn.s,sn.bm]);
+  if(sig!==tpSig){
+    tpSig=sig;
+    [0,1].forEach(t=>{
+      const ul=$('tl'+'AB'[t]);ul.textContent='';
+      let n=0;
+      lb.forEach((p,i)=>{if(p.t!==t)return;n++;
+        const li=document.createElement('li');
+        li.textContent=(p.h?'★ ':'')+dnShort(sn,i)+(i===me?'（你）':'')+(p.h?'':(p.r?'  ✓ 已準備':'  … 未準備'));
+        ul.appendChild(li)});
+      if(!n){const li=document.createElement('li');li.className='empty';li.textContent='（空位）';ul.appendChild(li)}
+      const full=lb.filter(p=>p.t===t).length>=2,isMine=!!mine&&mine.t===t;
+      const jb=$('jt'+'AB'[t]);
+      jb.disabled=!mine||isMine||full;
+      jb.textContent=isMine?'你在這一隊':(full?'已滿 Full':'換到此隊 Join '+'AB'[t]);
+    });
+    const rb=$('rdyBtn');
+    rb.classList.toggle('hidden',role!=='guest');
+    rb.textContent=mine&&mine.r?'取消準備 Unready':'準備 Ready';
+  }
+  [0,1].forEach(t=>{
+    const el=$('tn'+'AB'[t]);
+    if(document.activeElement!==el)el.value=(sn.tmn&&sn.tmn[t])||'';
+    el.disabled=!(mine&&mine.t===t);
+  });
+  const wt=sn.wt||[];
+  $('tpHint').textContent=role==='host'?(wt.length?'等待準備：'+wt.join('、'):'全員已準備，可以按開始。 Everyone is ready.')
+    :role==='guest'?'按「準備」後，等主機開始。可換隊、可改自己隊的名稱。 Press Ready, then wait for the host.'
+    :'觀戰中 Spectating';
+}
+let lastBh=-1;
+function renderBoss(sn){
+  const lobby=sn.s==='idle'||sn.s==='over';
+  $('mb').classList.toggle('hidden',!(lobby&&role!=='pending'&&role!=='spec'));
+  $('modeBtn').classList.toggle('hidden',!isHost());
+  $('modeBtn').textContent=sn.bm?'模式：Boss 合作戰 👾（點擊切換）':'模式：一般 Normal（點擊切換 Boss）';
+  $('modeTx').textContent=isHost()?'':(sn.bm?'主機選擇：Boss 合作戰':'主機選擇：一般模式');
+  const bs=sn.bs,show=!!sn.bm&&!!bs&&sn.s!=='wait';
+  $('boss').classList.toggle('hidden',!show);
+  if(!show){lastBh=-1;return}
+  const pct=Math.max(0,bs.h/bs.m*100);
+  $('bossFill').style.width=pct+'%';
+  $('bossPh').textContent='階段 Phase '+Math.min(3,bs.p+1)+'/3';
+  $('bossHpTx').textContent='HP '+bs.h+' / '+bs.m;
+  if(lastBh>=0&&bs.h<lastBh){const e=$('boss');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
+  lastBh=bs.h;
+  const m=$('bossMsg');
+  if(bs.w){m.className='warn';m.textContent='⚠ 魔王 '+(bs.w.l/1000).toFixed(1)+' 秒後攻擊 '+dn(sn,bs.w.t)+(bs.w.t===myIdx()?'（你！趕快消一行擋下）':'！隊友消一行也無法擋，只有他本人能擋')}
+  else{m.className='';m.textContent=bs.n||'任何人消行都會傷害魔王；多人 2.5 秒內接力消行有協同加成。'}
+}
 function paint(){
   let sn;
   if(isHost())sn=snapshot();
   else if(hostSnap)sn=hostSnap;
   else{sn=snapshot();sn.s='wait'}
-  const me=myIdx(),vs=sn.np>=3;
+  const me=myIdx(),vs=!!sn.vs;
   $('arena').classList.toggle('small',sn.np>=3);
   cards.forEach((cd,i)=>{
     cd.el.classList.toggle('hidden',i>=sn.np);
     cd.el.classList.toggle('me',i===me&&sn.np>1);
     if(i<sn.np){
-      cd.el.style.setProperty('--pc',vs?TC[i<2?0:1]:PC[i&1]);
-      $('nm'+i).textContent=sn.np===1?(sn.nn&&sn.nn[0]?sn.nn[0]+' · 單人 SOLO':'單人 SOLO'):(vs?(i<2?'隊伍 A · ':'隊伍 B · '):'')+dn(sn,i)+(i===me?' · 你 YOU':'');
+      const t=teamOf(sn,i);
+      cd.el.style.order=vs?t*10+i:i;
+      cd.el.style.setProperty('--pc',vs?TC[t]:PC[i&1]);
+      $('nm'+i).textContent=sn.np===1?(sn.nn&&sn.nn[0]?sn.nn[0]+' · 單人 SOLO':'單人 SOLO'):(vs?tName(sn,t)+' · ':'')+dn(sn,i)+(i===me?' · 你 YOU':'');
       $('ls'+i).textContent=sn.pl[i].d?'出局 out':'';
       drawPlayer(i,sn.pl[i])}
   });
-  const sum=(a,b)=>sn.pl.slice(a,b).reduce((t,q)=>t+q.sc,0);
+  const members=t=>sn.pl.map((q,i)=>i).filter(i=>teamOf(sn,i)===t);
+  const sumT=t=>members(t).reduce((a,i)=>a+sn.pl[i].sc,0);
+  const sumAll=sn.pl.reduce((a,q)=>a+q.sc,0);
   $('tsBox').classList.toggle('hidden',!vs);
-  if(vs){$('tsl').textContent='TEAM A 隊伍 A（'+[0,1].map(i=>dnShort(sn,i)).join('+')+'）';$('ts').textContent=sum(0,2).toLocaleString();$('ts').style.color='var(--p1)';$('tsB').textContent=sum(2,4).toLocaleString();$('tsBl').textContent='TEAM B 隊伍 B（'+[2,3].filter(i=>i<sn.np).map(i=>dnShort(sn,i)).join('+')+'）'}
-  else{$('tsl').textContent=sn.np>1?'TEAM SCORE 團隊分數':'SCORE 分數';$('ts').textContent=sum(0,4).toLocaleString();$('ts').style.color=''}
+  if(vs){
+    $('tsl').textContent=tName(sn,0)+'（'+members(0).map(i=>dnShort(sn,i)).join('+')+'）';
+    $('ts').textContent=sumT(0).toLocaleString();$('ts').style.color='var(--p1)';
+    $('tsBl').textContent=tName(sn,1)+'（'+members(1).map(i=>dnShort(sn,i)).join('+')+'）';
+    $('tsB').textContent=sumT(1).toLocaleString();
+  }else{
+    $('tsl').textContent=sn.np>1?'TEAM SCORE 團隊分數':'SCORE 分數';
+    $('ts').textContent=sumAll.toLocaleString();$('ts').style.color='';
+  }
   $('tm').textContent=fmt(sn.tm);
   const host=isHost(),sb=$('startBtn');
-  if(role==='host'&&sn.s==='over'&&nPlayers()<4&&guests.some(c=>c.open&&c.slot===0)){assignSlots();lobbyUI()}
+  const waiting=sn.wt||[];
+  if(role==='host'&&sn.s==='over'){
+    if(!S._rd){S._rd=1;guests.forEach(c=>{c.ready=false})}
+    if((nPlayers()<4&&guests.some(c=>c.open&&c.slot===0))||playerGuests().some((c,k)=>c.slot!==k+1)){assignSlots();lobbyUI()}
+  }
   $('ov').classList.toggle('hidden',sn.s==='play');
   sb.classList.toggle('hidden',!host);
+  const lobbyState=sn.s==='idle'||sn.s==='over';
+  sb.disabled=host&&!!rm&&lobbyState&&waiting.length>0;
   $('rst').disabled=!host;$('pse').disabled=!host;
   $('pse').textContent=sn.s==='pause'?'繼續 Resume':'暫停 Pause';
+  const waitTxt=waiting.length?'等待玩家按「準備」：'+waiting.join('、')+'。 Waiting for: '+waiting.join(', '):'';
+  const modeTxt=sn.bm?'Boss 合作戰：任何人消行都會傷害魔王，3 分鐘內打倒它！':sn.np===1?'目前只有你，開始將是單人。Just you — solo.':vs?`對戰：${tName(sn,0)} vs ${tName(sn,1)}。Team battle.`:'全員同隊：合作模式，分數相加。Co-op: scores add up.';
   if(sn.s==='idle'){
     $('ovt').textContent='Ready? 準備好了嗎？';
-    const n=sn.np;
-    $('ovp').textContent=host?(rm?(n===1?'目前只有你，開始將是單人。Just you so far — starting is solo.':n===2?'2 人：合作模式，分數相加。Co-op: scores add up.':n===3?'3 人：2v2 但隊伍 B 只有 1 人，建議等第 4 人。Team B has only one player — wait for a 4th?':'4 人：2v2！P1+P2 對 P3+P4。Team battle: P1+P2 vs P3+P4.'):'按開始或 Enter。Press Start or Enter.'):(role==='guest'?'等待主機開始… Waiting for the host to start…':role==='pending'?'連線中… Connecting…':'觀戰中 Spectating');
+    $('ovp').textContent=host?(rm?(waitTxt||modeTxt):'按開始或 Enter。Press Start or Enter.'):(role==='guest'?'請在上方按「準備」，等待主機開始。 Press Ready above, then wait for the host.':role==='pending'?'連線中… Connecting…':'觀戰中 Spectating');
     sb.textContent='開始 Start';
   }else if(sn.s==='wait'){$('ovt').textContent='連線中… Connecting…';$('ovp').textContent='等待主機畫面 Waiting for the host'}
   else if(sn.s==='pause'){$('ovt').textContent='已暫停 Paused';$('ovp').textContent=host?'按 Esc 繼續。Press Esc to resume.':'等待主機繼續 Waiting for host';sb.textContent='繼續 Resume'}
-  else if(sn.s==='over'){
-    const A=sum(0,2),B=sum(2,4),tot=sum(0,4);
+  else if(sn.s==='over'&&sn.bm&&sn.bs){
+    const win=sn.w==='boss';
+    $('ovt').textContent=win?'🎉 擊敗魔王！ Boss defeated! 用時 '+fmt(DUR-sn.tm).replace(/^/,'')+'':(sn.w==='time'?'時間到，魔王存活 Time\'s up':'全員倒下 Wiped out');
+    const mv=sn.bs.d.reduce((a,v,i)=>v>sn.bs.d[a]?i:a,0);
+    $('ovp').textContent='魔王剩餘 HP '+sn.bs.h+'/'+sn.bs.m+' · 傷害 '+sn.bs.d.map((v,i)=>dnShort(sn,i)+' '+v).join(' / ')+(sn.np>1?' · MVP '+dnShort(sn,mv):'');
+    $('ovp').textContent+=host&&rm&&waitTxt?'　｜　再來一局：'+waitTxt:'';
+    sb.textContent='再玩一次 Play again';
+  }else if(sn.s==='over'){
+    const A=sumT(0),B=sumT(1);
     if(vs){
-      const ta=[0,1].filter(i=>i<sn.np).map(i=>dnShort(sn,i)).join('、'),tb=[2,3].filter(i=>i<sn.np).map(i=>dnShort(sn,i)).join('、');
-      $('ovt').textContent=A>B?`隊伍 A（${ta}）獲勝！Team A wins!`:B>A?`隊伍 B（${tb}）獲勝！Team B wins!`:'平手！Draw!';
-      $('ovp').textContent=`隊伍 A ${A.toLocaleString()} : 隊伍 B ${B.toLocaleString()} · 個人 ${sn.pl.map((q,i)=>dnShort(sn,i)+' '+q.sc.toLocaleString()).join(' / ')}`;
+      const ta=members(0).map(i=>dnShort(sn,i)).join('、'),tb=members(1).map(i=>dnShort(sn,i)).join('、');
+      $('ovt').textContent=A>B?`${tName(sn,0)}（${ta}）獲勝！`:B>A?`${tName(sn,1)}（${tb}）獲勝！`:'平手！Draw!';
+      $('ovp').textContent=`${tName(sn,0)} ${A.toLocaleString()} : ${tName(sn,1)} ${B.toLocaleString()} · 個人 ${sn.pl.map((q,i)=>dnShort(sn,i)+' '+q.sc.toLocaleString()).join(' / ')}`;
     }else{
       $('ovt').textContent=sn.w==='time'?'時間到！ Time\'s up!':'全員出局 All topped out';
-      $('ovp').textContent=`${sn.np>1?'團隊分數 Team score ':'分數 Score '}${tot.toLocaleString()} · 總行數 Lines ${sn.pl.reduce((a,q)=>a+q.ln,0)}`;
+      $('ovp').textContent=`${sn.np>1?'團隊分數 Team score ':'分數 Score '}${sumAll.toLocaleString()} · 總行數 Lines ${sn.pl.reduce((a,q)=>a+q.ln,0)}`;
     }
+    $('ovp').textContent+=host&&rm&&waitTxt?'　｜　再來一局：'+waitTxt:'';
     sb.textContent='再玩一次 Play again';
   }
-  const mode=!rm?'單人 Solo':role==='host'?'主機 Host (P1)':role==='guest'?'玩家 Player (P'+(mySlot+1)+')':role==='spec'?'觀戰中，等主機開下一局 Spectating':'連線中 Connecting';
+  renderTeams(sn);renderBoss(sn);
   const wait=role==='host'?guests.filter(c=>c.open&&c.slot===0).length:0;
+  const mode=!rm?'單人 Solo':role==='host'?'主機 Host':role==='guest'?'玩家 Player (P'+(mySlot+1)+')':role==='spec'?'觀戰中，等主機開下一局 Spectating':'連線中 Connecting';
   $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+(wait?' · 有 '+wait+' 位玩家等待下一局':'')+' · 分數不會儲存。 Scores are not saved.';
 }
 
