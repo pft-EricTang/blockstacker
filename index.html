@@ -95,6 +95,8 @@ body.playing .toast{font-size:13px}
 body.playing .side{width:64px;gap:4px}body.playing .side canvas{width:100%;height:auto}
 body.playing .side .lbl{display:none}body.playing .side .box{padding:3px}body.playing .side .val{font-size:13px}
 @media (max-width:600px){body.playing .side{width:44px}body.playing .side .box:not(:nth-child(2)){display:none}}
+.perk h2{font-size:22px}#perkOpts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#perkOpts button{max-width:200px;text-align:left;padding:10px 12px;line-height:1.35}#perkOpts button b{display:block;color:#ffd93d}#perkOpts button small{display:block;color:#c5cbe0;font-size:12px}
 .boss.hit{animation:bhit .3s}@keyframes bhit{30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
 #bossMsg{font-size:14px;min-height:20px}#bossMsg.warn{color:#ffd93d;font-weight:700}
 .pcard.shake{animation:shk .45s}@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
@@ -170,6 +172,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
   </div>
   </div>
   <div class="arena" id="arena">
+    <div class="ov perk hidden" id="perk" style="z-index:3"><h2 id="perkT"></h2><p id="perkS"></p><div id="perkOpts"></div></div>
     <div class="ov" id="ov">
       <h2 id="ovt">Ready? 準備好了嗎？</h2>
       <p id="ovp"></p>
@@ -249,7 +252,7 @@ let NET=INART?'none':'peer',room=null,rm0=null,fake={},roles={};
 let rm=null,role='solo',mySlot=0,hostSnap=null,actId=0,acts=[],heldStr='',lastAct={},hardDrop=true;
 let peer=null,hostConn=null,guests=[],connTimer=0;
 const lastToast=[-1,-1,-1,-1],toastT=[0,0,0,0];
-let bossMode=false,hostTeam=0,teamNames=['',''],cmdId=0,cmds=[],tpSig='';
+let campaign=false,bossMode=false,hostTeam=0,teamNames=['',''],cmdId=0,cmds=[],tpSig='';
 const countTeam=(t,except)=>{let n=(except!=='host'&&hostTeam===t)?1:0;guests.forEach(c=>{if(c.open&&c.slot>=1&&c!==except&&c.team===t)n++});return n};
 const canTeam=(who,t)=>countTeam(t,who)<2;
 function seatList(){
@@ -448,7 +451,7 @@ function pickTeam(t){
   if(isHost()){if(rm&&!gameActive()&&canTeam('host',t)){hostTeam=t;lobbyUI();paint()}}
   else if(role==='guest')sendCmd('team',t);
 }
-$('modeBtn').onclick=e=>{e.currentTarget.blur();if(isHost()&&!gameActive()){bossMode=!bossMode;lobbyUI();paint()}};
+$('modeBtn').onclick=e=>{e.currentTarget.blur();if(isHost()&&!gameActive()){if(!bossMode){bossMode=true;campaign=false}else if(!campaign)campaign=true;else{bossMode=false;campaign=false}lobbyUI();paint()}};
 $('tp').addEventListener('click',e=>{const b=e.target.closest('.swp');if(b){b.blur();swapWith(+b.dataset.seat)}});
 $('jtA').onclick=e=>{e.currentTarget.blur();pickTeam(0)};
 $('jtB').onclick=e=>{e.currentTarget.blur();pickTeam(1)};
@@ -487,7 +490,10 @@ function mkPl(){return{grid:Array.from({length:ROWS},()=>Array(COLS).fill(0)),ix
 function newSim(np){
   S={np,pl:[],seq:[],elapsed:0,state:'play',why:'',team:seatList().map(x=>x.team),_rd:0};
   if(!bossMode&&new Set(S.team.slice(0,np)).size===2)S.vsx={e:[0,0],sh:[0,0],n:0,ev:null};
-  if(bossMode){const mx=200*np;S.boss={max:mx,hp:mx,phase:0,atk:15000,warn:null,note:'',noteT:0,rec:[],u:0,uc:0,stun:0,blk:[]};S.dmg=Array(np).fill(0)}
+  if(bossMode){S.dur=DUR;S.dmg=Array(np).fill(0);
+    if(campaign){S.camp={dmgMul:1,ultMul:1,atkMul:1,shield:0,cleared:0};S.boss=mkBoss(np,0);S.boss.note='第 1 關：'+STG[0].nm;S.boss.noteT=3500}
+    else S.boss=mkBoss(np,2)}
+  S.dur=S.dur||DUR;
   for(let i=0;i<np;i++)S.pl.push(mkPl());
   S.pl[0].held={a:!!keys.a,d:!!keys.d,s:!!keys.s};
   for(let i=0;i<np;i++)nextFor(i);
@@ -500,8 +506,15 @@ function spawn(i,t){
   if(hit(m,p.x,p.y,pl)){pl.dead=true;pl.p=null;checkEnd()}
 }
 function nextFor(i){const pl=S.pl[i];const t=pieceAt(pl.ix++);spawn(i,t);if(S.pl[i].p)S.pl[i].p.canHold=true}
-const BATK=[14000,10000,7000],BGAR=[1,1,2];
-const KINDS=[['gar'],['gar','spd','blind'],['gar','spd','blind','slam']];
+const BGAR=[1,1,2];
+const STG=[
+ {nm:'🟢 史萊姆方塊 SLIME',hp:70,atk:[16000,12000,9000],kinds:[['gar'],['gar'],['gar','spd']]},
+ {nm:'🔥 火焰機械 FLAME-BOT',hp:110,atk:[15000,11000,8000],kinds:[['gar'],['gar','spd'],['gar','spd','blind']]},
+ {nm:'👾 巨塊魔王 TETRO-TITAN',hp:200,atk:[14000,10000,7000],kinds:[['gar'],['gar','spd','blind'],['gar','spd','blind','slam']]}];
+const PERKS={dmg:{n:'強化打擊',d:'對魔王傷害 +25%'},ult:{n:'蓄能核心',d:'必殺能量獲得 +50%，並立刻獲得 50% 能量'},slow:{n:'時間緩衝',d:'魔王攻擊間隔 +30%'},
+ shield:{n:'護盾',d:'自動擋下魔王的下 2 次攻擊'},heal:{n:'重整旗鼓',d:'立刻清掉全隊底部 6 行、復活隊友'},time:{n:'額外時間',d:'時間再 +20 秒'}};
+const batk=(ph)=>{const b=S.boss;return STG[b.stg].atk[ph===undefined?b.phase:ph]*(S.camp?S.camp.atkMul:1)};
+function mkBoss(np,stg,u){return{max:STG[stg].hp*np,hp:STG[stg].hp*np,phase:0,atk:15000,warn:null,note:'',noteT:0,rec:[],u:u||0,uc:0,stun:0,blk:[],stg}}
 const KNAME={gar:'垃圾行攻擊',spd:'重力暴衝（方塊狂掉）',blind:'迷霧（看不到預覽和落點）',slam:'全體重擊'};
 const VSK={1:{n:'垃圾彈',c:40},2:{n:'迷霧',c:30},3:{n:'暴衝',c:30},4:{n:'護盾',c:25}};
 function vsEv(t,k,tg,txt){const v=S.vsx;v.ev={id:++v.n,k,f:t,tg,txt}}
@@ -527,13 +540,32 @@ function addGarbage(i,n){
   if(over){pl.dead=true;pl.p=null;checkEnd();return}
   if(pl.p){while(hit(pl.p.m,pl.p.x,pl.p.y,pl)&&pl.p.y>-3)pl.p.y--;if(hit(pl.p.m,pl.p.x,pl.p.y,pl)){pl.dead=true;pl.p=null;checkEnd()}}
 }
+function choosePerk(k){
+  if(!S||S.state!=='perk'||!S.perk)return;
+  const id=S.perk.ids[k];if(!id)return;const c=S.camp,b=S.boss;
+  if(id==='dmg')c.dmgMul*=1.25;else if(id==='ult'){c.ultMul*=1.5;b.u=Math.max(b.u,50)}
+  else if(id==='slow')c.atkMul*=1.3;else if(id==='shield')c.shield+=2;
+  else if(id==='time')S.dur+=20000;
+  else if(id==='heal')S.pl.forEach(q=>{for(let r=0;r<6;r++){q.grid.pop();q.grid.unshift(Array(COLS).fill(0))}});
+  const ns=b.stg+1,u=b.u;
+  S.boss=mkBoss(S.np,ns,u);S.boss.note='第 '+(ns+1)+' 關：'+STG[ns].nm;S.boss.noteT=4000;
+  S.pl.forEach(q=>{q.grid=Array.from({length:ROWS},()=>Array(COLS).fill(0))});
+  reviveAll();S.perk=null;S.state='play';
+}
 function reviveAll(){S.pl.forEach((q,k)=>{if(q.dead){q.dead=false;q.grid=Array.from({length:ROWS},()=>Array(COLS).fill(0));nextFor(k)}})}
 function bossCheck(){
   const b=S.boss;
   const ph=b.hp<=0?3:b.hp/b.max>0.7?0:b.hp/b.max>0.4?1:2;
-  if(b.hp<=0){b.hp=0;S.state='over';S.why='boss';return}
+  if(b.hp<=0){
+    b.hp=0;
+    if(S.camp&&b.stg<2){
+      S.camp.cleared=b.stg+1;S.dur+=30000;
+      const ids=Object.keys(PERKS).sort(()=>Math.random()-.5).slice(0,3);
+      S.perk={ids,stg:b.stg};S.state='perk';return}
+    if(S.camp)S.camp.cleared=3;
+    S.state='over';S.why='boss';return}
   if(ph>b.phase){
-    b.phase=ph;b.atk=BATK[ph];b.warn=null;reviveAll();
+    b.phase=ph;b.atk=batk(ph);b.warn=null;reviveAll();
     bnote('魔王進入第 '+(ph+1)+' 階段！倒下的隊友已復活 Phase '+(ph+1)+' — revived!')}
 }
 function bossHit(i,cl,ts,b2bf,pl){
@@ -544,11 +576,11 @@ function bossHit(i,cl,ts,b2bf,pl){
   if(pl.grid.every(r=>r.every(v=>!v)))base+=150;
   const now=S.elapsed;b.rec=b.rec.filter(r=>now-r.t<2500&&r.i!==i);b.rec.push({i,t:now});
   const mult=1+0.25*(b.rec.length-1);
-  const dmg=Math.round(base*mult);
-  b.hp-=dmg;S.dmg[i]+=dmg;b.u=Math.min(100,b.u+dmg*0.7);
+  const dmg=Math.round(base*mult*(S.camp?S.camp.dmgMul:1));
+  b.hp-=dmg;S.dmg[i]+=dmg;b.u=Math.min(100,b.u+dmg*0.7*(S.camp?S.camp.ultMul:1));
   if(b.warn){
     if(b.warn.k==='slam'){if(!b.blk.includes(i)){b.blk.push(i);bnote(dnShort({nn:S.names||[]},i)+' 擋下了全體重擊！')}}
-    else if(b.warn.t===i){b.warn=null;b.atk=BATK[b.phase];bnote('擋下了攻擊！ Blocked!')}
+    else if(b.warn.t===i){b.warn=null;b.atk=batk();bnote('擋下了攻擊！ Blocked!')}
   }
   bossCheck();
   return ' · ⚔'+dmg+(mult>1?' ×'+mult:'');
@@ -569,9 +601,10 @@ function bossStep(dt){
   if(b.noteT>0){b.noteT-=dt;if(b.noteT<=0)b.note=''}
   if(b.stun>0){b.stun-=dt;return}
   if(b.warn){
-    if(b.warn.t>=0&&S.pl[b.warn.t].dead){b.warn=null;b.atk=BATK[b.phase]}
+    if(b.warn.t>=0&&S.pl[b.warn.t].dead){b.warn=null;b.atk=batk()}
     else{b.warn.l-=dt;if(b.warn.l<=0){
-      const w=b.warn,t=w.t;b.warn=null;b.atk=BATK[b.phase];
+      const w=b.warn,t=w.t;b.warn=null;b.atk=batk();
+      if(S.camp&&S.camp.shield>0){S.camp.shield--;bnote('🛡 護盾擋下了魔王的攻擊！（剩 '+S.camp.shield+' 次）');b.blk=[];return}
       if(w.k==='gar')addGarbage(t,BGAR[b.phase]);
       else if(w.k==='spd')S.pl[t].fast=6000;
       else if(w.k==='blind')S.pl[t].blind=6000;
@@ -581,8 +614,8 @@ function bossStep(dt){
     b.atk-=dt;
     if(b.atk<=0){
       const al=S.pl.map((q,k)=>k).filter(k=>!S.pl[k].dead);
-      if(!al.length){b.atk=BATK[b.phase];return}
-      const ks=KINDS[b.phase],k=ks[Math.random()*ks.length|0];
+      if(!al.length){b.atk=batk();return}
+      const ks=STG[b.stg].kinds[b.phase],k=ks[Math.random()*ks.length|0];
       b.blk=[];b.warn={t:k==='slam'?-1:al[Math.random()*al.length|0],l:3000,k}}
   }
 }
@@ -645,6 +678,7 @@ function hardDropNow(i){
   pl.score+=2*n;if(n)p.lastRot=false;lock(i)}
 function softStep(i){const pl=S.pl[i];if(move(pl,0,1)){pl.score+=1;pl.p.grav=0}}
 function act(i,a){
+  if(S&&S.state==='perk'){if(a.length===2&&a[0]==='k'&&+a[1]>=1&&+a[1]<=3)choosePerk(+a[1]-1);return}
   if(!S||S.state!=='play'||!S.pl[i])return;
   if(a==='ult'){fireUlt(i);return}
   if(a.length===2&&a[0]==='k'){vsSkill(i,+a[1]);return}
@@ -656,7 +690,7 @@ function act(i,a){
 const gravMs=pl=>Math.max(60,800-(pl.level-1)*65);
 function step(dt){
   if(!S||S.state!=='play')return;
-  S.elapsed+=dt;if(S.elapsed>=DUR){S.elapsed=DUR;S.state='over';S.why='time';return}
+  S.elapsed+=dt;if(S.elapsed>=S.dur){S.elapsed=S.dur;S.state='over';S.why='time';return}
   if(S.vsx)S.pl.forEach(q=>{if(q.fast>0)q.fast-=dt;if(q.blind>0)q.blind-=dt});
   bossStep(dt);if(S.state!=='play')return;
   for(let i=0;i<S.pl.length;i++){
@@ -685,8 +719,8 @@ function snapshot(){
   if(S)S.names=nn;
   const tms=S?S.team.slice(0,np):lbL.slice(0,np).map(x=>x.team);
   const vs=tms.includes(0)&&tms.includes(1);
-  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,w:S?S.why:'',nn,tms,vs,tmn:teamNames.slice(),vx:S&&S.vsx?{e:S.vsx.e.map(Math.round),sh:S.vsx.sh.slice(),ev:S.vsx.ev}:0,bm:bossMode?1:0,
-    bs:S&&S.boss?{h:Math.round(S.boss.hp),m:S.boss.max,p:S.boss.phase,w:S.boss.warn?{t:S.boss.warn.t,l:Math.round(S.boss.warn.l),k:S.boss.warn.k}:0,u:Math.round(S.boss.u),uc:S.boss.uc,st:S.boss.stun>0?1:0,n:S.boss.note,d:S.dmg.slice()}:0,
+  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,du:S?S.dur:DUR,cg:campaign?1:0,w:S?S.why:'',nn,tms,vs,tmn:teamNames.slice(),vx:S&&S.vsx?{e:S.vsx.e.map(Math.round),sh:S.vsx.sh.slice(),ev:S.vsx.ev}:0,bm:bossMode?1:0,
+    bs:S&&S.boss?{h:Math.round(S.boss.hp),m:S.boss.max,p:S.boss.phase,w:S.boss.warn?{t:S.boss.warn.t,l:Math.round(S.boss.warn.l),k:S.boss.warn.k}:0,u:Math.round(S.boss.u),uc:S.boss.uc,sg:S.boss.stg,nm:STG[S.boss.stg].nm,cg:S.camp?1:0,cl:S.camp?S.camp.cleared:0,pk:S.perk?S.perk.ids:0,ms:S.camp?[S.camp.dmgMul,S.camp.atkMul,S.camp.shield]:0,st:S.boss.stun>0?1:0,n:S.boss.note,d:S.dmg.slice()}:0,
     lb:lbL.map(x=>({n:x.name,t:x.team,r:x.ready?1:0,h:x.host?1:0})),wt:lbL.filter(x=>!x.host&&!x.ready).map(x=>x.name||('P'+(x.seat+1))),pl:pls};
 }
 
@@ -700,7 +734,7 @@ function syncHeld(){
   if(isHost()){if(S&&S.pl[0])S.pl[0].held={a:!!keys.a,d:!!keys.d,s:!!keys.s}}
   else if(role==='guest'){heldStr=(keys.a?'a':'')+(keys.d?'d':'')+(keys.s?'s':'');guestSend({held:heldStr,acts,ep:EP,nm:myNick})}
 }
-function playing(){const s=isHost()?(S&&S.state):(hostSnap&&hostSnap.s);return s==='play'}
+function playing(){const s=isHost()?(S&&S.state):(hostSnap&&hostSnap.s);return s==='play'||s==='perk'}
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;
@@ -745,7 +779,7 @@ function cell(ctx,x,y,col,s,a=1,out){
   ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x*s+1,y*s+1,s-2,Math.max(2,s/7));
   if(out){ctx.strokeStyle=out;ctx.lineWidth=1.5;ctx.strokeRect(x*s+2,y*s+2,s-4,s-4)}
   ctx.globalAlpha=1}
-const fmt=ms=>{const s=Math.max(0,Math.ceil((DUR-ms)/1000));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmt=(ms,du=DUR)=>{const s=Math.max(0,Math.ceil((du-ms)/1000));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const myIdx=()=>isHost()?0:role==='guest'?mySlot:-1;
 function mini(ctx,t,ox,oy,s){const m=SH[t],top=m.findIndex(r=>r.some(v=>v));
   for(let r=0;r<m.length;r++)for(let c=0;c<m.length;c++)if(m[r][c])cell(ctx,ox+c,oy+r-top,COL[t],s)}
@@ -817,9 +851,13 @@ function renderTeams(sn){
 }
 
 /* ---------- FX: boss sprite, bolts, particles ---------- */
-const FX={uc:0,stun:0,flash:0,hit:0,parts:[],bolts:[],nums:[],tgt:-1,charge:0,phase:0,dead:0,deadAt:0,lastW:null,pd:[],w:0,h:0,t0:performance.now(),running:false,confetti:0};
-const BOSSPAT=['..XXXXXXX..','.XXXXXXXXX.','XXEEXXXEEXX','XXEEXXXEEXX','XXXXXXXXXXX','XXXMMMMMXXX','XXMXMXMXMXX','.XXXXXXXXX.','..XX...XX..'];
-const BCOL=['#b266ff','#ff9f43','#ff5d5d'];
+const FX={stage:2,uc:0,stun:0,flash:0,hit:0,parts:[],bolts:[],nums:[],tgt:-1,charge:0,phase:0,dead:0,deadAt:0,lastW:null,pd:[],w:0,h:0,t0:performance.now(),running:false,confetti:0};
+const PATS=[
+ ['...XXXXX...','..XXXXXXX..','.XXXXXXXXX.','XXEEXXXEEXX','XXEEXXXEEXX','XXXXXXXXXXX','XXXXMMMXXXX','.XXXXXXXXX.','..XXXXXXX..'],
+ ['.X.......X.','.XXXXXXXXX.','XXXXXXXXXXX','XEEXXXXXEEX','XEEXXXXXEEX','XXXXXXXXXXX','XMMMMMMMMMX','XXXXXXXXXXX','.XX.....XX.'],
+ ['..XXXXXXX..','.XXXXXXXXX.','XXEEXXXEEXX','XXEEXXXEEXX','XXXXXXXXXXX','XXXMMMMMXXX','XXMXMXMXMXX','.XXXXXXXXX.','..XX...XX..']];
+const BCOLS=[['#4cd964','#35d6e8','#ffd93d'],['#ff9f43','#ff5d5d','#ff3b3b'],['#b266ff','#ff9f43','#ff5d5d']];
+const bcol=ph=>BCOLS[FX.stage][ph];
 const fxc=document.createElement('canvas');fxc.id='fx';fxc.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:60';document.body.appendChild(fxc);
 const fxx=fxc.getContext('2d'),bcv=$('bossCv'),bcx=bcv.getContext('2d');
 function fxSize(){const d=devicePixelRatio||1;fxc.width=innerWidth*d;fxc.height=innerHeight*d;fxx.setTransform(d,0,0,d,0,0);FX.w=innerWidth;FX.h=innerHeight}
@@ -840,10 +878,12 @@ function fxSync(sn){
   const bs=sn.bs,on=!!bs&&sn.s!=='wait';FX.on=on;
   if(!on){FX.phase=0;FX.dead=0;FX.charge=0;FX.lastW=null;clearWarn();return}
   const boss=$('boss');
+  const ns=bs.sg==null?2:bs.sg;
+  if(ns!==FX.stage){FX.stage=ns;boss.classList.remove('roar');void boss.offsetWidth;boss.classList.add('roar');const bt0=rectOf(bcv);burst(bt0.x,bt0.y,70,[bcol(0),'#fff'],6,1200);FX.phase=0}
   if(sn.s==='play'&&bs.h>0)FX.dead=0;
   if(bs.p>FX.phase&&sn.s==='play'){
     boss.classList.remove('roar');void boss.offsetWidth;boss.classList.add('roar');
-    const bt=rectOf(bcv);burst(bt.x,bt.y,60,[BCOL[bs.p],'#fff'],6,1100);
+    const bt=rectOf(bcv);burst(bt.x,bt.y,60,[bcol(bs.p),'#fff'],6,1100);
     sn.pl.forEach((q,k)=>{if(FX.pd[k]===1&&!q.d){const e=cards[k].el;e.classList.remove('heal');void e.offsetWidth;e.classList.add('heal')}});
   }
   FX.phase=bs.p;
@@ -866,13 +906,13 @@ function fxSync(sn){
 function clearWarn(){cards.forEach(c=>c.el.classList.remove('warnT'))}
 function drawBoss(now){
   const c=bcx,T=(now-FX.t0)/1000;c.clearRect(0,0,132,108);
-  const S=12,ox=0,oy=0,ph=Math.min(2,FX.phase),col=BCOL[ph];
+  const S=12,ox=0,oy=0,ph=Math.min(2,FX.phase),col=bcol(ph),PAT=PATS[FX.stage];
   const bob=FX.dead?0:FX.stun?Math.sin(T*6)*4:Math.sin(T*2.2)*(FX.charge?1:3);
   const shake=FX.hit>0?(Math.random()-.5)*8*FX.hit:(FX.charge?Math.sin(T*40)*1.5:0);
   const lookx=FX.tgt>=0?(FX.tgt-1.5)*0.5:Math.sin(T*.9)*.6;
   const deadT=FX.dead?(performance.now()-FX.deadAt)/1000:0;
-  for(let r=0;r<BOSSPAT.length;r++)for(let k=0;k<11;k++){
-    const ch=BOSSPAT[r][k];if(ch==='.')continue;
+  for(let r=0;r<PAT.length;r++)for(let k=0;k<11;k++){
+    const ch=PAT[r][k];if(ch==='.')continue;
     let x=k*S+shake,y=r*S+bob+shake*.3,a=1;
     if(FX.dead){const sd=(r*13+k*7)%10/10;x+=(k-5)*S*deadT*(1+sd)*2.2;y+=deadT*deadT*60*(.5+sd)-deadT*40;a=Math.max(0,1-deadT/1.6)}
     c.globalAlpha=a;
@@ -928,6 +968,20 @@ function fxFrame(now){
   requestAnimationFrame(fxFrame);
 }
 requestAnimationFrame(fxFrame);
+let perkSig='';
+function renderPerk(sn){
+  const on=sn.s==='perk'&&sn.bs&&sn.bs.pk;
+  $('perk').classList.toggle('hidden',!on);
+  if(!on){perkSig='';return}
+  const sig=sn.bs.pk.join();if(sig===perkSig)return;perkSig=sig;
+  $('perkT').textContent='擊敗 '+STG[sn.bs.sg].nm+'！';
+  $('perkS').textContent='選一項強化（按 1 / 2 / 3 或點擊）· 已加 30 秒';
+  const box=$('perkOpts');box.textContent='';
+  sn.bs.pk.forEach((id,k)=>{const b=document.createElement('button');
+    b.innerHTML='<b>'+(k+1)+'. '+PERKS[id].n+'</b><small>'+PERKS[id].d+'</small>';
+    b.onclick=e=>{e.currentTarget.blur();if(isHost())choosePerk(k);else if(role==='guest')localAct('k'+(k+1))};
+    box.appendChild(b)});
+}
 let vsTimer=0,layKey='',wasPlaying=false;
 function renderVs(sn){
   const vx=sn.vx,show=!!vx&&sn.s!=='wait';
@@ -947,7 +1001,7 @@ function renderVs(sn){
   }
 }
 function layoutArena(sn){
-  const pl=sn.s==='play'||sn.s==='pause';
+  const pl=sn.s==='play'||sn.s==='pause'||sn.s==='perk';
   document.body.classList.toggle('playing',pl);
   if(pl&&!wasPlaying)window.scrollTo(0,0);
   wasPlaying=pl;
@@ -965,14 +1019,15 @@ function renderBoss(sn){fxSync(sn);
   const lobby=sn.s==='idle'||sn.s==='over';
   $('mb').classList.toggle('hidden',!(lobby&&role!=='pending'&&role!=='spec'));
   $('modeBtn').classList.toggle('hidden',!isHost());
-  $('modeBtn').textContent=sn.bm?'模式：Boss 合作戰 👾（點擊切換）':'模式：一般 Normal（點擊切換 Boss）';
-  $('modeTx').textContent=isHost()?'':(sn.bm?'主機選擇：Boss 合作戰':'主機選擇：一般模式');
+  $('modeBtn').textContent=sn.cg?'模式：PvE 闖關（3 關魔王）🏆 點擊切換':sn.bm?'模式：Boss 單挑 👾 點擊切換':'模式：一般 Normal 點擊切換';
+  $('modeTx').textContent=isHost()?(sn.cg?'連打 3 隻魔王，每關後選一項強化；每過一關 +30 秒':sn.bm?'打倒一隻大魔王':''):(sn.cg?'主機選擇：PvE 闖關':sn.bm?'主機選擇：Boss 單挑':'主機選擇：一般模式');
   const bs=sn.bs,show=!!sn.bm&&!!bs&&sn.s!=='wait';
   $('boss').classList.toggle('hidden',!show);
   if(!show){lastBh=-1;return}
   const pct=Math.max(0,bs.h/bs.m*100);
   $('bossFill').style.width=pct+'%';
-  $('bossPh').textContent='階段 Phase '+Math.min(3,bs.p+1)+'/3';
+  $('bossPh').textContent=(bs.cg?'第 '+(bs.sg+1)+'/3 關 · ':'')+'階段 Phase '+Math.min(3,bs.p+1)+'/3';
+  $('bossName').textContent=bs.nm;
   $('bossHpTx').textContent='HP '+bs.h+' / '+bs.m;
   if(lastBh>=0&&bs.h<lastBh){const e=$('boss');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
   lastBh=bs.h;
@@ -1015,30 +1070,32 @@ function paint(){
     $('tsl').textContent=sn.np>1?'TEAM SCORE 團隊分數':'SCORE 分數';
     $('ts').textContent=sumAll.toLocaleString();$('ts').style.color='';
   }
-  $('tm').textContent=fmt(sn.tm);
+  $('tm').textContent=fmt(sn.tm,sn.du||DUR);
   const host=isHost(),sb=$('startBtn');
   const waiting=sn.wt||[];
   if(role==='host'&&sn.s==='over'){
     if(!S._rd){S._rd=1;guests.forEach(c=>{c.ready=false})}
     if((nPlayers()<4&&guests.some(c=>c.open&&c.slot===0))||playerGuests().some((c,k)=>c.slot!==k+1)){assignSlots();lobbyUI()}
   }
-  $('ov').classList.toggle('hidden',sn.s==='play');
+  $('ov').classList.toggle('hidden',sn.s==='play'||sn.s==='perk');
+  renderPerk(sn);
   sb.classList.toggle('hidden',!host);
   const lobbyState=sn.s==='idle'||sn.s==='over';
   sb.disabled=host&&!!rm&&lobbyState&&waiting.length>0;
   $('rst').disabled=!host;$('pse').disabled=!host;
   $('pse').textContent=sn.s==='pause'?'繼續 Resume':'暫停 Pause';
   const waitTxt=waiting.length?'等待玩家按「準備」：'+waiting.join('、')+'。 Waiting for: '+waiting.join(', '):'';
-  const modeTxt=sn.bm?'Boss 合作戰：任何人消行都會傷害魔王，3 分鐘內打倒它！':sn.np===1?'目前只有你，開始將是單人。Just you — solo.':vs?`對戰：${tName(sn,0)} vs ${tName(sn,1)}。Team battle.`:'全員同隊：合作模式，分數相加。Co-op: scores add up.';
+  const modeTxt=sn.cg?'PvE 闖關：連打 3 隻魔王，每關後選強化、加時 30 秒。消行傷害魔王，Q 團隊必殺！':sn.bm?'Boss 合作戰：任何人消行都會傷害魔王，3 分鐘內打倒它！':sn.np===1?'目前只有你，開始將是單人。Just you — solo.':vs?`對戰：${tName(sn,0)} vs ${tName(sn,1)}。Team battle.`:'全員同隊：合作模式，分數相加。Co-op: scores add up.';
   if(sn.s==='idle'){
     $('ovt').textContent='Ready? 準備好了嗎？';
-    $('ovp').textContent=host?(rm?(waitTxt||modeTxt):'按開始或 Enter。Press Start or Enter.'):(role==='guest'?'請在上方按「準備」，等待主機開始。 Press Ready above, then wait for the host.':role==='pending'?'連線中… Connecting…':'觀戰中 Spectating');
+    $('ovp').textContent=host?(rm?(waitTxt||modeTxt):(sn.bm?modeTxt:'按開始或 Enter。Press Start or Enter.')):(role==='guest'?'請在上方按「準備」，等待主機開始。 Press Ready above, then wait for the host.':role==='pending'?'連線中… Connecting…':'觀戰中 Spectating');
     sb.textContent='開始 Start';
   }else if(sn.s==='wait'){$('ovt').textContent='連線中… Connecting…';$('ovp').textContent='等待主機畫面 Waiting for the host'}
   else if(sn.s==='pause'){$('ovt').textContent='已暫停 Paused';$('ovp').textContent=host?'按 Esc 繼續。Press Esc to resume.':'等待主機繼續 Waiting for host';sb.textContent='繼續 Resume'}
   else if(sn.s==='over'&&sn.bm&&sn.bs){
     const win=sn.w==='boss';
-    $('ovt').textContent=win?'🎉 擊敗魔王！ Boss defeated! 用時 '+fmt(DUR-sn.tm).replace(/^/,'')+'':(sn.w==='time'?'時間到，魔王存活 Time\'s up':'全員倒下 Wiped out');
+    if(sn.bs.cg)$('ovt').textContent=win?'🏆 全關通過！三隻魔王都倒下了 用時 '+fmt(DUR-sn.tm).replace(/^/,''):'闖關失敗：通過 '+sn.bs.cl+'/3 關（'+(sn.w==='time'?'時間到':'全員倒下')+'）';
+    else $('ovt').textContent=win?'🎉 擊敗魔王！ Boss defeated! 用時 '+fmt(DUR-sn.tm).replace(/^/,'')+'':(sn.w==='time'?'時間到，魔王存活 Time\'s up':'全員倒下 Wiped out');
     const mv=sn.bs.d.reduce((a,v,i)=>v>sn.bs.d[a]?i:a,0);
     $('ovp').textContent='魔王剩餘 HP '+sn.bs.h+'/'+sn.bs.m+' · 傷害 '+sn.bs.d.map((v,i)=>dnShort(sn,i)+' '+v).join(' / ')+(sn.np>1?' · MVP '+dnShort(sn,mv):'');
     $('ovp').textContent+=host&&rm&&waitTxt?'　｜　再來一局：'+waitTxt:'';
