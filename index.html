@@ -69,6 +69,32 @@ h1{margin:4px 0 6px;font-size:28px}
 .ult.rdy{border-color:#ffd93d;animation:ulr .6s infinite alternate}.ult.rdy i{background:linear-gradient(90deg,#ffd93d,#ff9f43)}
 @keyframes ulr{from{box-shadow:0 0 4px #ffd93d}to{box-shadow:0 0 22px #ffd93d}}
 .pcard.fast .bwrap{outline:3px solid #ff9f43}.pcard.blind .bwrap{outline:3px solid #8a8aa8}
+#hud{position:sticky;top:0;z-index:30;background:var(--bg);padding:2px 0}
+.vsx{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:10px}
+.vrow{display:flex;align-items:center;gap:8px;font-size:12px;margin:2px 0}.vrow b{min-width:96px;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar{flex:1;height:10px;background:#1b1a24;border-radius:5px;overflow:hidden}.vbar i{display:block;height:100%;width:0;transition:width .25s}
+#vsA i{background:var(--p1)}#vsB i{background:var(--p2)}.vrow span{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#vsSk{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;font-size:12px}.sk{opacity:.45}.sk.ok{opacity:1;color:#ffd93d;font-weight:700}
+#vsMsg{font-size:13px;min-height:18px;color:#ffd93d;font-weight:700}
+body.playing header,body.playing .eyebrow,body.playing h1,body.playing .sub,body.playing .notice,body.playing .lobby,body.playing .mb,body.playing .tp,body.playing .tables,body.playing .status{display:none!important}
+body.playing .wrap{max-width:1500px;padding:4px 10px 8px}
+body.playing .boss{padding:6px 10px;margin-bottom:6px;gap:10px}
+body.playing .boss canvas{width:66px;height:54px}
+body.playing .bhead b{font-size:14px}
+body.playing .bbar{height:16px;margin:4px 0}
+body.playing .ult{height:16px;margin:2px 0 4px}body.playing .ult span{line-height:16px;font-size:11px}
+body.playing #bossMsg{font-size:12px;min-height:16px}
+body.playing .team{gap:8px;margin-bottom:4px}
+body.playing .team .box{padding:2px 10px}body.playing .team .val{font-size:18px}body.playing .team .lbl{font-size:10px}
+body.playing .team .tog{display:none}body.playing .team .ctl button{padding:4px 10px}
+body.playing .vsx{padding:4px 10px;margin-bottom:4px}
+body.playing .arena{display:grid;grid-template-columns:repeat(var(--cols,2),max-content);justify-content:center;gap:10px}
+body.playing .pcard{padding:6px}body.playing .ph{margin-bottom:4px}body.playing .pb{gap:6px}
+body.playing .bwrap canvas{width:var(--bw,196px)!important;height:auto!important;aspect-ratio:1/2}
+body.playing .toast{font-size:13px}
+body.playing .side{width:64px;gap:4px}body.playing .side canvas{width:100%;height:auto}
+body.playing .side .lbl{display:none}body.playing .side .box{padding:3px}body.playing .side .val{font-size:13px}
+@media (max-width:600px){body.playing .side{width:44px}body.playing .side .box:not(:nth-child(2)){display:none}}
 .boss.hit{animation:bhit .3s}@keyframes bhit{30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
 #bossMsg{font-size:14px;min-height:20px}#bossMsg.warn{color:#ffd93d;font-weight:700}
 .pcard.shake{animation:shk .45s}@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
@@ -117,12 +143,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
 .status{text-align:center;color:var(--mut);font-size:13px;margin:12px 0 4px;min-height:20px}
 </style>
   <div class="mb hidden" id="mb"><button id="modeBtn">模式：一般 Normal</button><span id="modeTx"></span></div>
-  <div class="boss hidden" id="boss"><canvas id="bossCv" width="132" height="108"></canvas><div class="bmain">
+  <div id="hud"><div class="boss hidden" id="boss"><canvas id="bossCv" width="132" height="108"></canvas><div class="bmain">
     <div class="bhead"><b id="bossName">👾 巨塊魔王 TETRO-TITAN</b><span id="bossPh"></span><span id="bossHpTx"></span></div>
     <div class="bbar"><i id="bossFill"></i><u style="left:70%"></u><u style="left:40%"></u></div>
     <div class="ult" id="ult"><i id="ultFill"></i><span id="ultTx"></span></div>
     <div id="bossMsg"></div>
   </div></div>
+  <div class="vsx hidden" id="vsx">
+    <div class="vrow" id="vsA"><b></b><div class="vbar"><i></i></div><span></span></div>
+    <div class="vrow" id="vsB"><b></b><div class="vbar"><i></i></div><span></span></div>
+    <div id="vsSk"></div><div id="vsMsg"></div>
+  </div>
   <div class="tp hidden" id="tp">
     <div class="tcol" style="--tc:var(--p1)"><div class="th"><b>隊伍 A</b><input id="tnA" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team A name"></div><ul id="tlA"></ul><button id="jtA">換到此隊 Join A</button></div>
     <div class="tcol" style="--tc:var(--p2)"><div class="th"><b>隊伍 B</b><input id="tnB" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team B name"></div><ul id="tlB"></ul><button id="jtB">換到此隊 Join B</button></div>
@@ -136,6 +167,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
       <button id="rst">重來 Restart</button><button id="pse">暫停 Pause</button>
       <span class="tog">Hard Drop 硬降 <button id="hdBtn" style="padding:2px 10px">ON</button></span>
     </div>
+  </div>
   </div>
   <div class="arena" id="arena">
     <div class="ov" id="ov">
@@ -162,6 +194,7 @@ h3{margin:0 0 8px;font-size:15px}
         <tr><td><kbd>W</kbd></td><td>硬降 Hard drop</td></tr>
         <tr><td><kbd>L</kbd> / <kbd>P</kbd></td><td>逆時針 / 順時針 Rotate CCW / CW</td></tr>
         <tr><td><kbd>Space</kbd></td><td>暫存 Hold</td></tr>
+        <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>2v2 技能：1 垃圾彈 · 2 迷霧 · 3 暴衝 · 4 護盾（消行累積能量）2v2 skills</td></tr>
         <tr><td><kbd>Q</kbd></td><td>Boss 模式：團隊必殺（能量滿時，任何人都能按）Team burst</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>暫停 / 繼續（僅主機）Pause (host only)</td></tr>
       </table>
@@ -453,6 +486,7 @@ function mkPl(){return{grid:Array.from({length:ROWS},()=>Array(COLS).fill(0)),ix
   p:null,dead:false,tn:0,tt:'',held:{a:false,d:false,s:false},dirPrev:0,hT:0,sT:0}}
 function newSim(np){
   S={np,pl:[],seq:[],elapsed:0,state:'play',why:'',team:seatList().map(x=>x.team),_rd:0};
+  if(!bossMode&&new Set(S.team.slice(0,np)).size===2)S.vsx={e:[0,0],sh:[0,0],n:0,ev:null};
   if(bossMode){const mx=200*np;S.boss={max:mx,hp:mx,phase:0,atk:15000,warn:null,note:'',noteT:0,rec:[],u:0,uc:0,stun:0,blk:[]};S.dmg=Array(np).fill(0)}
   for(let i=0;i<np;i++)S.pl.push(mkPl());
   S.pl[0].held={a:!!keys.a,d:!!keys.d,s:!!keys.s};
@@ -469,6 +503,21 @@ function nextFor(i){const pl=S.pl[i];const t=pieceAt(pl.ix++);spawn(i,t);if(S.pl
 const BATK=[14000,10000,7000],BGAR=[1,1,2];
 const KINDS=[['gar'],['gar','spd','blind'],['gar','spd','blind','slam']];
 const KNAME={gar:'垃圾行攻擊',spd:'重力暴衝（方塊狂掉）',blind:'迷霧（看不到預覽和落點）',slam:'全體重擊'};
+const VSK={1:{n:'垃圾彈',c:40},2:{n:'迷霧',c:30},3:{n:'暴衝',c:30},4:{n:'護盾',c:25}};
+function vsEv(t,k,tg,txt){const v=S.vsx;v.ev={id:++v.n,k,f:t,tg,txt}}
+function vsGain(i,cl,ts){const t=S.team[i],g=ts===2?[10,22,34,48][cl]:ts===1?[3,10,20,30,40][cl]:[0,8,18,30,45][cl];S.vsx.e[t]=Math.min(100,S.vsx.e[t]+g)}
+function vsSkill(i,n){
+  const v=S.vsx;if(!v||S.state!=='play')return;
+  const t=S.team[i],sk=VSK[n];if(!sk||v.e[t]<sk.c)return;
+  const tn=k=>teamNames[k]||('隊伍 '+'AB'[k]),nm=k=>(S.names&&S.names[k])||('P'+(k+1));
+  if(n===4){if(v.sh[t])return;v.e[t]-=sk.c;v.sh[t]=1;vsEv(t,'sh',-1,tn(t)+' 展開護盾 🛡');return}
+  const opp=S.pl.map((q,k)=>k).filter(k=>S.team[k]!==t&&!S.pl[k].dead);if(!opp.length)return;
+  v.e[t]-=sk.c;const ot=1-t;
+  if(v.sh[ot]){v.sh[ot]=0;vsEv(t,'blk',-1,tn(ot)+' 的護盾擋下了 '+tn(t)+' 的「'+sk.n+'」！');return}
+  const tg=opp[Math.random()*opp.length|0];
+  if(n===1)addGarbage(tg,2);else if(n===2)S.pl[tg].blind=6000;else S.pl[tg].fast=6000;
+  vsEv(t,['','gar','blind','spd'][n],tg,tn(t)+' 對 '+nm(tg)+' 使用「'+sk.n+'」！');
+}
 function bnote(t){S.boss.note=t;S.boss.noteT=3500}
 function addGarbage(i,n){
   const pl=S.pl[i];if(!pl||pl.dead)return;let over=false;
@@ -580,6 +629,7 @@ function lock(i){
     if(pl.combo>=2)pts+=Math.min(50*(pl.combo-1),1000);
     if(pl.grid.every(r=>r.every(v=>!v))){pts+=cl===4&&pl.b2b&&hard?3200:[0,800,1200,1800,2000][cl];label+=' · PERFECT CLEAR'}
     pl.score+=pts*pl.level;pl.lines+=cl;pl.level=Math.max(pl.level,1+Math.floor(pl.lines/10));
+    if(S.vsx&&S.state==='play')vsGain(i,cl,ts);
     toast(pl,label+(pl.combo>=2?' · '+(pl.combo-1)+' COMBO':'')+(S.boss&&S.state==='play'?bossHit(i,cl,ts,b2bf,pl):''));
   }else{if(pts){pl.score+=pts*pl.level;toast(pl,label)}pl.combo=0}
   nextFor(i);
@@ -597,6 +647,7 @@ function softStep(i){const pl=S.pl[i];if(move(pl,0,1)){pl.score+=1;pl.p.grav=0}}
 function act(i,a){
   if(!S||S.state!=='play'||!S.pl[i])return;
   if(a==='ult'){fireUlt(i);return}
+  if(a.length===2&&a[0]==='k'){vsSkill(i,+a[1]);return}
   if(S.pl[i].dead||!S.pl[i].p)return;
   const pl=S.pl[i];
   switch(a){case'ml':move(pl,-1,0);break;case'mr':move(pl,1,0);break;case'ms':softStep(i);break;
@@ -606,6 +657,7 @@ const gravMs=pl=>Math.max(60,800-(pl.level-1)*65);
 function step(dt){
   if(!S||S.state!=='play')return;
   S.elapsed+=dt;if(S.elapsed>=DUR){S.elapsed=DUR;S.state='over';S.why='time';return}
+  if(S.vsx)S.pl.forEach(q=>{if(q.fast>0)q.fast-=dt;if(q.blind>0)q.blind-=dt});
   bossStep(dt);if(S.state!=='play')return;
   for(let i=0;i<S.pl.length;i++){
     const pl=S.pl[i];if(pl.dead||!pl.p)continue;
@@ -633,7 +685,7 @@ function snapshot(){
   if(S)S.names=nn;
   const tms=S?S.team.slice(0,np):lbL.slice(0,np).map(x=>x.team);
   const vs=tms.includes(0)&&tms.includes(1);
-  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,w:S?S.why:'',nn,tms,vs,tmn:teamNames.slice(),bm:bossMode?1:0,
+  return{s:S?S.state:'idle',np,tm:S?Math.round(S.elapsed):0,w:S?S.why:'',nn,tms,vs,tmn:teamNames.slice(),vx:S&&S.vsx?{e:S.vsx.e.map(Math.round),sh:S.vsx.sh.slice(),ev:S.vsx.ev}:0,bm:bossMode?1:0,
     bs:S&&S.boss?{h:Math.round(S.boss.hp),m:S.boss.max,p:S.boss.phase,w:S.boss.warn?{t:S.boss.warn.t,l:Math.round(S.boss.warn.l),k:S.boss.warn.k}:0,u:Math.round(S.boss.u),uc:S.boss.uc,st:S.boss.stun>0?1:0,n:S.boss.note,d:S.dmg.slice()}:0,
     lb:lbL.map(x=>({n:x.name,t:x.team,r:x.ready?1:0,h:x.host?1:0})),wt:lbL.filter(x=>!x.host&&!x.ready).map(x=>x.name||('P'+(x.seat+1))),pl:pls};
 }
@@ -652,14 +704,14 @@ function playing(){const s=isHost()?(S&&S.state):(hostSnap&&hostSnap.s);return s
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
   const k=e.key.length===1?e.key.toLowerCase():e.key;
-  if((k.length===1&&'adswlpq '.includes(k))||k==='Escape'||k==='Enter')e.preventDefault();
+  if((k.length===1&&'adswlpq1234 '.includes(k))||k==='Escape'||k==='Enter')e.preventDefault();
   if(k==='Enter'&&isHost()&&(!S||S.state==='over')){startGame();return}
   if(k==='Escape'){if(isHost())togglePause();return}
   if(!playing()||e.repeat)return;
   if(keys[k])return;
   if(k==='a'||k==='d'||k==='s'){keys[k]=true;syncHeld();localAct(k==='a'?'ml':k==='d'?'mr':'ms')}
   else if(k==='w'){if(hardDrop)localAct('hd')}
-  else if(k==='q')localAct('ult');else if(k==='l')localAct('rl');else if(k==='p')localAct('rr');else if(k===' ')localAct('hold');
+  else if(k==='q')localAct('ult');else if(k.length===1&&'1234'.includes(k))localAct('k'+k);else if(k==='l')localAct('rl');else if(k==='p')localAct('rr');else if(k===' ')localAct('hold');
   if(isHost())paint();
 });
 addEventListener('keyup',e=>{
@@ -876,6 +928,38 @@ function fxFrame(now){
   requestAnimationFrame(fxFrame);
 }
 requestAnimationFrame(fxFrame);
+let vsTimer=0,layKey='',wasPlaying=false;
+function renderVs(sn){
+  const vx=sn.vx,show=!!vx&&sn.s!=='wait';
+  $('vsx').classList.toggle('hidden',!show);
+  if(!show){FX.vev=0;return}
+  if(sn.s==='play'&&sn.tm<600)FX.vev=0;
+  [0,1].forEach(t=>{const r=$('vs'+'AB'[t]);r.querySelector('b').textContent=tName(sn,t);r.querySelector('i').style.width=vx.e[t]+'%';r.querySelector('span').textContent=vx.e[t]+(vx.sh[t]?' 🛡':'')});
+  const me=myIdx(),mt=me>=0?teamOf(sn,me):-1,e=mt>=0?vx.e[mt]:0;
+  $('vsSk').innerHTML=[1,2,3,4].map(n=>'<span class="sk'+(mt>=0&&e>=VSK[n].c?' ok':'')+'"><kbd>'+n+'</kbd> '+VSK[n].n+' '+VSK[n].c+'</span>').join('');
+  const ev=vx.ev;
+  if(ev&&ev.id!==FX.vev){
+    FX.vev=ev.id;$('vsMsg').textContent=ev.txt;clearTimeout(vsTimer);vsTimer=setTimeout(()=>{$('vsMsg').textContent=''},3500);
+    const cd=ev.tg>=0&&cards[ev.tg];
+    if(cd){const e2=cd.el,r=rectOf($('b'+ev.tg));e2.classList.remove('shake');void e2.offsetWidth;e2.classList.add('shake');
+      burst(r.x,r.y,36,ev.k==='gar'?['#6b7280','#ff5d5d']:ev.k==='blind'?['#8a8aa8','#fff']:['#ff9f43','#ffd93d'],5,900)}
+    else if(ev.k==='sh'||ev.k==='blk'){const r=rectOf($('vs'+'AB'[ev.k==='sh'?ev.f:1-ev.f]));burst(r.x,r.y,26,['#4cd964','#fff'],4,800)}
+  }
+}
+function layoutArena(sn){
+  const pl=sn.s==='play'||sn.s==='pause';
+  document.body.classList.toggle('playing',pl);
+  if(pl&&!wasPlaying)window.scrollTo(0,0);
+  wasPlaying=pl;
+  if(!pl)return;
+  const np=Math.max(1,sn.np),W=innerWidth,H=innerHeight,hud=$('hud').offsetHeight;
+  const k=[np,W,H,hud].join();if(k===layKey)return;layKey=k;
+  const wide=W>=H*0.95,cols=wide?np:Math.min(2,np),rows=Math.ceil(np/cols),gap=10;
+  const sideW=W<=600?50:70,aw=(Math.min(W,1500)-20-gap*(cols-1))/cols,bw1=aw-16-sideW-6;
+  const ah=(H-hud-14-gap*(rows-1))/rows,bw2=(ah-14-34)/2;
+  $('arena').style.setProperty('--cols',cols);$('arena').style.setProperty('--bw',Math.max(80,Math.min(260,bw1,bw2))+'px');
+}
+addEventListener('resize',()=>{layKey=''});
 let lastBh=-1;
 function renderBoss(sn){fxSync(sn);
   const lobby=sn.s==='idle'||sn.s==='over';
@@ -972,7 +1056,7 @@ function paint(){
     $('ovp').textContent+=host&&rm&&waitTxt?'　｜　再來一局：'+waitTxt:'';
     sb.textContent='再玩一次 Play again';
   }
-  renderTeams(sn);renderBoss(sn);
+  renderTeams(sn);renderBoss(sn);renderVs(sn);layoutArena(sn);
   const wait=role==='host'?guests.filter(c=>c.open&&c.slot===0).length:0;
   const mode=!rm?'單人 Solo':role==='host'?'主機 Host':role==='guest'?'玩家 Player (P'+(mySlot+1)+')':role==='spec'?'觀戰中，等主機開下一局 Spectating':'連線中 Connecting';
   $('status').textContent=(sn.s==='play'?'進行中':sn.s==='over'?'已結束':sn.s==='pause'?'已暫停':'尚未開始')+' · '+mode+(wait?' · 有 '+wait+' 位玩家等待下一局':'')+' · 分數不會儲存。 Scores are not saved.';
