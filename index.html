@@ -28,7 +28,7 @@ h1{margin:4px 0 6px;font-size:28px}
   <div class="eyebrow">1–4 PLAYERS · 2V2 TEAMS · SEPARATE BOARDS · 3 MIN</div>
   <h1>疊方塊 Block Stacker</h1>
   <p class="sub">鍵盤小遊戲，一局 3 分鐘，每人有自己的盤面。<b>① 選人數 → ② 選玩法 → ③ 開始</b>。Keyboard game, 3 minutes: pick players → pick mode → start.</p>
-  <div class="notice">需使用電腦鍵盤（操作說明在頁面下方）。Desktop keyboard required — controls are listed at the bottom of the page.</div>
+  <div class="notice">電腦：用鍵盤（操作說明在頁面下方）。手機／平板：遊戲中會出現螢幕按鈕。Desktop: keyboard. Phone/tablet: on-screen buttons appear in game.</div>
 
 <style>
 .lobby{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -115,6 +115,32 @@ body.playing .side .lbl{display:none}body.playing .side .box{padding:3px}body.pl
 @media (max-width:600px){body.playing .side{width:44px}body.playing .side .box:not(:nth-child(2)){display:none}}
 .perk h2{font-size:22px}#perkOpts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 #perkOpts button{max-width:200px;text-align:left;padding:10px 12px;line-height:1.35}#perkOpts button b{display:block;color:#ffd93d}#perkOpts button small{display:block;color:#c5cbe0;font-size:12px}
+#pad{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(16,19,28,.94);padding:6px 8px calc(8px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
+.padrow{display:flex;justify-content:space-between;gap:8px}.pg{display:flex;gap:6px}
+#pad button{min-width:48px;height:52px;padding:0 6px;font-size:20px;border-radius:12px;background:#2b3247;color:#fff;border:1px solid #3b4460;touch-action:none;-webkit-tap-highlight-color:transparent}
+#pad button.big{background:var(--acc);border-color:var(--acc)}#pad button:active,#pad button.on{filter:brightness(1.35);transform:scale(.96)}
+#pad button[data-k=" "]{font-size:11px;font-weight:700}
+#padSk{display:flex;gap:6px;justify-content:center;margin-bottom:6px}#padSk:empty{display:none}
+#padSk button{height:34px;min-width:44px;font-size:13px;font-weight:700}
+#padSk button.ok{background:#ffd93d;color:#000;border-color:#ffd93d}
+.perk button,#perkOpts button{background:#232a3d!important;color:#fff!important;border-color:#3b4460!important}
+#perkOpts button small{color:#c5cbe0!important}
+html,body{overflow-x:hidden}
+.tables kbd,.tables td:first-child{white-space:nowrap}
+body.touch.playing{padding-bottom:var(--padh,150px);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+@media (max-width:600px){
+  body:not(.playing) .bwrap canvas{width:min(280px,calc(100vw - 140px))!important;height:auto!important;aspect-ratio:1/2}
+  body:not(.playing) .side{width:56px}body:not(.playing) .side canvas{width:100%;height:auto}body:not(.playing) .side .lbl{display:none}
+  body:not(.playing) .pcard{max-width:100%;box-sizing:border-box}
+  header{padding:0 12px}header b{font-size:13px}
+  body.playing .boss canvas{width:44px;height:36px}body.playing .boss{gap:8px;padding:4px 8px;margin-bottom:4px}
+  body.playing .bhead{gap:6px}body.playing .bhead b{font-size:12px}body.playing .bhead span{font-size:11px}
+  body.playing .bbar{height:12px;margin:3px 0}body.playing .ult{height:auto;min-height:16px;font-size:11px;line-height:16px;margin:1px 0 3px}body.playing #bossMsg{font-size:11px;min-height:14px}
+  body.playing .team{flex-wrap:nowrap;gap:6px}body.playing .team .grow{min-width:0;flex:1}body.playing .team .box{padding:2px 6px}
+  body.playing .team .val{font-size:15px}body.playing .team .lbl{font-size:9px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.playing .team .ctl{padding:2px 4px;gap:4px;flex-wrap:nowrap}body.playing .team .ctl button{padding:3px 6px;font-size:11px}
+  body.playing .vsx{padding:3px 8px}body.playing .vrow b{min-width:60px;max-width:80px}
+}
 .boss.hit{animation:bhit .3s}@keyframes bhit{30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
 #bossMsg{font-size:14px;min-height:20px}#bossMsg.warn{color:#ffd93d;font-weight:700}
 .pcard.shake{animation:shk .45s}@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
@@ -243,6 +269,13 @@ h3{margin:0 0 8px;font-size:15px}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<div id="pad" class="hidden">
+  <div id="padSk"></div>
+  <div class="padrow">
+    <div class="pg"><button data-k="a" aria-label="left">◀</button><button data-k="s" aria-label="soft drop">▼</button><button data-k="d" aria-label="right">▶</button></div>
+    <div class="pg"><button data-k="l" aria-label="rotate ccw">⟲</button><button data-k="p" aria-label="rotate cw">⟳</button><button data-k="w" class="big" aria-label="hard drop">⤓</button><button data-k=" " aria-label="hold">HOLD</button></div>
+  </div>
+</div>
 <script>
 (()=>{
 const ROWS=20,COLS=10,CS=28,DUR=180000,DAS=150,ARR=45,SOFT=40;
@@ -1016,6 +1049,26 @@ function renderPerk(sn){
     b.onclick=e=>{e.currentTarget.blur();if(isHost())choosePerk(k);else if(role==='guest')localAct('k'+(k+1))};
     box.appendChild(b)});
 }
+const IS_TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches;
+if(IS_TOUCH)document.body.classList.add('touch');
+const padEl=$('pad');
+padEl.addEventListener('contextmenu',e=>e.preventDefault());
+function padKey(type,k){window.dispatchEvent(new KeyboardEvent(type,{key:k,bubbles:true}))}
+padEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);b.classList.add('on');b._k=b.dataset.k;padKey('keydown',b._k)});
+const padUp=e=>{const b=e.target.closest('button');if(!b||!b._k)return;b.classList.remove('on');padKey('keyup',b._k);b._k=null};
+padEl.addEventListener('pointerup',padUp);padEl.addEventListener('pointercancel',padUp);padEl.addEventListener('lostpointercapture',padUp);
+let padSig='';
+function renderPad(sn,playing){
+  const show=IS_TOUCH&&playing;
+  padEl.classList.toggle('hidden',!show);
+  if(!show){document.body.style.removeProperty('--padh');return}
+  const me=myIdx(),mt=me>=0?teamOf(sn,me):-1;
+  let sk='';
+  if(sn.bs)sk='<button data-k="q" class="'+(sn.bs.u>=100?'ok':'')+'">必殺 Q</button>';
+  else if(sn.vx)sk=[1,2,3,4].map(n=>'<button data-k="'+n+'" class="'+(mt>=0&&sn.vx.e[mt]>=VSK[n].c?'ok':'')+'">'+n+' '+VSK[n].n+'</button>').join('');
+  const sig=sk;if(sig!==padSig){padSig=sig;$('padSk').innerHTML=sk}
+  document.body.style.setProperty('--padh',padEl.offsetHeight+'px');
+}
 let vsTimer=0,layKey='',wasPlaying=false;
 function renderVs(sn){
   const vx=sn.vx,show=!!vx&&sn.s!=='wait';
@@ -1037,14 +1090,16 @@ function renderVs(sn){
 function layoutArena(sn){
   const pl=sn.s==='play'||sn.s==='pause'||sn.s==='perk';
   document.body.classList.toggle('playing',pl);
+  renderPad(sn,pl);
   if(pl&&!wasPlaying)window.scrollTo(0,0);
   wasPlaying=pl;
   if(!pl)return;
   const np=Math.max(1,sn.np),W=innerWidth,H=innerHeight,hud=$('hud').offsetHeight;
-  const k=[np,W,H,hud].join();if(k===layKey)return;layKey=k;
+  const padH=IS_TOUCH?$('pad').offsetHeight:0;
+  const k=[np,W,H,hud,padH].join();if(k===layKey)return;layKey=k;
   const wide=W>=H*0.95,cols=wide?np:Math.min(2,np),rows=Math.ceil(np/cols),gap=10;
   const sideW=W<=600?50:70,aw=(Math.min(W,1500)-20-gap*(cols-1))/cols,bw1=aw-16-sideW-6;
-  const ah=(H-hud-14-gap*(rows-1))/rows,bw2=(ah-14-34)/2;
+  const ah=(H-hud-14-padH-gap*(rows-1))/rows,bw2=(ah-14-34)/2;
   $('arena').style.setProperty('--cols',cols);$('arena').style.setProperty('--bw',Math.max(80,Math.min(260,bw1,bw2))+'px');
 }
 addEventListener('resize',()=>{layKey=''});
