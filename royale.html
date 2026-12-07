@@ -8,13 +8,15 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b1020;color:#e8ecff;font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;overflow:hidden;touch-action:manipulation}
 body{display:flex;flex-direction:column;height:100dvh}
-.rib{display:block;text-align:center;padding:5px 8px;font-size:13px;font-weight:700;color:#3a2200;text-decoration:none;background:linear-gradient(90deg,#ffd93d,#ff9f43,#ffd93d);background-size:200% 100%;animation:sh 3s linear infinite;flex:none}
+.rib{display:block;line-height:1.3;text-align:center;padding:5px 8px;font-size:13px;font-weight:700;color:#3a2200;text-decoration:none;background:linear-gradient(90deg,#ffd93d,#ff9f43,#ffd93d);background-size:200% 100%;animation:sh 3s linear infinite;flex:none}
 @keyframes sh{to{background-position:-200% 0}}
 .scr{display:none;flex:1;min-height:0}
 body[data-v=lobby] #lobby{display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:10px}
 body[data-v=game] #game,body[data-v=over] #game{display:block;position:relative}
 .card{width:100%;max-width:560px;background:#141b36;border:1px solid #2a3566;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
 h1{margin:0;font-size:26px}h1 small{font-size:13px;color:#8fa0ff;font-weight:500}
+.en{color:#7d89c4;font-size:12px}small{font-weight:500}
+.cta-t small,.cta-b small{display:block;font-size:11px;font-weight:600;opacity:.85}.b2 small{display:block;font-size:10px;font-weight:600}.row label small{font-size:11px}
 .sub{margin:0;color:#aab4e6;font-size:14px;line-height:1.5}
 .cta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:14px;text-decoration:none;color:#3a2200;background:linear-gradient(135deg,#ffd93d,#ff9f43);box-shadow:0 0 0 0 rgba(255,217,61,.7);animation:pu 1.8s infinite;font-weight:800}
 @keyframes pu{70%{box-shadow:0 0 0 14px rgba(255,217,61,0)}100%{box-shadow:0 0 0 0 rgba(255,217,61,0)}}
@@ -62,23 +64,23 @@ body[data-v=over] #ov{display:flex}
  #gm{grid-template-columns:1fr;grid-template-rows:var(--oh,34%) 1fr}
 }
 </style></head><body>
-<a id="rib" class="rib" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">🎁 尾牙遊戲報名中！點我立即報名 →</a>
+<a id="rib" class="rib" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">🎁 尾牙遊戲報名中！點我立即報名 · Year-End Game Cup — Sign up now →</a>
 <div id="lobby" class="scr">
  <div class="card">
-  <a href="index.html" style="color:#8fa0ff;font-size:13px;text-decoration:none">← 回 Block Stacker（2v2／Boss 玩法）</a>
-  <h1>🧱 方塊大逃殺 <small>Block Royale</small></h1>
-  <p class="sub">最多 15 人同場！消行送垃圾、KO 加送清場，最後存活者獲勝。淘汰後變觀眾，還能干擾領先者或空投救援。</p>
+  <a href="index.html" style="color:#8fa0ff;font-size:13px;text-decoration:none">← 回 Block Stacker · Back to 2v2 / Boss modes</a>
+  <h1>🧱 方塊大逃殺 <small>Block Royale · up to 15 players</small></h1>
+  <p class="sub">最多 15 人同場！消行送垃圾、KO 加送清場，最後存活者獲勝。淘汰後變觀眾，還能干擾領先者或空投救援。<br><span class="en">Up to 15 players. Clear lines to send garbage, KOs clear your board, last one standing wins. Knocked out? Become a spectator: jam the leader or airdrop a rescue.</span></p>
   <a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">
-   <span class="cta-t">🎉 報名尾牙遊戲，贏取大獎！</span><span class="cta-b">立即報名 ➜</span></a>
-  <div class="row"><label>暱稱</label><input id="nick" maxlength="8" placeholder="你的名字"></div>
-  <div class="row"><label>房間</label><input id="code" maxlength="12" placeholder="房間代碼（空白＝自動）">
-   <button id="bRoom" class="b2">建立／加入</button></div>
-  <div id="inv" class="row" style="display:none"><input id="invl" readonly><button id="bCopy" class="b2">複製邀請連結</button></div>
-  <div class="row"><label>AI 同事</label><button id="bm" class="b3">－</button><b id="nb">0</b><button id="bp" class="b3">＋</button><button id="bf" class="b3 w">補滿到 15 人</button></div>
+   <span class="cta-t">🎉 報名尾牙遊戲，贏取大獎！<small>Sign up for the Year-End Game Cup &amp; win prizes!</small></span><span class="cta-b">立即報名<small>Sign up ➜</small></span></a>
+  <div class="row"><label>暱稱<br><small>Name</small></label><input id="nick" maxlength="8" placeholder="你的名字 Your name"></div>
+  <div class="row"><label>房間<br><small>Room</small></label><input id="code" maxlength="12" placeholder="房間代碼 Room code（空白＝自動 auto）">
+   <button id="bRoom" class="b2">建立／加入<br><small>Create / Join</small></button></div>
+  <div id="inv" class="row" style="display:none"><input id="invl" readonly><button id="bCopy" class="b2">複製邀請連結 Copy invite link</button></div>
+  <div class="row"><label>AI 同事<br><small>AI bots</small></label><button id="bm" class="b3">－</button><b id="nb">0</b><button id="bp" class="b3">＋</button><button id="bf" class="b3 w">補滿到 15 人 Fill to 15</button></div>
   <div id="plist" class="plist"></div>
-  <div id="msg" class="msg">單人也能玩：加幾位 AI 同事就能開始。想多人連線就按「建立／加入」，再把邀請連結傳給同事。</div>
-  <button id="bStart" class="go">開始遊戲</button>
-  <div class="help">🎮 鍵盤：←→ 移動　↓ 軟降　空白 硬降　Z/X 旋轉　C 暫存　　📱 手機：下方按鈕</div>
+  <div id="msg" class="msg">單人也能玩：加幾位 AI 同事就能開始。想多人連線就按「建立／加入」，再把邀請連結傳給同事。<br><span class="en">Solo works: add AI bots and start. For multiplayer, press Create / Join and share the invite link.</span></div>
+  <button id="bStart" class="go">開始遊戲 Start Game</button>
+  <div class="help">🎮 鍵盤 Keys：←→ 移動 move　↓ 軟降 soft drop　空白 Space 硬降 hard drop　Z/X 旋轉 rotate　C 暫存 hold　　📱 手機 Mobile：下方按鈕 on-screen buttons</div>
  </div>
 </div>
 <div id="game" class="scr">
@@ -86,11 +88,11 @@ body[data-v=over] #ov{display:flex}
   <div id="oppw"><canvas id="opp"></canvas><div id="feed"></div></div>
   <div id="mine">
    <div id="hud"><span id="hAl"></span><span id="hTm"></span>
-    <span class="tg" id="tgs"><button data-tm="0">🎲</button><button data-tm="1">💀</button><button data-tm="2">🔁</button><button data-tm="3">🎯</button></span>
+    <span class="tg" id="tgs"><button data-tm="0" title="隨機 Random">🎲</button><button data-tm="1" title="攻擊最高 KO the tallest">💀</button><button data-tm="2" title="反擊 Counter">🔁</button><button data-tm="3" title="手動：點對手盤面 Manual: tap a board">🎯</button></span><span id="tgl"></span>
     <button id="bMute" class="mu">🔊</button></div>
    <div id="mw"><canvas id="me"></canvas></div>
-   <div id="aud"><span id="audT">👀 觀眾模式</span>
-    <button id="aJam">🌀 干擾領先者</button><button id="aAid">🎁 空投救援</button>
+   <div id="aud"><span id="audT">👀 觀眾模式 Spectator</span>
+    <button id="aJam">🌀 干擾領先者 Jam leader</button><button id="aAid">🎁 空投救援 Airdrop</button>
     <span class="emo"><button data-e="0">👏</button><button data-e="1">🔥</button><button data-e="2">😱</button><button data-e="3">💪</button></span></div>
    <div id="ctl"><button data-k="L">◀</button><button data-k="R">▶</button><button data-k="D">▼</button><button data-k="RL">⟲</button><button data-k="RR">⟳</button><button data-k="HD">⤓</button><button data-k="H">HOLD</button></div>
   </div>
@@ -321,7 +323,7 @@ function startGame(){
  const real=[{nm:nameOf(myNick,0),c:null}];
  guests.filter(c=>c.open).forEach(c=>{if(real.length<MAXP)real.push({nm:nameOf(c.nm,real.length),c})});
  const nb=Math.min(nBots,MAXP-real.length);
- if(real.length+nb<2){setMsg('至少需要 2 位玩家，可以按「＋」加 AI 同事。');return}
+ if(real.length+nb<2){setMsg('至少需要 2 位玩家，可按「＋」加 AI。Need 2+ players — add bots with ＋.');return}
  H={ph:'count',seed:(Math.random()*1e9)|0,n:real.length+nb,pl:[],fx:[],fid:0,cdEnd:Date.now()+4500,t0:0,alive:real.length+nb,sdN:0,sdNext:0,res:null,lastDl:0,lastRep:0,feedN:0};
  real.forEach((r,i)=>{const p=hostNewPl(i,r.nm,false,r.c);H.pl.push(p);if(r.c){r.c.idx=i;r.c.pl=p}});
  for(let k=0;k<nb;k++)H.pl.push(hostNewPl(real.length+k,'🤖'+BOTN[k],true,null));
@@ -340,8 +342,8 @@ function alivePl(){return H.pl.filter(p=>!p.dead&&p.on)}
 function markDead(p,why){
  if(p.dead)return;p.dead=true;p.place=H.alive;H.alive--;
  const k=p.lastBy>=0&&nowMs()-p.lastByT<10000?H.pl[p.lastBy]:null;
- if(k&&!k.dead&&k!==p){k.kos++;pushFx({k:'ko',to:k.i,n:2});feed('💥 '+k.nm+' 淘汰了 '+p.nm)}
- else feed(why||('☠️ '+p.nm+' 被淘汰了'));
+ if(k&&!k.dead&&k!==p){k.kos++;pushFx({k:'ko',to:k.i,n:2});feed('💥 '+k.nm+' 淘汰了 KO’d '+p.nm)}
+ else feed(why||('☠️ '+p.nm+' 被淘汰 out'));
  checkOver()}
 function checkOver(){
  if(H.ph!=='play')return;
@@ -352,10 +354,10 @@ function checkOver(){
  const ags=[];P.forEach(p=>ags.push([p.nm,p.ag.n]));guests.forEach(c=>{if(c.ag&&c.idx===-1)ags.push([nameOf(c.nm,0),c.ag.n])});
  ags.sort((a,b)=>b[1]-a[1]);
  const aw=[];
- const a1=best(p=>p.kos,1);if(a1)aw.push(['💥 KO 王',a1.p.nm,a1.v+' 次淘汰']);
- const a2=best(p=>p.sent,1);if(a2)aw.push(['🎯 攻擊王',a2.p.nm,'送出 '+a2.v+' 行']);
- const a3=best(p=>p.mc,3);if(a3)aw.push(['🔥 連擊王',a3.p.nm,a3.v+' 連擊']);
- if(ags[0]&&ags[0][1]>0)aw.push(['📣 最佳觀眾',ags[0][0],'應援 '+ags[0][1]+' 次']);
+ const a1=best(p=>p.kos,1);if(a1)aw.push(['💥 KO 王 KO King',a1.p.nm,a1.v+' 次淘汰 KOs']);
+ const a2=best(p=>p.sent,1);if(a2)aw.push(['🎯 攻擊王 Top Attacker',a2.p.nm,'送出 sent '+a2.v]);
+ const a3=best(p=>p.mc,3);if(a3)aw.push(['🔥 連擊王 Combo King',a3.p.nm,a3.v+' 連擊 combo']);
+ if(ags[0]&&ags[0][1]>0)aw.push(['📣 最佳觀眾 Best Spectator',ags[0][0],'應援 '+ags[0][1]+' 次 actions']);
  H.res={rank:P.slice().sort((a,b)=>a.place-b.place).map(p=>({nm:p.nm,pc:p.place,k:p.kos,sc:p.sc,sn:p.sent,b:p.bot?1:0,i:p.i})),aw}}
 function resolveAttack(p,n){
  const al=alivePl().filter(q=>q!==p);if(!al.length)return;
@@ -380,9 +382,9 @@ function handleAud(ag,self,c,a){
  const t=nowMs(),cd=ag.cd;const nm=self?self.nm:nameOf(ag.nm,0);
  const al=alivePl();if(!al.length)return;
  if(c==='jam'){if(cd.jam>t)return;cd.jam=t+12000;
-  const l=al.reduce((x,y)=>y.sc>x.sc?y:x);pushFx({k:'mir',to:l.i,ms:5000,from:nm});feed('🌀 '+nm+' 干擾了領先的 '+l.nm+'！');ag.n++}
+  const l=al.reduce((x,y)=>y.sc>x.sc?y:x);pushFx({k:'mir',to:l.i,ms:5000,from:nm});feed('🌀 '+nm+' 干擾 jammed '+l.nm+'！');ag.n++}
  else if(c==='aid'){if(cd.aid>t)return;cd.aid=t+20000;
-  const l=al.reduce((x,y)=>y.h>x.h?y:x);pushFx({k:'swp',to:l.i,n:3,from:nm});feed('🎁 '+nm+' 空投救援了 '+l.nm+'！');ag.n++}
+  const l=al.reduce((x,y)=>y.h>x.h?y:x);pushFx({k:'swp',to:l.i,n:3,from:nm});feed('🎁 '+nm+' 空投救援 airdropped '+l.nm+'！');ag.n++}
  else if(c==='emo'){if(cd.emo>t)return;cd.emo=t+1200;const to=a&&a[0]|0,e=a&&a[1]|0;if(H.pl[to]&&e>=0&&e<4){pushFx({k:'emo',to,e,from:nm});ag.n++}}}
 /* ---------- 房主：主迴圈（本機模擬 + 階段 + 廣播） ---------- */
 let lastT=nowMs(),lastLob=0;
@@ -393,8 +395,8 @@ function hostLoop(){
  if(H.ph==='count'&&Date.now()>=H.cdEnd)startPlay();
  if(H.ph==='play'){
   const el=Date.now()-H.t0;
-  if(el>=75000&&Date.now()>=H.sdNext){pushFx({k:'sd',n:1});if(!H.sdN)feed('⚠️ 水位上升！每隔一段時間所有人會多一行垃圾');H.sdNext=Date.now()+Math.max(5000,14000-H.sdN*1000);H.sdN++}
-  H.pl.forEach(p=>{if(!p.bot&&p.i!==0&&!p.dead&&p.on&&p.tk&&t-p.tk>15000){p.on=false;markDead(p,'📴 '+p.nm+' 離線了')}});
+  if(el>=75000&&Date.now()>=H.sdNext){pushFx({k:'sd',n:1});if(!H.sdN)feed('⚠️ 水位上升！Rising garbage: everyone gets extra lines');H.sdNext=Date.now()+Math.max(5000,14000-H.sdN*1000);H.sdN++}
+  H.pl.forEach(p=>{if(!p.bot&&p.i!==0&&!p.dead&&p.on&&p.tk&&t-p.tk>15000){p.on=false;markDead(p,'📴 '+p.nm+' 離線 offline')}});
   if(ME&&H.ph==='play'){stepSim(ME,dt);hostLocalEv(H.pl[0],ME,dt)}
   BOTS.forEach(b=>{if(H.ph!=='play')return;const p=H.pl[b.i];if(p.dead)return;botTick(b.s,b.b,dt);stepSim(b.s,dt);hostLocalEv(p,b.s,dt)})}
  const r=rates(H.n);
@@ -422,14 +424,14 @@ setInterval(hostLoop,16);
 function cleanup(){clearTimeout(connTimer);try{peer&&peer.destroy()}catch(e){}peer=null;hostConn=null;guests=[]}
 function acceptConn(c){
  c.idx=-1;c.pl=null;c.ag={cd:{},n:0};
- c.on('open',()=>{guests.push(c);sendYou(c);if(H&&H.ph!=='lobby')setMsg('有人在遊戲中加入，目前當觀眾。');else setMsg('目前 '+lobbyList().length+' 位玩家，房主按「開始」。');hostBcast(true);uiNow()});
+ c.on('open',()=>{guests.push(c);sendYou(c);if(H&&H.ph!=='lobby')setMsg('有人在遊戲中加入，目前當觀眾。Joined mid-game: spectating.');else setMsg('目前 '+lobbyList().length+' 位玩家 players，房主按「開始」host presses Start.');hostBcast(true);uiNow()});
  c.on('data',m=>{if(!m)return;
   if(typeof m.nm==='string'){const n=cleanName(m.nm);if(n!==c.nm){c.nm=n;c.ag.nm=n}}
   if(m.t==='st'&&c.pl)onReport(c.pl,m);
   else if(m.t==='au')handleAud(c.pl?c.pl.ag:c.ag,c.pl,m.c,m.a)});
  const gone=()=>{if(!guests.includes(c))return;guests=guests.filter(x=>x!==c);
-  if(H&&H.ph==='play'&&c.pl&&!c.pl.dead){c.pl.on=false;markDead(c.pl,'📴 '+c.pl.nm+' 離線了')}
-  setMsg('有人離線了。');uiNow()};
+  if(H&&H.ph==='play'&&c.pl&&!c.pl.dead){c.pl.on=false;markDead(c.pl,'📴 '+c.pl.nm+' 離線 offline')}
+  setMsg('有人離線了。Someone left.');uiNow()};
  c.on('close',gone);c.on('error',gone)}
 const USE_RELAY=()=>!!(window.supabase&&LB_CFG.url&&LB_CFG.key)&&!/[?&]net=p2p/.test(location.search);
 function mkPeer(code,host){return USE_RELAY()?new RelayPeer(code,host):new Peer(host?'pfbr-'+code+'-host':undefined,{config:{iceServers:ICE}})}
@@ -441,9 +443,9 @@ function becomeGuest(code){
  peer.on('open',()=>{
   hostConn=USE_RELAY()?peer.connect():peer.connect('pfbr-'+code+'-host',{reliable:true});
   connTimer=setTimeout(()=>{if(!hostConn||!hostConn.open)setMsg('連線逾時：請確認房間代碼正確、房主分頁還開著，然後重新整理再試。')},12000);
-  hostConn.on('open',()=>{clearTimeout(connTimer);guestSend({nm:myNick,ep:EP});setMsg('已連上房主，等待開始。')});
+  hostConn.on('open',()=>{clearTimeout(connTimer);guestSend({nm:myNick,ep:EP});setMsg('已連上房主，等待開始。Connected, waiting for host.')});
   hostConn.on('data',m=>{if(!m)return;if(m.you!=null){myIdx=m.you;if(myIdx<0){ME=null}}if(m.snap)applySnap(m.snap)});
-  const gone=()=>{if(rm){setMsg('房主已離開，回到單人。');leaveRoom()}};
+  const gone=()=>{if(rm){setMsg('房主已離開，回到單人。Host left — back to solo.');leaveRoom()}};
   hostConn.on('close',gone);hostConn.on('error',gone)})}
 function enterRoom(code){
  code=(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);
@@ -452,16 +454,16 @@ function enterRoom(code){
  cleanup();H=null;SN=null;ME=null;rm={code};role='pending';myIdx=-1;
  $('code').value=code;
  try{const u=new URL(location.href);u.search='?room='+code;history.replaceState(null,'',u.toString())}catch(e){}
- setMsg('連線中…');uiNow();
+ setMsg('連線中… Connecting…');uiNow();
  peer=mkPeer(code,true);
- peer.on('open',()=>{role='host';myIdx=-1;setMsg('你是房主。把邀請連結傳給同事，最多 15 人，其餘人可當觀眾。');uiNow()});
+ peer.on('open',()=>{role='host';myIdx=-1;setMsg('你是房主，把邀請連結傳給同事（最多 15 人，其餘當觀眾）。You are host: share the invite link (max 15, extras spectate).');uiNow()});
  peer.on('connection',acceptConn);
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
  peer.on('error',err=>{if(err.type==='unavailable-id'){role='guest';becomeGuest(code)}else setMsg('連線錯誤（'+err.type+'）。請重試或換一個代碼。')})}
 function leaveRoom(){
  cleanup();rm=null;role='solo';H=null;SN=null;ME=null;BOTS=[];myIdx=-1;
  try{const u=new URL(location.href);u.search='';history.replaceState(null,'',u.toString())}catch(e){}
- setMsg('已離開房間，回到單人。');uiNow()}
+ setMsg('已離開房間，回到單人。Left room — solo mode.');uiNow()}
 addEventListener('beforeunload',()=>{try{peer&&peer.destroy()}catch(e){}});
 /* ---------- 玩家端：回報 + 套用快照 ---------- */
 let lastRepT=0;
@@ -513,10 +515,10 @@ function uiEvent(k,f){
  else if(k==='go'){showBig('GO!',900);SFX.go();U.flash=0}
  else if(k==='over'){const r=SN&&SN.res;const me=r&&r.rank.find(x=>x.i===myIdx);if(me&&me.pc===1)SFX.win();else SFX.dead();uiNow()}
  else if(k==='warn'){SFX.warn();U.warn=1}
- else if(k==='ko'){SFX.ko();showBig('💥 KO！清 '+f.n+' 行',900,1)}
+ else if(k==='ko'){SFX.ko();showBig('💥 KO！清 '+f.n+' 行 · clear '+f.n,900,1)}
  else if(k==='sd'){SFX.sd();U.shake=1}
- else if(k==='mir'){SFX.mir();showBig('🌀 操作反向！',1200,1)}
- else if(k==='swp'){SFX.swp();showBig('🎁 空投救援！',1200,1)}
+ else if(k==='mir'){SFX.mir();showBig('🌀 操作反向！Controls reversed!',1200,1)}
+ else if(k==='swp'){SFX.swp();showBig('🎁 空投救援！Airdrop rescue!',1200,1)}
  else if(k==='emo'){U.emos.push({to:f.to,e:f.e,t:nowMs()})}
  else if(k==='feed'){U.feed.push({tx:f.tx,t:nowMs()});if(U.feed.length>4)U.feed.shift();renderFeed()}}
 function showBig(t,ms,sm){const b=$('big');b.textContent=t;b.className=sm?'sm':'';U.bigT=nowMs()+ms}
@@ -539,28 +541,28 @@ function renderPanels(){
   const real=lobbyList().length;
   $('bStart').style.display=h?'':'none';$('bm').disabled=$('bp').disabled=$('bf').disabled=!h;
   $('bStart').disabled=!h||(real+Math.min(nBots,MAXP-real)<2);
-  if(rm){$('inv').style.display='';$('invl').value=location.origin+location.pathname+'?room='+rm.code;$('bRoom').textContent='重新連線'}
-  else{$('inv').style.display='none';$('bRoom').textContent='建立／加入'}
+  if(rm){$('inv').style.display='';$('invl').value=location.origin+location.pathname+'?room='+rm.code;$('bRoom').innerHTML='重新連線<br><small>Reconnect</small>'}
+  else{$('inv').style.display='none';$('bRoom').innerHTML='建立／加入<br><small>Create / Join</small>'}
   if(role==='guest')$('bStart').style.display='none';
   return}
  const n=SN?SN.n:2;$('gm').style.setProperty('--oh',n<=3?'22%':n<=6?'30%':n<=10?'38%':'44%');
  $('ctl').classList.toggle('show',amAlive());
  $('aud').style.display=amAudience()||ph==='over'&&false?'flex':'none';
- [...$('tgs').children].forEach(b=>b.classList.toggle('on',+b.dataset.tm===tgtMode));
+ [...$('tgs').children].forEach(b=>b.classList.toggle('on',+b.dataset.tm===tgtMode));$('tgl').textContent=['隨機 Random','攻擊最高 Tallest','反擊 Counter','手動 Manual'][tgtMode];$('tgl').style.display=amAlive()?'':'none';
  $('tgs').style.display=amAlive()?'flex':'none';
  $('bMute').textContent=U.muted?'🔇':'🔊';
  if(ph==='over')renderOver();else $('ov').innerHTML='';
- if(amAudience()){const dead=myIdx>=0;$('audT').textContent=dead?'☠️ 淘汰了，改當觀眾':'👀 觀眾模式'}}
+ if(amAudience()){const dead=myIdx>=0;$('audT').textContent=dead?'☠️ 淘汰了，改當觀眾 Out — now spectating':'👀 觀眾模式 Spectator'}}
 function renderOver(){
  const r=SN.res;if(!r)return;
  const meR=r.rank.find(x=>x.i===myIdx);
  const med=['🥇','🥈','🥉'];
  const win=r.rank[0];
- let h='<div class="res"><h2>'+(meR?(meR.pc===1?'🏆 你是最後的存活者！':'第 '+meR.pc+' 名'):'🏆 '+esc(win.nm)+' 獲勝！')+'</h2>';
- h+='<div class="rk">'+r.rank.map(x=>'<div class="rkr'+(x.i===myIdx?' me':'')+'"><b>'+(med[x.pc-1]||x.pc)+'</b><span class="n">'+esc(x.nm)+'</span><small>KO '+x.k+' · '+x.sc+'分</small></div>').join('')+'</div>';
+ let h='<div class="res"><h2>'+(meR?(meR.pc===1?'🏆 你是最後的存活者！ Last one standing!':'第 '+meR.pc+' 名 · Rank #'+meR.pc):'🏆 '+esc(win.nm)+' 獲勝 wins!')+'</h2>';
+ h+='<div class="rk">'+r.rank.map(x=>'<div class="rkr'+(x.i===myIdx?' me':'')+'"><b>'+(med[x.pc-1]||x.pc)+'</b><span class="n">'+esc(x.nm)+'</span><small>KO '+x.k+' · '+x.sc+' 分 pts</small></div>').join('')+'</div>';
  if(r.aw.length)h+='<div class="aw">'+r.aw.map(a=>'<div><b>'+a[0]+'</b>'+esc(a[1])+'｜'+esc(a[2])+'</div>').join('')+'</div>';
- h+='<a class="cta" href="'+CTA_URL+'" target="_blank" rel="noopener"><span class="cta-t">🎉 玩得開心嗎？報名尾牙，現場再戰！</span><span class="cta-b">立即報名 ➜</span></a>';
- h+=isHost()?'<button class="go" id="bBack">回大廳再來一局</button>':'<div class="msg" style="text-align:center">等待房主回到大廳…</div>';
+ h+='<a class="cta" href="'+CTA_URL+'" target="_blank" rel="noopener"><span class="cta-t">🎉 玩得開心嗎？報名尾牙，現場再戰！<small>Had fun? Sign up for the Year-End Game Cup and play live!</small></span><span class="cta-b">立即報名<small>Sign up ➜</small></span></a>';
+ h+=isHost()?'<button class="go" id="bBack">回大廳再來一局 Back to lobby</button>':'<div class="msg" style="text-align:center">等待房主回到大廳… Waiting for host…</div>';
  h+='</div>';
  if($('ov').dataset.h!==h){$('ov').innerHTML=h;$('ov').dataset.h=h;const b=$('bBack');if(b)b.onclick=backToLobby}}
 /* ---------- 繪圖 ---------- */
@@ -641,22 +643,22 @@ function drawMe(){
   if(p){drawStr(c,p.g||'.'.repeat(200),bx,by,cs,p.d);
    c.fillStyle='#fff';c.font='bold 14px system-ui';c.textAlign='left';c.fillText('👀 '+p.nm,6,by+14);c.fillStyle='#8fa0ff';c.font='12px system-ui';c.fillText(p.sc+'分',6,by+32);c.fillText('KO '+p.k,6,by+48);
    if(p.pd>0){c.fillStyle='#ff5d5d';const hh=Math.min(ROWS,p.pd)*cs;c.fillRect(bx-8,by+ROWS*cs-hh,5,hh)}
-   c.fillStyle='#8fa0ff';c.font='11px system-ui';c.textAlign='center';c.fillText('點右側小盤面可切換關注對象',bx+COLS*cs/2,by+ROWS*cs+18)}}
+   c.fillStyle='#8fa0ff';c.font='11px system-ui';c.textAlign='center';c.fillText('點小盤面切換 Tap a board to switch',bx+COLS*cs/2,by+ROWS*cs+18)}}
  c.restore()}
 function drawHud(){
  if(!SN||SN.s==='lobby')return;
  const al=SN.al!=null?SN.al:0;
- $('hAl').textContent=SN.s==='count'?'準備開始…':'存活 '+al+' / '+SN.n;
- const el=Math.floor((SN.el||0)/1000);$('hTm').textContent=SN.s==='play'?(Math.floor(el/60)+':'+String(el%60).padStart(2,'0')+(SN.sd?' ⚠️水位+'+SN.sd:'')):'';
+ $('hAl').textContent=SN.s==='count'?'準備開始… Get ready':'存活 Alive '+al+' / '+SN.n;
+ const el=Math.floor((SN.el||0)/1000);$('hTm').textContent=SN.s==='play'?(Math.floor(el/60)+':'+String(el%60).padStart(2,'0')+(SN.sd?' ⚠️水位 Rising +'+SN.sd:'')):'';
  if(SN.s==='count'){const c=Math.ceil(SN.cd/1000);if(c>0){showBig(String(c),1100);if(U.lastC!==c){U.lastC=c;SFX.cd()}}}
  const b=$('big');if(nowMs()>U.bigT)b.textContent=''
  const t=nowMs();$('aJam').disabled=t<U.cd.jam;$('aAid').disabled=t<U.cd.aid;
- $('aJam').textContent=t<U.cd.jam?'🌀 '+Math.ceil((U.cd.jam-t)/1000)+'s':'🌀 干擾領先者';
- $('aAid').textContent=t<U.cd.aid?'🎁 '+Math.ceil((U.cd.aid-t)/1000)+'s':'🎁 空投救援';
+ $('aJam').textContent=t<U.cd.jam?'🌀 '+Math.ceil((U.cd.jam-t)/1000)+'s':'🌀 干擾領先者 Jam leader';
+ $('aAid').textContent=t<U.cd.aid?'🎁 '+Math.ceil((U.cd.aid-t)/1000)+'s':'🎁 空投救援 Airdrop';
  if(U.feed.length)renderFeed()}
 /* ---------- SFX 事件消化 ---------- */
 function consumeEv(){
- if(ME&&ME.ev.length){const seen={};ME.ev.forEach(e=>{if(!seen[e]){seen[e]=1;(SFX[e]||(()=>{}))();}});if(seen.dead)showBig('☠️ 淘汰',1200,1);ME.ev.length=0}
+ if(ME&&ME.ev.length){const seen={};ME.ev.forEach(e=>{if(!seen[e]){seen[e]=1;(SFX[e]||(()=>{}))();}});if(seen.dead)showBig('☠️ 淘汰 Knocked out',1200,1);ME.ev.length=0}
  BOTS.forEach(b=>{b.s.ev.length=0})}
 /* ---------- 輸入 ---------- */
 function press(k,down){
@@ -690,7 +692,7 @@ $('bMute').onclick=()=>{U.muted=!U.muted;try{localStorage.setItem('brMute',U.mut
 /* 大廳按鈕 */
 $('nick').addEventListener('input',e=>{myNick=cleanName(e.target.value);try{localStorage.setItem('brNick',myNick)}catch(x){}uiDirty()});
 $('bRoom').onclick=()=>{ac();enterRoom($('code').value)};
-$('bCopy').onclick=()=>{const v=$('invl').value;try{navigator.clipboard.writeText(v);setMsg('已複製邀請連結！')}catch(e){$('invl').select();document.execCommand('copy')}};
+$('bCopy').onclick=()=>{const v=$('invl').value;try{navigator.clipboard.writeText(v);setMsg('已複製邀請連結！Invite link copied!')}catch(e){$('invl').select();document.execCommand('copy')}};
 const setBots=n=>{if(!isHost())return;const real=lobbyList().length;nBots=Math.max(0,Math.min(MAXP-real,n));hostBcast(true);uiNow()};
 $('bm').onclick=()=>setBots(nBots-1);$('bp').onclick=()=>setBots(nBots+1);$('bf').onclick=()=>setBots(MAXP);
 $('bStart').onclick=()=>{ac();startGame()};
