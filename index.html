@@ -23,12 +23,21 @@ h1{margin:4px 0 6px;font-size:28px}
 .sub{color:var(--mut);font-size:14px;margin:0 0 12px}
 .notice{border:1px solid var(--acc2);color:var(--acc2);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:16px}
 </style>
+<style>
+.ctab{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;text-decoration:none;color:#3a2200;background:linear-gradient(90deg,#ffd93d,#ff9f43,#ffd93d);background-size:200% 100%;animation:ctash 3s linear infinite;font-weight:800;font-size:15px;flex-wrap:wrap}
+.ctab i{font-style:normal;background:#3a2200;color:#ffd93d;padding:5px 14px;border-radius:999px;white-space:nowrap}
+@keyframes ctash{to{background-position:-200% 0}}
+.ctao{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 18px;border-radius:999px;text-decoration:none;color:#3a2200;background:linear-gradient(135deg,#ffd93d,#ff9f43);font-weight:800;font-size:15px}
+</style>
 <header><b>尾牙競賽 · 2V2 PRACTICE</b><span>非官方練習頁 Unofficial</span></header>
+<a class="ctab" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">🎉 這是尾牙遊戲的練習頁！報名尾牙遊戲，贏取大獎 <i>立即報名 ➜</i></a>
+
 <div class="wrap">
   <div class="eyebrow">1–4 PLAYERS · 2V2 TEAMS · SEPARATE BOARDS · 3 MIN</div>
   <h1>疊方塊 Block Stacker</h1>
   <p class="sub">鍵盤小遊戲，一局 3 分鐘，每人有自己的盤面。<b>① 選人數 → ② 選玩法 → ③ 開始</b>。Keyboard game, 3 minutes: pick players → pick mode → start.</p>
-  <div class="notice">電腦：用鍵盤（操作說明在頁面下方）。手機／平板：點棋盤＝旋轉、左右滑＝移動、下滑＝加速、快速長下滑＝直落，也可用下方按鈕。Phone: tap board = rotate, swipe = move / drop, or use the buttons.</div>
+  <a href="royale.html" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;border-radius:12px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#6d28d9,#2563eb);font-weight:800;border:1px solid #8b5cf6"><span>🧱 新玩法！<b>15 人方塊大逃殺 Block Royale</b><br><small style="font-weight:500;opacity:.9">10–15 人同場混戰，淘汰後變觀眾干擾領先者；電腦手機都能玩</small></span><span style="background:#fff;color:#4c1d95;padding:7px 14px;border-radius:999px;white-space:nowrap">前往 ➜</span></a>
+<div class="notice">電腦：用鍵盤（操作說明在頁面下方）。手機／平板：點棋盤＝旋轉、左右滑＝移動、下滑＝加速、快速長下滑＝直落，也可用下方按鈕。Phone: tap board = rotate, swipe = move / drop, or use the buttons.</div>
 
 <style>
 .lobby{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -229,6 +238,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
       <h2 id="ovt">Ready? 準備好了嗎？</h2>
       <p id="ovp"></p>
       <button class="pri" id="startBtn">開始 Start</button>
+      <a class="ctao" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">🎁 報名尾牙遊戲 ➜</a>
     </div>
   </div>
   <div class="status" id="status"></div>
