@@ -30,13 +30,13 @@ h1{margin:4px 0 6px;font-size:28px}
 .ctao{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 18px;border-radius:999px;text-decoration:none;color:#3a2200;background:linear-gradient(135deg,#ffd93d,#ff9f43);font-weight:800;font-size:15px}
 </style>
 <header><b>尾牙競賽 · 2V2 PRACTICE</b><span>非官方練習頁 Unofficial</span></header>
-<a class="ctab" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">🎉 這是尾牙遊戲的練習頁！報名尾牙遊戲，贏取大獎 <i>立即報名 ➜</i></a>
+<a class="ctab" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">🎉 這是尾牙遊戲的練習頁！報名尾牙遊戲，贏取大獎 · Practice page — sign up for the Year-End Game Cup &amp; win prizes <i>立即報名 Sign up ➜</i></a>
 
 <div class="wrap">
   <div class="eyebrow">1–4 PLAYERS · 2V2 TEAMS · SEPARATE BOARDS · 3 MIN</div>
   <h1>疊方塊 Block Stacker</h1>
   <p class="sub">鍵盤小遊戲，一局 3 分鐘，每人有自己的盤面。<b>① 選人數 → ② 選玩法 → ③ 開始</b>。Keyboard game, 3 minutes: pick players → pick mode → start.</p>
-  <a href="royale.html" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;border-radius:12px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#6d28d9,#2563eb);font-weight:800;border:1px solid #8b5cf6"><span>🧱 新玩法！<b>15 人方塊大逃殺 Block Royale</b><br><small style="font-weight:500;opacity:.9">10–15 人同場混戰，淘汰後變觀眾干擾領先者；電腦手機都能玩</small></span><span style="background:#fff;color:#4c1d95;padding:7px 14px;border-radius:999px;white-space:nowrap">前往 ➜</span></a>
+  <a href="royale.html" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;border-radius:12px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#6d28d9,#2563eb);font-weight:800;border:1px solid #8b5cf6"><span>🧱 新玩法 New！<b>15 人方塊大逃殺 Block Royale</b><br><small style="font-weight:500;opacity:.9">10–15 人同場混戰，淘汰後變觀眾干擾領先者；電腦手機都能玩<br>10–15 players battle royale; eliminated players spectate &amp; jam the leader. PC &amp; mobile.</small></span><span style="background:#fff;color:#4c1d95;padding:7px 14px;border-radius:999px;white-space:nowrap">前往 Go ➜</span></a>
 <div class="notice">電腦：用鍵盤（操作說明在頁面下方）。手機／平板：點棋盤＝旋轉、左右滑＝移動、下滑＝加速、快速長下滑＝直落，也可用下方按鈕。Phone: tap board = rotate, swipe = move / drop, or use the buttons.</div>
 
 <style>
@@ -54,7 +54,7 @@ h1{margin:4px 0 6px;font-size:28px}
     <div class="stp">① 你要怎麼玩？ How do you play?</div>
     <div class="tiles">
       <button class="tile sel" id="tSolo"><b>🧍 單人 Solo</b><small>自己玩，不用連線。可以練習、單挑魔王、或 PvE 闖關。</small></button>
-      <button class="tile" id="tMulti"><b>👥 多人連線 Multiplayer（最多 4 人）</b><small>建立房間後把邀請連結傳給朋友，點開就加入。2 人合作、3–4 人 2v2 或一起打魔王。</small></button>
+      <button class="tile" id="tMulti"><b>👥 多人連線 Multiplayer（最多 4 人）</b><small>建立房間後把邀請連結傳給朋友，點開就加入。2 人合作、3–4 人 2v2 或一起打魔王。<br>Create a room and share the invite link. 2-player co-op, 3–4 player 2v2, or fight the boss together.</small></button>
     </div>
     <div class="stephint" id="stepHint"></div>
   </div>
@@ -200,9 +200,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
   <div class="mb hidden" id="mb">
     <div class="stp">② 選玩法 Pick a mode <span id="modeTx"></span></div>
     <div class="modes">
-      <button class="mcard sel" id="mdN"><b>🎯 一般 Normal</b><small>單人：純練習刷分。<br>2 人：合作，分數相加。<br>3–4 人：2v2 對戰，用 1–4 技能陷害對手。</small></button>
-      <button class="mcard" id="mdB"><b>👾 Boss 單挑</b><small>全隊合力打倒一隻大魔王，消行就是攻擊。集滿能量按 Q 必殺。<br>單人、多人都能玩。</small></button>
-      <button class="mcard" id="mdP"><b>🏆 PvE 闖關</b><small>連打 3 隻魔王，每過一關選一項強化並加時 30 秒。<br>單人、多人都能玩。</small></button>
+      <button class="mcard sel" id="mdN"><b>🎯 一般 Normal</b><small>單人：純練習刷分。Solo: score practice.<br>2 人：合作，分數相加。2P: co-op, scores add up.<br>3–4 人：2v2 對戰，用 1–4 技能陷害對手。3–4P: 2v2, use skills 1–4 on rivals.</small></button>
+      <button class="mcard" id="mdB"><b>👾 Boss 單挑</b><small>全隊合力打倒一隻大魔王，消行就是攻擊。集滿能量按 Q 必殺。Team up to beat a boss: line clears are attacks; press Q for the ultimate.<br>單人、多人都能玩。Solo or multiplayer.</small></button>
+      <button class="mcard" id="mdP"><b>🏆 PvE 闖關</b><small>連打 3 隻魔王，每過一關選一項強化並加時 30 秒。Beat 3 bosses; pick a power-up and +30s after each.<br>單人、多人都能玩。Solo or multiplayer.</small></button>
     </div>
     <div class="goRow"><button class="pri" id="goBtn">③ ▶ 開始遊戲 Start</button><span id="goHint"></span></div>
   </div>
@@ -218,8 +218,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
     <div id="vsSk"></div><div id="vsMsg"></div>
   </div>
   <div class="tp hidden" id="tp">
-    <div class="tcol" style="--tc:var(--p1)"><div class="th"><b>隊伍 A</b><input id="tnA" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team A name"></div><ul id="tlA"></ul><button id="jtA">換到此隊 Join A</button></div>
-    <div class="tcol" style="--tc:var(--p2)"><div class="th"><b>隊伍 B</b><input id="tnB" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team B name"></div><ul id="tlB"></ul><button id="jtB">換到此隊 Join B</button></div>
+    <div class="tcol" style="--tc:var(--p1)"><div class="th"><b>隊伍 A Team A</b><input id="tnA" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team A name"></div><ul id="tlA"></ul><button id="jtA">換到此隊 Join A</button></div>
+    <div class="tcol" style="--tc:var(--p2)"><div class="th"><b>隊伍 B Team B</b><input id="tnB" maxlength="12" placeholder="隊名 team name" autocomplete="off" aria-label="team B name"></div><ul id="tlB"></ul><button id="jtB">換到此隊 Join B</button></div>
     <div class="tctl"><button class="pri" id="rdyBtn">準備 Ready</button><div id="tpHint"></div></div>
   </div>
   <div class="team">
@@ -238,7 +238,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
       <h2 id="ovt">Ready? 準備好了嗎？</h2>
       <p id="ovp"></p>
       <button class="pri" id="startBtn">開始 Start</button>
-      <a class="ctao" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">🎁 報名尾牙遊戲 ➜</a>
+      <a class="ctao" href="https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform" target="_blank" rel="noopener">🎁 報名尾牙遊戲 Sign up ➜</a>
     </div>
   </div>
   <div class="status" id="status"></div>
@@ -266,19 +266,19 @@ h3{margin:0 0 8px;font-size:15px}
         <tr><td><kbd>W</kbd></td><td>硬降 Hard drop</td></tr>
         <tr><td><kbd>L</kbd> / <kbd>P</kbd></td><td>逆時針 / 順時針 Rotate CCW / CW</td></tr>
         <tr><td><kbd>Space</kbd></td><td>暫存 Hold</td></tr>
-        <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>2v2 技能：1 垃圾彈 · 2 迷霧 · 3 暴衝 · 4 護盾（消行累積能量）2v2 skills</td></tr>
+        <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>2v2 技能：1 垃圾彈 · 2 迷霧 · 3 暴衝 · 4 護盾 Shield（消行累積能量）2v2 skills</td></tr>
         <tr><td><kbd>Q</kbd></td><td>Boss 模式：團隊必殺（能量滿時，任何人都能按）Team burst</td></tr>
         <tr><td><kbd>Esc</kbd></td><td>暫停 / 繼續（僅主機）Pause (host only)</td></tr>
       </table>
     </div>
     <div><h3>模式與規則 Modes &amp; rules</h3>
       <table>
-        <tr><td>1 人 Solo</td><td>單人練習</td></tr>
-        <tr><td>2 人 Co-op</td><td>各自盤面，兩人分數相加成團隊成績</td></tr>
-        <tr><td>3–4 人 2v2</td><td>隊伍 A（P1+P2）對 隊伍 B（P3+P4），隊伍分數相加，3 分鐘後比高下。依進房順序分配</td></tr>
-        <tr><td>方塊順序 Sequence</td><td>所有人拿到完全相同的方塊順序，公平比較</td></tr>
+        <tr><td>1 人 Solo</td><td>單人練習 Solo practice</td></tr>
+        <tr><td>2 人 Co-op</td><td>各自盤面，兩人分數相加成團隊成績 · Separate boards, scores add up</td></tr>
+        <tr><td>3–4 人 2v2 (3–4 players)</td><td>隊伍 A（P1+P2）對 隊伍 B（P3+P4），隊伍分數相加，3 分鐘後比高下。依進房順序分配 · Team A (P1+P2) vs Team B (P3+P4), team scores add up after 3 min; assigned by join order</td></tr>
+        <tr><td>方塊順序 Sequence</td><td>所有人拿到完全相同的方塊順序，公平比較 · Everyone gets the same piece sequence</td></tr>
         <tr><td>計分 Scoring</td><td>消行 100/300/500/800、T-Spin、B2B ×1.5、Combo、Perfect Clear，皆 × 各自等級</td></tr>
-        <tr><td>堆到頂 Top out</td><td>只有自己出局，其他人繼續；全員出局或時間到才結束</td></tr>
+        <tr><td>堆到頂 Top out</td><td>只有自己出局，其他人繼續；全員出局或時間到才結束 · You can be out while others continue; ends when all are out or time is up</td></tr>
       </table>
     </div>
   </div>
@@ -391,7 +391,7 @@ function lobbyUI(){
   if(!mu)$('lmsg').textContent='';
   $('roomCtl').classList.toggle('hidden',!mu);$('chips').classList.toggle('hidden',!mu);
   $('tSolo').classList.toggle('sel',!mu);$('tMulti').classList.toggle('sel',mu);
-  $('stepHint').textContent=mu?(inr?'你在房間裡了：把下方邀請連結傳給朋友，等大家按「準備」。':'👉 輸入暱稱 → 按「建立房間」→ 把邀請連結傳給朋友（最多 4 人）。朋友給你連結就直接點開。'):'👉 單人：直接在下面選玩法，按「開始遊戲」。要和朋友玩就改選「多人連線」。';
+  $('stepHint').textContent=mu?(inr?'你在房間裡了：把下方邀請連結傳給朋友，等大家按「準備」。You are in the room: share the invite link below and wait for everyone to press Ready.':'👉 輸入暱稱 → 按「建立房間」→ 把邀請連結傳給朋友（最多 4 人）。朋友給你連結就直接點開。Enter a name → Create room → share the invite link (max 4). If a friend sent you a link, just open it.'):'👉 單人：直接在下面選玩法，按「開始遊戲」。要和朋友玩就改選「多人連線」。Solo: pick a mode below and press Start. To play with friends, choose Multiplayer.';
   $('joinBtn').classList.toggle('hidden',inr);$('createBtn').classList.toggle('hidden',inr);$('code').disabled=inr;
   $('leaveBtn').classList.toggle('hidden',!inr);$('inv').classList.toggle('hidden',!inr);
   if(inr)$('invLink').value=inviteLink();
@@ -407,7 +407,7 @@ function lobbyUI(){
     box.appendChild(c);
   }
   if(role==='host'){const w=guests.filter(c=>c.open&&c.slot===0);
-    if(w.length){const c=document.createElement('span');c.className='chip on';c.textContent='等待下一局：'+w.map(x=>x.nm||'新玩家').join('、');box.appendChild(c)}}
+    if(w.length){const c=document.createElement('span');c.className='chip on';c.textContent='等待下一局 Waiting for next round：'+w.map(x=>x.nm||'新玩家').join('、');box.appendChild(c)}}
   if(role==='spec'){const c=document.createElement('span');c.className='chip on';c.textContent='觀戰中，下一局加入 Spectating — join next round';box.appendChild(c)}
   if(role==='pending'){const c=document.createElement('span');c.className='chip';c.textContent='連線中… Connecting…';box.appendChild(c)}
 }
@@ -636,22 +636,22 @@ const STG=[
  {nm:'🟢 史萊姆方塊 SLIME',hp:70,atk:[16000,12000,9000],kinds:[['gar'],['gar'],['gar','spd']]},
  {nm:'🔥 火焰機械 FLAME-BOT',hp:110,atk:[15000,11000,8000],kinds:[['gar'],['gar','spd'],['gar','spd','blind']]},
  {nm:'👾 巨塊魔王 TETRO-TITAN',hp:200,atk:[14000,10000,7000],kinds:[['gar'],['gar','spd','blind'],['gar','spd','blind','slam']]}];
-const PERKS={dmg:{n:'強化打擊',d:'對魔王傷害 +25%'},ult:{n:'蓄能核心',d:'必殺能量獲得 +50%，並立刻獲得 50% 能量'},slow:{n:'時間緩衝',d:'魔王攻擊間隔 +30%'},
- shield:{n:'護盾',d:'自動擋下魔王的下 2 次攻擊'},heal:{n:'重整旗鼓',d:'立刻清掉全隊底部 6 行、復活隊友'},time:{n:'額外時間',d:'時間再 +20 秒'}};
+const PERKS={dmg:{n:'強化打擊 Power Strike',d:'對魔王傷害 +25% Boss damage +25%'},ult:{n:'蓄能核心 Charge Core',d:'必殺能量獲得 +50%，並立刻獲得 50% 能量 Ultimate charge +50% and 50% instantly'},slow:{n:'時間緩衝 Time Buffer',d:'魔王攻擊間隔 +30% Boss attack interval +30%'},
+ shield:{n:'護盾 Shield',d:'自動擋下魔王的下 2 次攻擊 Blocks the next 2 boss attacks'},heal:{n:'重整旗鼓 Regroup',d:'立刻清掉全隊底部 6 行、復活隊友 Clear 6 bottom rows for all and revive teammates'},time:{n:'額外時間 Extra Time',d:'時間再 +20 秒 +20 seconds'}};
 const batk=(ph)=>{const b=S.boss;return STG[b.stg].atk[ph===undefined?b.phase:ph]*(S.camp?S.camp.atkMul:1)};
 function mkBoss(np,stg,u){return{max:STG[stg].hp*np,hp:STG[stg].hp*np,phase:0,atk:15000,warn:null,note:'',noteT:0,rec:[],u:u||0,uc:0,stun:0,blk:[],stg}}
 const KNAME={gar:'垃圾行攻擊',spd:'重力暴衝（方塊狂掉）',blind:'迷霧（看不到預覽和落點）',slam:'全體重擊'};
-const VSK={1:{n:'垃圾彈',c:40},2:{n:'迷霧',c:30},3:{n:'暴衝',c:30},4:{n:'護盾',c:25}};
+const VSK={1:{n:'垃圾彈 Garbage',c:40},2:{n:'迷霧 Fog',c:30},3:{n:'暴衝 Rush',c:30},4:{n:'護盾 Shield',c:25}};
 function vsEv(t,k,tg,txt){const v=S.vsx;v.ev={id:++v.n,k,f:t,tg,txt}}
 function vsGain(i,cl,ts){const t=S.team[i],g=ts===2?[10,22,34,48][cl]:ts===1?[3,10,20,30,40][cl]:[0,8,18,30,45][cl];S.vsx.e[t]=Math.min(100,S.vsx.e[t]+g)}
 function vsSkill(i,n){
   const v=S.vsx;if(!v||S.state!=='play')return;
   const t=S.team[i],sk=VSK[n];if(!sk||v.e[t]<sk.c)return;
   const tn=k=>teamNames[k]||('隊伍 '+'AB'[k]),nm=k=>(S.names&&S.names[k])||('P'+(k+1));
-  if(n===4){if(v.sh[t])return;v.e[t]-=sk.c;v.sh[t]=1;vsEv(t,'sh',-1,tn(t)+' 展開護盾 🛡');return}
+  if(n===4){if(v.sh[t])return;v.e[t]-=sk.c;v.sh[t]=1;vsEv(t,'sh',-1,tn(t)+' 展開護盾 Shield 🛡');return}
   const opp=S.pl.map((q,k)=>k).filter(k=>S.team[k]!==t&&!S.pl[k].dead);if(!opp.length)return;
   v.e[t]-=sk.c;const ot=1-t;
-  if(v.sh[ot]){v.sh[ot]=0;vsEv(t,'blk',-1,tn(ot)+' 的護盾擋下了 '+tn(t)+' 的「'+sk.n+'」！');return}
+  if(v.sh[ot]){v.sh[ot]=0;vsEv(t,'blk',-1,tn(ot)+' 的護盾 Shield擋下了 '+tn(t)+' 的「'+sk.n+'」！');return}
   const tg=opp[Math.random()*opp.length|0];
   if(n===1)addGarbage(tg,2);else if(n===2)S.pl[tg].blind=6000;else S.pl[tg].fast=6000;
   vsEv(t,['','gar','blind','spd'][n],tg,tn(t)+' 對 '+nm(tg)+' 使用「'+sk.n+'」！');
@@ -729,7 +729,7 @@ function bossStep(dt){
     if(b.warn.t>=0&&S.pl[b.warn.t].dead){b.warn=null;b.atk=batk()}
     else{b.warn.l-=dt;if(b.warn.l<=0){
       const w=b.warn,t=w.t;b.warn=null;b.atk=batk();
-      if(S.camp&&S.camp.shield>0){S.camp.shield--;bnote('🛡 護盾擋下了魔王的攻擊！（剩 '+S.camp.shield+' 次）');b.blk=[];return}
+      if(S.camp&&S.camp.shield>0){S.camp.shield--;bnote('🛡 護盾 Shield擋下了魔王的攻擊！（剩 '+S.camp.shield+' 次）');b.blk=[];return}
       if(w.k==='gar')addGarbage(t,BGAR[b.phase]);
       else if(w.k==='spd')S.pl[t].fast=6000;
       else if(w.k==='blind')S.pl[t].blind=6000;
@@ -1208,7 +1208,7 @@ function renderPerk(sn){
   if(!on){perkSig='';return}
   const sig=sn.bs.pk.join();if(sig===perkSig)return;perkSig=sig;
   $('perkT').textContent='擊敗 '+STG[sn.bs.sg].nm+'！';
-  $('perkS').textContent='選一項強化（按 1 / 2 / 3 或點擊）· 已加 30 秒';
+  $('perkS').textContent='選一項強化（按 1 / 2 / 3 或點擊）· 已加 30 秒 Pick a power-up (1/2/3 or click) · +30s';
   const box=$('perkOpts');box.textContent='';
   sn.bs.pk.forEach((id,k)=>{const b=document.createElement('button');
     b.innerHTML='<b>'+(k+1)+'. '+PERKS[id].n+'</b><small>'+PERKS[id].d+'</small>';
@@ -1295,7 +1295,7 @@ function renderBoss(sn){SFX.snap(sn);fxSync(sn);
   ['mdN','mdB','mdP'].forEach((id,k)=>{const e=$(id);e.classList.toggle('sel',k===cur);e.classList.toggle('dis',!isHost())});
   $('modeTx').textContent=isHost()?'':'— 由主機選擇，你只要按「準備」';
   $('goBtn').classList.toggle('hidden',!isHost());
-  $('goHint').textContent=!isHost()?'':rm?(sn.wt&&sn.wt.length?'等待玩家按「準備」：'+sn.wt.join('、'):'全員已準備，可以開始。'):'單人：按下去就開始。'
+  $('goHint').textContent=!isHost()?'':rm?(sn.wt&&sn.wt.length?'等待玩家按「準備」Waiting for Ready：'+sn.wt.join('、'):'全員已準備，可以開始。Everyone is ready — start!'):'單人：按下去就開始。Solo: press to start.'
   const bs=sn.bs,show=!!sn.bm&&!!bs&&sn.s!=='wait';
   $('boss').classList.toggle('hidden',!show);
   if(!show){lastBh=-1;return}
@@ -1307,12 +1307,12 @@ function renderBoss(sn){SFX.snap(sn);fxSync(sn);
   if(lastBh>=0&&bs.h<lastBh){const e=$('boss');e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}
   lastBh=bs.h;
   const ul=$('ult');ul.classList.toggle('rdy',bs.u>=100);$('ultFill').style.width=bs.u+'%';
-  $('ultTx').textContent=bs.st?'😵 魔王暈眩中！趁現在輸出':bs.u>=100?'🔥 團隊必殺就緒！按 Q（任何人都可以，包含已出局的隊友）':'團隊必殺能量 '+bs.u+'%（消行累積）';
+  $('ultTx').textContent=bs.st?'😵 魔王暈眩中！趁現在輸出 Boss stunned — attack now!':bs.u>=100?'🔥 團隊必殺就緒！按 Q（任何人都可以，包含已出局的隊友）Team ultimate ready! Press Q (anyone, even eliminated teammates)':'團隊必殺能量 '+bs.u+'%（消行累積）';
   const m=$('bossMsg');
   if(bs.w){m.className='warn';const kn=KNAME[bs.w.k||'gar'],sec=(bs.w.l/1000).toFixed(1);
     m.textContent=bs.w.t<0?'⚠ '+sec+' 秒後「'+kn+'」！每個人各自消一行才能擋下自己那一份'
       :'⚠ '+sec+' 秒後對 '+dn(sn,bs.w.t)+(bs.w.t===myIdx()?'（你！）':'')+' 施放「'+kn+'」— 只有他本人消一行才能擋'}
-  else{m.className='';m.textContent=bs.n||'任何人消行都會傷害魔王；多人 2.5 秒內接力消行有協同加成。'}
+  else{m.className='';m.textContent=bs.n||'任何人消行都會傷害魔王；多人 2.5 秒內接力消行有協同加成。Any line clear damages the boss; chained clears within 2.5s give a co-op bonus.'}
 }
 function paint(){
   let sn;
@@ -1360,8 +1360,8 @@ function paint(){
   $('goBtn').disabled=sb.disabled;
   $('rst').disabled=!host;$('pse').disabled=!host;
   $('pse').textContent=sn.s==='pause'?'繼續 Resume':'暫停 Pause';
-  const waitTxt=waiting.length?'等待玩家按「準備」：'+waiting.join('、')+'。 Waiting for: '+waiting.join(', '):'';
-  const modeTxt=sn.cg?'PvE 闖關：連打 3 隻魔王，每關後選強化、加時 30 秒。消行傷害魔王，Q 團隊必殺！':sn.bm?'Boss 合作戰：任何人消行都會傷害魔王，3 分鐘內打倒它！':sn.np===1?'目前只有你，開始將是單人。Just you — solo.':vs?`對戰：${tName(sn,0)} vs ${tName(sn,1)}。Team battle.`:'全員同隊：合作模式，分數相加。Co-op: scores add up.';
+  const waitTxt=waiting.length?'等待玩家按「準備」Waiting for Ready：'+waiting.join('、')+'。 Waiting for: '+waiting.join(', '):'';
+  const modeTxt=sn.cg?'PvE 闖關：連打 3 隻魔王，每關後選強化、加時 30 秒。消行傷害魔王，Q 團隊必殺！PvE: beat 3 bosses, pick a power-up and +30s after each. Clear lines to hurt the boss, Q for the team ultimate!':sn.bm?'Boss 合作戰：任何人消行都會傷害魔王，3 分鐘內打倒它！':sn.np===1?'目前只有你，開始將是單人。Just you — solo.':vs?`對戰：${tName(sn,0)} vs ${tName(sn,1)}。Team battle.`:'全員同隊：合作模式，分數相加。Co-op: scores add up.';
   if(sn.s==='idle'){
     $('ovt').textContent='Ready? 準備好了嗎？';
     $('ovp').textContent=host?(rm?(waitTxt||modeTxt):(sn.bm?modeTxt:'按開始或 Enter。Press Start or Enter.')):(role==='guest'?'請在上方按「準備」，等待主機開始。 Press Ready above, then wait for the host.':role==='pending'?'連線中… Connecting…':'觀戰中 Spectating');
