@@ -1618,7 +1618,7 @@ window.__spOpen=open;
  const st=document.createElement('style');
  st.textContent='.xclose{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:0;background:#0007;color:#fff;font:700 14px/22px system-ui;padding:0;cursor:pointer;z-index:5}.ctab,.cta{position:relative}.ctab,.cta{padding-right:34px}';
  document.head.appendChild(st);
- const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
+ const lsG=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},lsS=k=>{try{sessionStorage.setItem(k,'1')}catch(e){}};try{['pf_x_sp','pf_x_cta'].forEach(k=>localStorage.removeItem(k))}catch(e){}
  function addX(el,key){
   if(!el||el.querySelector(':scope>.xclose'))return;
   if(lsG(key)){el.style.display='none';return}
