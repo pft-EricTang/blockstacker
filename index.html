@@ -254,6 +254,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
 #lbl{margin:0;padding-left:26px;font-size:13px}#lbl li{padding:3px 0;border-bottom:1px dashed var(--line)}#lbl li b{color:var(--acc)}#lbl li small{color:var(--mut);margin-left:6px}#lbl li.me{background:rgba(255,217,61,.25)}
 .lbc{margin-top:8px;padding:2px 8px;font-size:11px}
 .tables{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+table.rules{table-layout:fixed}table.rules td:first-child{width:92px;white-space:normal;vertical-align:top}table.rules td{vertical-align:top;word-break:normal;overflow-wrap:anywhere}
 table{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
 kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
@@ -277,10 +278,10 @@ h3{margin:0 0 8px;font-size:15px}
       </table>
     </div>
     <div><h3>模式與規則 Modes &amp; rules</h3>
-      <table>
+      <table class="rules">
         <tr><td>1 人 Solo</td><td>單人練習 Solo practice</td></tr>
         <tr><td>2 人 Co-op</td><td>各自盤面，兩人分數相加成團隊成績 · Separate boards, scores add up</td></tr>
-        <tr><td>3–10 人 分隊（最多 5v5）Team battle (3–10 players)</td><td>隊伍 A 對 隊伍 B（每隊最多 5 人），隊伍分數相加，3 分鐘後比高下。依進房順序分配 · Team A (P1+P2) vs Team B (P3+P4), team scores add up after 3 min; assigned by join order</td></tr>
+        <tr><td>3–10 人 Teams</td><td>分隊對戰（最多 5v5）：隊伍 A 對 隊伍 B，隊伍分數相加，3 分鐘後比高下；自動平均分隊，也可自行換隊 · Team A vs Team B (up to 5v5); team scores add up after 3 min; auto-balanced, swappable</td></tr>
         <tr><td>方塊順序 Sequence</td><td>所有人拿到完全相同的方塊順序，公平比較 · Everyone gets the same piece sequence</td></tr>
         <tr><td>計分 Scoring</td><td>消行 100/300/500/800、T-Spin、B2B ×1.5、Combo、Perfect Clear，皆 × 各自等級</td></tr>
         <tr><td>堆到頂 Top out</td><td>只有自己出局，其他人繼續；全員出局或時間到才結束 · You can be out while others continue; ends when all are out or time is up</td></tr>
