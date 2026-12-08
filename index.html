@@ -1420,7 +1420,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const fm=n=>Number(n).toLocaleString('en-US');
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
-const SEED=[{n:'老闆的老闆 Boss²',t:8888888},{n:'財務長（嘴上）',t:1200000},{n:'尾牙籌備組長',t:666666},{n:'Kevin',t:99999},{n:'隔壁部門小王',t:12345},{n:'工程師阿宏',t:3000},{n:'實習生小美',t:500},{n:'行銷部 Eric 的貓',t:77},{n:'Claude 🤖（只收讚美）',t:0}];
+const SB='https://nqkvrpvadfqpyjqbkvxv.supabase.co',SK='sb_publishable_gT1l6dx42Am44wLbEU71bA_JcPGr0ZT',SH={apikey:SK,Authorization:'Bearer '+SK};
+const R={rows:[],stats:{total:0,n:0},ok:null};
+async function pull(){try{const[a,b]=await Promise.all([fetch(SB+'/rest/v1/sponsor_totals?select=name,total,n&order=total.desc&limit=30',{headers:SH}),fetch(SB+'/rest/v1/sponsor_stats?select=total,n',{headers:SH})]);if(!a.ok||!b.ok)throw 0;R.rows=await a.json();const st=await b.json();R.stats=st[0]||{total:0,n:0};R.ok=true}catch(e){R.ok=false}if(M.classList.contains('on')&&(S.tab==='b'||S.tab==='f'))render()}
+async function post(name,amount){const q=()=>{try{return JSON.parse(localStorage.getItem('spQ'))||[]}catch(e){return[]}};const arr=q().concat([{name,amount}]);try{localStorage.setItem('spQ',JSON.stringify(arr))}catch(e){}
+ const left=[];for(const it of arr){try{const r=await fetch(SB+'/rest/v1/sponsors',{method:'POST',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},SH),body:JSON.stringify(it)});if(!r.ok)throw 0}catch(e){left.push(it)}}
+ try{localStorage.setItem('spQ',JSON.stringify(left))}catch(e){}return left.length===0}
+const SEED_UNUSED=[{n:'老闆的老闆 Boss²',t:8888888},{n:'財務長（嘴上）',t:1200000},{n:'尾牙籌備組長',t:666666},{n:'Kevin',t:99999},{n:'隔壁部門小王',t:12345},{n:'工程師阿宏',t:3000},{n:'實習生小美',t:500},{n:'行銷部 Eric 的貓',t:77},{n:'Claude 🤖（只收讚美）',t:0}];
 const AMTS=[[5,'半根吸管 half a straw'],[50,'一顆滷蛋 a braised egg'],[100,'一杯珍奶（無糖） bubble tea'],[500,'一頓便當 a lunch box'],[1000,'一張假收據 a fake receipt'],[5000,'一個會議室 a meeting room'],[10000,'一台咖啡機 a coffee machine'],[99999,'老闆等級 Boss tier']];
 const PAYS=[['card','💳','信用卡','Credit card','額度剛好夠買一杯珍奶。Your limit buys exactly one bubble tea.'],['mobile','📱','行動支付','Mobile pay','手指輕輕一滑，錢包輕輕一抖。A gentle swipe, a gentle sob.'],['atm','🏧','ATM 轉帳','ATM transfer','請步行至最近的 ATM，預計 3 天。Please walk to the nearest ATM (ETA: 3 days).'],['crypto','🪙','加密貨幣','Crypto','我們只收「尾牙幣」，目前市值為 0。We only take YearEndCoin, market cap: 0.'],['tea','🥤','珍奶抵扣','Bubble-tea voucher','半糖少冰可抵 NT$30，微糖免談。Half sugar only.'],['work','🛠️','以工代賑','Work-for-credit','替公司多加班 3 小時，不領加班費。Do 3 extra hours, unpaid.']];
 const css=`
@@ -1459,7 +1465,7 @@ const C=M.firstChild;
 let S={tab:'f',amt:100,pay:'card',step:0,steps:[],last:null};
 function nameIn(){const e=document.getElementById('nick');let v=(S.name!=null?S.name:'')||load().name||(e&&e.value)||'';return String(v).replace(/[<>]/g,'').slice(0,10)}
 function title(r,a,t){return r===0?'尾牙金主爸爸 Ultimate Patron':r===1?'財神爺 Money God':r===2?'土豪 Tycoon':t>=1000?'尾牙護法 Guardian':t>0?'贊助者 Sponsor':'路人 Bystander'}
-function board(){const d=load(),me=d.total?{n:(d.name||'你 You'),t:d.total,me:1}:null;const a=SEED.map(x=>({n:x.n,t:x.t}));if(me)a.push(me);a.sort((x,y)=>y.t-x.t||(x.me?-1:1));return a}
+function board(){const d=load();return R.rows.filter(r=>r.total>0).map(r=>({n:r.name,t:+r.total,c:r.n,me:!!d.name&&r.name===d.name}))}
 function rain(n,emos){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='spRain';s.textContent=emos[i%emos.length];s.style.left=Math.random()*100+'vw';s.style.fontSize=(18+Math.random()*26)+'px';const d=2+Math.random()*2.5;s.style.animationDuration=d+'s';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),d*1000+1500)}}
 function tierOf(a){return a<50?0:a<500?1:a<5000?2:a<50000?3:4}
 function steps(a,n,nm){
@@ -1484,8 +1490,9 @@ function render(){
  h+='<div class="spT"><button data-t="f" class="'+(S.tab==='f'?'on':'')+'">贊助 Sponsor</button><button data-t="b" class="'+(S.tab==='b'?'on':'')+'">🏆 贊助榜 Leaderboard</button></div>';
  if(S.tab==='b'){
   const b=board();
-  h+='<div class="spL">'+b.map((x,i)=>'<div class="'+(x.me?'me':'')+'"><b>'+(['🥇','🥈','🥉'][i]||i+1)+'</b><span class="n">'+esc(x.n)+'<small style="color:#8fa0ff;font-size:10px">'+title(i,0,x.t)+'</small></span><em>NT$ '+fm(x.t)+'</em></div>').join('')+'</div>';
-  h+='<div class="spNote">榜單僅存在你的瀏覽器，金額都是假的。This board lives only in your browser. All amounts are fake.</div>';
+  if(!b.length)h+='<div class="spBig"><div class="ic">'+(R.ok===null?'⏳':R.ok?'🦗':'📡')+'</div><p>'+(R.ok===null?'載入榜單中…':R.ok?'還沒有人贊助，快當第一位金主！':'榜單連線失敗，稍後再試')+'</p><p class="en">'+(R.ok===null?'Loading…':R.ok?'No sponsors yet — be the first patron!':'Could not reach the board. Try again later.')+'</p></div>';
+  h+='<div class="spL">'+b.map((x,i)=>'<div class="'+(x.me?'me':'')+'"><b>'+(['🥇','🥈','🥉'][i]||i+1)+'</b><span class="n">'+esc(x.n)+'<small style="color:#8fa0ff;font-size:10px">'+title(i,0,x.t)+' · '+x.c+' 次</small></span><em>NT$ '+fm(x.t)+'</em></div>').join('')+'</div>';
+  h+='<div class="spNote">🌐 全公司共享榜單，同名會合併計算。金額都是假的，只有搞笑是真的。 Shared by everyone; same name merges. The money is fake, the fun is real.</div>';
  }else if(S.tab==='r'){
   const stp=S.steps[S.step];
   if(stp.kind==='load'){
@@ -1501,8 +1508,8 @@ function render(){
    h+='<div class="spBig"><div class="ic">'+stp.ic+'</div><p>'+stp.zh+'</p><p class="en">'+stp.en+'</p></div><button class="spGo" data-a="next">'+(S.step>=S.steps.length-2?'然後呢？ And then?':'下一步 Next')+' ▶</button>';
   }
  }else{
-  const pct=Math.min(100,((load().total||0)+12345)/goal*100);
-  h+='<div style="font-size:12px;color:#aab4e6">目標：買下整間公司 Goal: buy the whole company<div class="spBar"><i style="width:'+pct.toFixed(3)+'%"></i></div>已達成 '+pct.toFixed(3)+'%　NT$ '+fm((load().total||0)+12345)+' / '+fm(goal)+'</div>';
+  const tot=+R.stats.total||0,pct=Math.min(100,tot/goal*100);
+  h+='<div style="font-size:12px;color:#aab4e6">目標：買下整間公司 Goal: buy the whole company<div class="spBar"><i style="width:'+pct.toFixed(3)+'%"></i></div>已達成 '+pct.toFixed(3)+'%　NT$ '+fm(tot)+' / '+fm(goal)+'　（'+(R.stats.n||0)+' 筆贊助 sponsorships）</div>';
   h+='<div class="spG">'+AMTS.map(a=>'<button data-amt="'+a[0]+'" class="'+(S.amt===a[0]?'on':'')+'">NT$'+fm(a[0])+'</button>').join('')+'</div>';
   const cur=AMTS.find(a=>a[0]===S.amt);h+='<div class="spQ">'+(cur?'≈ '+cur[1]:'自訂金額 Custom amount')+'</div>';
   h+='<div class="spR"><input id="spA" type="number" inputmode="numeric" min="1" max="99999999" placeholder="自訂金額 Custom NT$" value="'+(cur?'':S.amt)+'"></div>';
@@ -1512,15 +1519,16 @@ function render(){
   h+='<button class="spGo" data-a="pay">確認贊助 Confirm NT$ '+fm(S.amt)+' 💸</button><div class="spNote">🎭 純屬搞笑：不會扣款，也不會收集任何付款資料。 A joke only — nothing is charged and no payment info is collected.</div>';
  }
  C.innerHTML=h}
-function open(tab){S.tab=tab||'f';M.classList.add('on');render()}
+function open(tab){S.tab=tab||'f';M.classList.add('on');render();pull()}
+setInterval(()=>{if(M.classList.contains('on')&&(S.tab==='b'||S.tab==='f'))pull()},10000);
 function close(){M.classList.remove('on')}
 function runPay(){
  const e=document.getElementById('spN');if(e)S.name=e.value;
  const a=Math.max(1,Math.min(99999999,Math.floor(+S.amt)||0));if(!a)return;
  S.amt=a;const nm=(nameIn()||'神秘富豪');
  const d=load();d.name=nm;d.count=(d.count||0)+1;d.total=(d.total||0)+a;save(d);
- const b=board(),rank=b.findIndex(x=>x.me);
- S.last={a,name:nm,total:d.total,rank};
+ S.last={a,name:nm,total:d.total,rank:0};
+ post(nm,a).then(()=>pull()).then(()=>{const b=board(),i=b.findIndex(x=>x.n===nm);if(i>=0){S.last.rank=i;S.last.total=b[i].t}if(S.tab==='r'&&S.steps[S.step]&&S.steps[S.step].kind==='reveal')render()});
  const L=[{ic:'🏦',zh:'正在連線銀行…',en:'Connecting to the bank…'},{ic:'👛',zh:'正在確認你的荷包…',en:'Checking your wallet…'},{ic:'🎭',zh:'正在假裝扣款…',en:'Pretending to charge you…'}];
  S.steps=L.map(x=>Object.assign({kind:'load'},x)).concat(steps(a,d.count,nm),[{kind:'reveal'}]);S.step=0;S.tab='r';render();adv()}
 let tm=0;
