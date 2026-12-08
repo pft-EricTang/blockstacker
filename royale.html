@@ -876,4 +876,20 @@ M.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()
 window.__spOpen=open;
 })();
 
+/* 關閉鈕：贊助浮鈕與報名橫幅可以關掉，不影響遊戲 / dismiss buttons */
+(function(){
+ const st=document.createElement('style');
+ st.textContent='.xclose{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:0;background:#0007;color:#fff;font:700 14px/22px system-ui;padding:0;cursor:pointer;z-index:5}#spBtn .xclose{top:-8px;right:-8px;transform:none;background:#222;border:1px solid #888}.ctab,.cta{position:relative}.ctab,.cta{padding-right:34px}';
+ document.head.appendChild(st);
+ const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
+ function addX(el,key){
+  if(!el||el.querySelector(':scope>.xclose'))return;
+  if(lsG(key)){el.style.display='none';return}
+  const x=document.createElement('button');x.className='xclose';x.type='button';x.setAttribute('aria-label','close 關閉');x.textContent='×';
+  x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();el.style.display='none';lsS(key)},true);
+  el.appendChild(x)}
+ function scan(){addX(document.getElementById('spBtn'),'pf_x_sp');addX(document.querySelector('.ctab'),'pf_x_cta');addX(document.querySelector('.cta'),'pf_x_cta')}
+ scan();setTimeout(scan,500);setTimeout(scan,2000);
+})();
+
 </script></body></html>
