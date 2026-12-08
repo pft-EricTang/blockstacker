@@ -746,7 +746,9 @@ const SEED_UNUSED=[{n:'老闆的老闆 Boss²',t:8888888},{n:'財務長（嘴上
 const AMTS=[[5,'半根吸管 half a straw'],[50,'一顆滷蛋 a braised egg'],[100,'一杯珍奶（無糖） bubble tea'],[500,'一頓便當 a lunch box'],[1000,'一張假收據 a fake receipt'],[5000,'一個會議室 a meeting room'],[10000,'一台咖啡機 a coffee machine'],[99999,'老闆等級 Boss tier']];
 const PAYS=[['card','💳','信用卡','Credit card','額度剛好夠買一杯珍奶。Your limit buys exactly one bubble tea.'],['mobile','📱','行動支付','Mobile pay','手指輕輕一滑，錢包輕輕一抖。A gentle swipe, a gentle sob.'],['atm','🏧','ATM 轉帳','ATM transfer','請步行至最近的 ATM，預計 3 天。Please walk to the nearest ATM (ETA: 3 days).'],['crypto','🪙','加密貨幣','Crypto','我們只收「尾牙幣」，目前市值為 0。We only take YearEndCoin, market cap: 0.'],['tea','🥤','珍奶抵扣','Bubble-tea voucher','半糖少冰可抵 NT$30，微糖免談。Half sugar only.'],['work','🛠️','以工代賑','Work-for-credit','替公司多加班 3 小時，不領加班費。Do 3 extra hours, unpaid.']];
 const css=`
-#spBtn{position:fixed;left:10px;bottom:10px;z-index:60;border:0;border-radius:999px;padding:9px 14px;font:700 13px system-ui,"Noto Sans TC",sans-serif;color:#fff;background:linear-gradient(135deg,#ef4444,#f59e0b);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;animation:spw 2.4s infinite}
+#spBtn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;width:100%;padding:8px 40px 8px 14px;font:800 14px system-ui,"Noto Sans TC",sans-serif;color:#fff;background:linear-gradient(90deg,#ef4444,#f59e0b,#ef4444);background-size:200% 100%;cursor:pointer;animation:spsh 3s linear infinite;z-index:5}
+#spBtn.fl{position:fixed;top:8px;right:8px;width:auto;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+@keyframes spsh{to{background-position:-200% 0}}
 @keyframes spw{0%,100%{transform:rotate(0)}8%{transform:rotate(-6deg)}16%{transform:rotate(6deg)}24%{transform:rotate(0)}}
 body.playing #spBtn,body[data-v=game] #spBtn{display:none}
 #spM{position:fixed;inset:0;z-index:9999;background:rgba(3,6,18,.82);display:none;align-items:center;justify-content:center;padding:10px;font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#e8ecff}
@@ -775,7 +777,9 @@ body.playing #spBtn,body[data-v=game] #spBtn{display:none}
 @keyframes spf{to{transform:translateY(112vh) rotate(540deg);opacity:.9}}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-const btn=document.createElement('button');btn.id='spBtn';btn.innerHTML='💸 贊助我們 <small style="color:#fff;opacity:.9">Sponsor</small>';document.body.appendChild(btn);
+const btn=document.createElement('div');btn.id='spBtn';btn.setAttribute('role','button');btn.tabIndex=0;btn.innerHTML='<span>💸 贊助我們 <small style="opacity:.9">Sponsor（假的，真的好笑）</small></span>';
+btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();btn.click()}});
+{const rb=document.querySelector('.ctab,.cta');if(rb&&rb.parentNode)rb.parentNode.insertBefore(btn,rb.nextSibling);else document.body.insertBefore(btn,document.body.firstChild)}
 const M=document.createElement('div');M.id='spM';M.innerHTML='<div id="spC"></div>';document.body.appendChild(M);
 const C=M.firstChild;
 let S={tab:'f',amt:100,pay:'card',step:0,steps:[],last:null};
@@ -879,7 +883,7 @@ window.__spOpen=open;
 /* 關閉鈕：贊助浮鈕與報名橫幅可以關掉，不影響遊戲 / dismiss buttons */
 (function(){
  const st=document.createElement('style');
- st.textContent='.xclose{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:0;background:#0007;color:#fff;font:700 14px/22px system-ui;padding:0;cursor:pointer;z-index:5}#spBtn .xclose{top:-8px;right:-8px;transform:none;background:#222;border:1px solid #888}.ctab,.cta{position:relative}.ctab,.cta{padding-right:34px}';
+ st.textContent='.xclose{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:0;background:#0007;color:#fff;font:700 14px/22px system-ui;padding:0;cursor:pointer;z-index:5}.ctab,.cta{position:relative}.ctab,.cta{padding-right:34px}';
  document.head.appendChild(st);
  const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=k=>{try{localStorage.setItem(k,'1')}catch(e){}};
  function addX(el,key){
