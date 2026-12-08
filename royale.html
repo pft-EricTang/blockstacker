@@ -727,4 +727,145 @@ addEventListener('resize',()=>{U.dirty=1});
  window.__G={get SN(){return SN},get H(){return H},get ME(){return ME},get role(){return role},get myIdx(){return myIdx},startGame,enterRoom,setBots,setNick:n=>{myNick=n},press,backToLobby};
 })();
 
+/* ===== 假贊助彩蛋 Fake Sponsor（純搞笑，不會扣款、不收任何付款資料） ===== */
+(function(){
+if(window.__sp)return;window.__sp=1;
+const CTA='https://docs.google.com/forms/d/e/1FAIpQLSc17XUTBG6MSZee_leilKuOhT9ZcUfZETRmvxl7NKcbL6TlcQ/viewform';
+const KEY='spData',goal=1000000;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=n=>Number(n).toLocaleString('en-US');
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
+const SEED=[{n:'老闆的老闆 Boss²',t:8888888},{n:'財務長（嘴上）',t:1200000},{n:'尾牙籌備組長',t:666666},{n:'Kevin',t:99999},{n:'隔壁部門小王',t:12345},{n:'工程師阿宏',t:3000},{n:'實習生小美',t:500},{n:'行銷部 Eric 的貓',t:77},{n:'Claude 🤖（只收讚美）',t:0}];
+const AMTS=[[5,'半根吸管 half a straw'],[50,'一顆滷蛋 a braised egg'],[100,'一杯珍奶（無糖） bubble tea'],[500,'一頓便當 a lunch box'],[1000,'一張假收據 a fake receipt'],[5000,'一個會議室 a meeting room'],[10000,'一台咖啡機 a coffee machine'],[99999,'老闆等級 Boss tier']];
+const PAYS=[['card','💳','信用卡','Credit card','額度剛好夠買一杯珍奶。Your limit buys exactly one bubble tea.'],['mobile','📱','行動支付','Mobile pay','手指輕輕一滑，錢包輕輕一抖。A gentle swipe, a gentle sob.'],['atm','🏧','ATM 轉帳','ATM transfer','請步行至最近的 ATM，預計 3 天。Please walk to the nearest ATM (ETA: 3 days).'],['crypto','🪙','加密貨幣','Crypto','我們只收「尾牙幣」，目前市值為 0。We only take YearEndCoin, market cap: 0.'],['tea','🥤','珍奶抵扣','Bubble-tea voucher','半糖少冰可抵 NT$30，微糖免談。Half sugar only.'],['work','🛠️','以工代賑','Work-for-credit','替公司多加班 3 小時，不領加班費。Do 3 extra hours, unpaid.']];
+const css=`
+#spBtn{position:fixed;left:10px;bottom:10px;z-index:60;border:0;border-radius:999px;padding:9px 14px;font:700 13px system-ui,"Noto Sans TC",sans-serif;color:#fff;background:linear-gradient(135deg,#ef4444,#f59e0b);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer;animation:spw 2.4s infinite}
+@keyframes spw{0%,100%{transform:rotate(0)}8%{transform:rotate(-6deg)}16%{transform:rotate(6deg)}24%{transform:rotate(0)}}
+body.playing #spBtn,body[data-v=game] #spBtn{display:none}
+#spM{position:fixed;inset:0;z-index:9999;background:rgba(3,6,18,.82);display:none;align-items:center;justify-content:center;padding:10px;font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#e8ecff}
+#spM.on{display:flex}
+#spC{width:100%;max-width:470px;max-height:94vh;overflow:auto;background:#141b36;border:1px solid #3a4580;border-radius:18px;padding:14px;position:relative}
+#spC.shake{animation:spk .5s 2}
+@keyframes spk{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-4px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(5px,4px)}}
+#spX{position:absolute;right:10px;top:8px;background:none;border:0;color:#9fb0ff;font-size:22px;cursor:pointer}
+#spC h3{margin:0 24px 2px 0;font-size:18px}#spC small{color:#8fa0ff}
+.spT{display:flex;gap:6px;margin:8px 0}.spT button{flex:1;border:0;border-radius:10px;padding:8px;background:#1f2850;color:#cdd6ff;font-weight:700;cursor:pointer}.spT button.on{background:#3a4bd6;color:#fff}
+.spBar{height:10px;border-radius:99px;background:#0b1020;overflow:hidden;margin:6px 0 2px}.spBar i{display:block;height:100%;min-width:3px;background:linear-gradient(90deg,#ef4444,#f59e0b)}
+.spG{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.spG button{border:1px solid #2f3b78;background:#1a2248;color:#fff;border-radius:10px;padding:8px 2px;font-weight:800;cursor:pointer;font-size:13px}.spG button.on{border-color:#f59e0b;background:#3b2a10;color:#ffd93d}
+.spQ{min-height:34px;font-size:12px;color:#ffd93d;margin:2px 0 6px}
+.spP{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+.spP button{border:1px solid #2f3b78;background:#1a2248;color:#fff;border-radius:10px;padding:9px 6px;cursor:pointer;text-align:left;font-size:13px}.spP button.on{border-color:#35d6e8;background:#10303a}.spP small{display:block;font-size:10px}
+.spR{display:flex;gap:6px;margin:6px 0}.spR input{flex:1;min-width:0;background:#0b1020;border:1px solid #2a3566;border-radius:10px;color:#fff;padding:9px;font-size:14px}
+.spGo{width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ef4444,#f59e0b);cursor:pointer;margin-top:6px}
+.spGo.g{background:linear-gradient(135deg,#35d6e8,#4d7cff);color:#04122b}.spGo.s{background:#26305e;color:#dfe5ff}
+.spNote{font-size:11px;color:#7d89c4;margin-top:6px;text-align:center}
+.spBig{text-align:center;padding:14px 4px}.spBig .ic{font-size:64px;line-height:1.1}.spBig p{margin:10px 0 2px;font-size:17px;font-weight:700;line-height:1.5}.spBig p.en{font-size:13px;color:#9fb0ff;font-weight:500;margin:0}
+.spPg{height:6px;background:#0b1020;border-radius:99px;overflow:hidden;margin:16px 0 8px}.spPg i{display:block;height:100%;background:#35d6e8;width:0;transition:width .7s}
+.spL{display:flex;flex-direction:column;gap:4px}.spL div{display:flex;gap:8px;align-items:center;background:#1a2248;border-radius:9px;padding:7px 10px;font-size:13px}.spL div.me{outline:2px solid #ffd93d}.spL b{width:26px}.spL span.n{flex:1}.spL em{font-style:normal;color:#ffd93d;font-weight:700}.spL small{display:block}
+.spCert{margin:10px 0;padding:12px;border:3px double #f59e0b;border-radius:12px;background:#2a2108;text-align:center}.spCert b{display:block;font-size:18px;color:#ffd93d}.spCert div{font-size:12px;color:#e8d9a0}
+.spRain{position:fixed;top:-40px;z-index:10000;pointer-events:none;animation:spf linear forwards}
+@keyframes spf{to{transform:translateY(112vh) rotate(540deg);opacity:.9}}
+`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const btn=document.createElement('button');btn.id='spBtn';btn.innerHTML='💸 贊助我們 <small style="color:#fff;opacity:.9">Sponsor</small>';document.body.appendChild(btn);
+const M=document.createElement('div');M.id='spM';M.innerHTML='<div id="spC"></div>';document.body.appendChild(M);
+const C=M.firstChild;
+let S={tab:'f',amt:100,pay:'card',step:0,steps:[],last:null};
+function nameIn(){const e=document.getElementById('nick');let v=(S.name!=null?S.name:'')||load().name||(e&&e.value)||'';return String(v).replace(/[<>]/g,'').slice(0,10)}
+function title(r,a,t){return r===0?'尾牙金主爸爸 Ultimate Patron':r===1?'財神爺 Money God':r===2?'土豪 Tycoon':t>=1000?'尾牙護法 Guardian':t>0?'贊助者 Sponsor':'路人 Bystander'}
+function board(){const d=load(),me=d.total?{n:(d.name||'你 You'),t:d.total,me:1}:null;const a=SEED.map(x=>({n:x.n,t:x.t}));if(me)a.push(me);a.sort((x,y)=>y.t-x.t||(x.me?-1:1));return a}
+function rain(n,emos){for(let i=0;i<n;i++){const s=document.createElement('span');s.className='spRain';s.textContent=emos[i%emos.length];s.style.left=Math.random()*100+'vw';s.style.fontSize=(18+Math.random()*26)+'px';const d=2+Math.random()*2.5;s.style.animationDuration=d+'s';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),d*1000+1500)}}
+function tierOf(a){return a<50?0:a<500?1:a<5000?2:a<50000?3:4}
+function steps(a,n,nm){
+ const T=tierOf(a),A=fm(a),o=[];
+ const x={1:[],2:[]};
+ if(n===2)o.push({ic:'🤨',zh:'第 2 次了耶，你是不是手滑？',en:'Second time? Did your finger slip?'});
+ if(n===3)o.push({ic:'🧐',zh:'第 3 次！我們開始懷疑你是 HR 派來的。',en:'Third time! We suspect you are HR in disguise.'});
+ if(n===5)o.push({ic:'🤖',zh:'已贊助 5 次…你該不會是 AI 同事吧？',en:'5 sponsorships… are you an AI colleague?'});
+ if(n===10)o.push({ic:'🏛️',zh:'夠了！再贊助下去我們就要登記成慈善機構了！',en:'Enough! We will have to register as a charity!'});
+ if(n>=20&&n%10===0)o.push({ic:'🌌',zh:`第 ${n} 次贊助。你已被宇宙正式認證為「手速之神」。`,en:`Sponsorship #${n}. The universe certifies you as God of Clicking.`});
+ const P=[[
+  {ic:'🥤',zh:`收到 NT$${A}！這筆錢足以買下半根吸管。`,en:`Got NT$${A}! That buys half a straw.`}],
+ [{ic:'🍱',zh:`NT$${A}：差不多是一顆滷蛋的價值。`,en:`NT$${A}: about the price of one braised egg.`},{ic:'🧾',zh:'財務部已為你開立收據，上面寫著「謝謝你」。',en:'Finance issued a receipt that just says "thank you".'}],
+ [{ic:'🎉',zh:`哇！NT$${A}！尾牙籌備組集體起立鼓掌。`,en:`Wow! NT$${A}! The committee gives a standing ovation.`},{ic:'📣',zh:'公司廣播正在播出你的名字，但沒人聽到，因為大家在吃便當。',en:'The office PA announced your name. Nobody heard; everyone was eating.'},{ic:'🏅',zh:'授予你「尾牙護法」稱號（效期：下一次當機前）。',en:'You are now a "Year-End Guardian" (valid until the next crash).'}],
+ [{ic:'🚨',zh:'警報！偵測到異常的慷慨！',en:'ALERT! Abnormal generosity detected!'},{ic:'😱',zh:`財務長看到 NT$${A} 當場暈倒，正在用扇子搧醒。`,en:`The CFO saw NT$${A} and fainted. Fanning in progress.`},{ic:'🚁',zh:'老闆已派直升機前來握手，預計明年抵達。',en:'The boss is sending a helicopter for a handshake. ETA: next year.'},{ic:'👑',zh:'加封你為「榮譽副董事長」，薪水依然是 0。',en:'You are promoted to Honorary Vice Chairman. Salary: still 0.'}],
+ [{ic:'🛸',zh:'外星人來電：「請問這位是哪個星系的富豪？」',en:'Aliens called: "Which galaxy are you a billionaire of?"'},{ic:'🏦',zh:`各國央行緊急開會，討論 NT$${A} 對匯率的衝擊。`,en:`Central banks hold an emergency meeting on the impact of NT$${A}.`},{ic:'📺',zh:'你的贊助將登上明天《不存在日報》頭版。',en:'You will be on the front page of tomorrow\'s Nonexistent Daily.'},{ic:'🏰',zh:`我們決定以你的名字命名下一間會議室：「${nm}廳」。`,en:`The next meeting room will be named "${nm} Hall".`},{ic:'🌌',zh:'你現在是宇宙的中心。請保持微笑。',en:'You are now the center of the universe. Please smile.'}]];
+ P[T].forEach(s=>o.push(s));
+ return o}
+function render(){
+ const d=load();
+ let h='<button id="spX" aria-label="close">✕</button><h3>💸 贊助尾牙遊戲開發基金 <small>Sponsor the Game Fund</small></h3>';
+ h+='<div class="spT"><button data-t="f" class="'+(S.tab==='f'?'on':'')+'">贊助 Sponsor</button><button data-t="b" class="'+(S.tab==='b'?'on':'')+'">🏆 贊助榜 Leaderboard</button></div>';
+ if(S.tab==='b'){
+  const b=board();
+  h+='<div class="spL">'+b.map((x,i)=>'<div class="'+(x.me?'me':'')+'"><b>'+(['🥇','🥈','🥉'][i]||i+1)+'</b><span class="n">'+esc(x.n)+'<small style="color:#8fa0ff;font-size:10px">'+title(i,0,x.t)+'</small></span><em>NT$ '+fm(x.t)+'</em></div>').join('')+'</div>';
+  h+='<div class="spNote">榜單僅存在你的瀏覽器，金額都是假的。This board lives only in your browser. All amounts are fake.</div>';
+ }else if(S.tab==='r'){
+  const stp=S.steps[S.step];
+  if(stp.kind==='load'){
+   h+='<div class="spBig"><div class="ic">'+stp.ic+'</div><p>'+stp.zh+'</p><p class="en">'+stp.en+'</p><div class="spPg"><i id="spPg"></i></div></div>';
+  }else if(stp.kind==='reveal'){
+   const L=S.last;
+   h+='<div class="spBig"><div class="ic">🤡</div><p>騙你的！完全沒有扣款 🎭</p><p class="en">Just kidding — nothing was charged!</p>';
+   if(L.a>=1000)h+='<div class="spCert"><div>榮譽證書 Certificate of Pretend Sponsorship</div><b>'+esc(L.name)+'</b><div>贊助 NT$ '+fm(L.a)+' · 累計 NT$ '+fm(L.total)+'</div><div>'+title(L.rank,L.a,L.total)+' · 排名 #'+(L.rank+1)+'</div></div>';
+   else h+='<p class="en" style="margin-top:10px">累計假贊助 NT$ '+fm(L.total)+'，榜單第 '+(L.rank+1)+' 名。Total pretend-sponsored NT$ '+fm(L.total)+', rank #'+(L.rank+1)+'.</p>';
+   h+='<p style="font-size:14px">這是尾牙遊戲的搞笑彩蛋。真想支持我們，就去報名尾牙吧！</p><p class="en">A joke Easter egg. If you really want to support us, sign up for the Year-End Game Cup!</p></div>';
+   h+='<a class="spGo g" style="display:block;text-align:center;text-decoration:none" href="'+CTA+'" target="_blank" rel="noopener">🎁 報名尾牙遊戲 Sign up ➜</a><button class="spGo s" data-a="again">再贊助一次 Sponsor again 💸</button><button class="spGo s" data-a="board">看榜單 Leaderboard 🏆</button>';
+  }else{
+   h+='<div class="spBig"><div class="ic">'+stp.ic+'</div><p>'+stp.zh+'</p><p class="en">'+stp.en+'</p></div><button class="spGo" data-a="next">'+(S.step>=S.steps.length-2?'然後呢？ And then?':'下一步 Next')+' ▶</button>';
+  }
+ }else{
+  const pct=Math.min(100,((load().total||0)+12345)/goal*100);
+  h+='<div style="font-size:12px;color:#aab4e6">目標：買下整間公司 Goal: buy the whole company<div class="spBar"><i style="width:'+pct.toFixed(3)+'%"></i></div>已達成 '+pct.toFixed(3)+'%　NT$ '+fm((load().total||0)+12345)+' / '+fm(goal)+'</div>';
+  h+='<div class="spG">'+AMTS.map(a=>'<button data-amt="'+a[0]+'" class="'+(S.amt===a[0]?'on':'')+'">NT$'+fm(a[0])+'</button>').join('')+'</div>';
+  const cur=AMTS.find(a=>a[0]===S.amt);h+='<div class="spQ">'+(cur?'≈ '+cur[1]:'自訂金額 Custom amount')+'</div>';
+  h+='<div class="spR"><input id="spA" type="number" inputmode="numeric" min="1" max="99999999" placeholder="自訂金額 Custom NT$" value="'+(cur?'':S.amt)+'"></div>';
+  h+='<div style="font-size:12px;color:#8fa0ff;margin-top:4px">付款方式 Payment method</div><div class="spP">'+PAYS.map(p=>'<button data-pay="'+p[0]+'" class="'+(S.pay===p[0]?'on':'')+'">'+p[1]+' '+p[2]+'<small>'+p[3]+'</small></button>').join('')+'</div>';
+  const pp=PAYS.find(p=>p[0]===S.pay);h+='<div class="spQ">'+pp[4]+'</div>';
+  h+='<div class="spR"><input id="spN" maxlength="10" placeholder="榜單顯示名稱 Name on leaderboard" value="'+esc(nameIn())+'"></div>';
+  h+='<button class="spGo" data-a="pay">確認贊助 Confirm NT$ '+fm(S.amt)+' 💸</button><div class="spNote">🎭 純屬搞笑：不會扣款，也不會收集任何付款資料。 A joke only — nothing is charged and no payment info is collected.</div>';
+ }
+ C.innerHTML=h}
+function open(tab){S.tab=tab||'f';M.classList.add('on');render()}
+function close(){M.classList.remove('on')}
+function runPay(){
+ const e=document.getElementById('spN');if(e)S.name=e.value;
+ const a=Math.max(1,Math.min(99999999,Math.floor(+S.amt)||0));if(!a)return;
+ S.amt=a;const nm=(nameIn()||'神秘富豪');
+ const d=load();d.name=nm;d.count=(d.count||0)+1;d.total=(d.total||0)+a;save(d);
+ const b=board(),rank=b.findIndex(x=>x.me);
+ S.last={a,name:nm,total:d.total,rank};
+ const L=[{ic:'🏦',zh:'正在連線銀行…',en:'Connecting to the bank…'},{ic:'👛',zh:'正在確認你的荷包…',en:'Checking your wallet…'},{ic:'🎭',zh:'正在假裝扣款…',en:'Pretending to charge you…'}];
+ S.steps=L.map(x=>Object.assign({kind:'load'},x)).concat(steps(a,d.count,nm),[{kind:'reveal'}]);S.step=0;S.tab='r';render();adv()}
+let tm=0;
+function adv(){
+ clearTimeout(tm);const stp=S.steps[S.step];if(!stp||stp.kind!=='load')return;
+ render();requestAnimationFrame(()=>{const p=document.getElementById('spPg');if(p)p.style.width='100%'});
+ tm=setTimeout(()=>{S.step++;onStep();},800)}
+function onStep(){
+ const stp=S.steps[S.step];const T=tierOf(S.last.a);
+ if(stp.kind==='load'){adv();return}
+ render();
+ if(stp.kind==='reveal'){rain(Math.min(160,20+Math.floor(S.last.a/40)),['🎉','🤡','💸','🎊','🪙','😂']);return}
+ const em=T>=3?['💸','🤑','💰','👑','🚀']:T>=1?['💸','🎉','🪙']:['🪙','💦'];
+ rain(5+T*12,em);
+ if(T>=3){C.classList.remove('shake');void C.offsetWidth;C.classList.add('shake')}}
+btn.onclick=()=>open('f');
+M.addEventListener('click',e=>{
+ if(e.target===M||e.target.id==='spX'){close();return}
+ const t=e.target.closest('[data-t]');if(t){S.tab=t.dataset.t;render();return}
+ const am=e.target.closest('[data-amt]');if(am){S.amt=+am.dataset.amt;const n=document.getElementById('spN');if(n)S.name=n.value;render();return}
+ const py=e.target.closest('[data-pay]');if(py){S.pay=py.dataset.pay;const n=document.getElementById('spN');if(n)S.name=n.value;render();return}
+ const ac=e.target.closest('[data-a]');if(!ac)return;const a=ac.dataset.a;
+ if(a==='pay')runPay();
+ else if(a==='next'){S.step++;onStep()}
+ else if(a==='again'){S.tab='f';render()}
+ else if(a==='board'){S.tab='b';render()}});
+M.addEventListener('input',e=>{if(e.target.id==='spA'){const v=Math.floor(+e.target.value);if(v>0){S.amt=v;const g=C.querySelector('.spGo[data-a=pay]');if(g)g.textContent='確認贊助 Confirm NT$ '+fm(v)+' 💸';C.querySelectorAll('.spG button').forEach(b=>b.classList.remove('on'));const q=C.querySelector('.spQ');if(q)q.textContent='自訂金額 Custom amount'}}});
+M.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close()});M.addEventListener('keyup',e=>e.stopPropagation());
+window.__spOpen=open;
+})();
+
 </script></body></html>
