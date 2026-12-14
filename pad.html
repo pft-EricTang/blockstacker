@@ -42,7 +42,7 @@ body.jl .mini{left:4%}body.jr .mini{right:4%}
 .cap,.home{position:absolute;top:calc(var(--H)*.23)}
 .cap{right:4.5%;width:calc(var(--H)*.085);height:calc(var(--H)*.085);border-radius:3px;background:#1f1f23;box-shadow:inset 0 0 0 2px #2c2c32}
 .home{left:4%;width:calc(var(--H)*.1);height:calc(var(--H)*.1);border-radius:50%;background:#1f1f23;box-shadow:0 0 0 2px #c9c9cf55;color:#bbb;font-size:calc(var(--H)*.06);display:flex;align-items:center;justify-content:center}
-body.jl .home,body.jr .cap,body.jl .pl,body.jr .mn{display:none}
+body.jl .home,body.jr .cap,body.jl .mini.mp,body.jr .mini.mn{display:none}
 /* stick on the left */
 .stick{position:absolute;left:9%;top:29%;width:calc(var(--U)*.52);height:calc(var(--U)*.52);border-radius:50%;background:radial-gradient(circle,#18181b 0 60%,#2a2a2f 62% 100%);box-shadow:inset 0 3px 8px #000c,0 1px 0 #ffffff30}
 .stick .knob{position:absolute;left:50%;top:50%;width:72%;height:72%;margin:-36% 0 0 -36%;border-radius:50%;
@@ -96,7 +96,7 @@ body.jr .cl .lbl{transform:rotate(90deg)}
     <div class="rail"></div>
     <button class="slr sl" data-b="L">SL</button><button class="slr sr" data-b="R">SR</button>
     <button class="mini mn" data-b="PLUS" aria-label="minus">−</button>
-    <button class="mini pl" data-b="PLUS" aria-label="plus">+</button>
+    <button class="mini mp" data-b="PLUS" aria-label="plus">+</button>
     <span class="cap"></span><span class="home">⌂</span>
     <div class="stick" id="lstick"><div class="knob"></div></div>
     <div class="cl">
