@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手把畫面預覽 Controller preview</title>
+<meta name="robots" content="noindex">
+<style>body{margin:0;background:#555;font:13px system-ui,"Noto Sans TC",sans-serif;color:#fff;padding:10px}
+.f{display:inline-block;margin:0 10px 10px 0;vertical-align:top}.f iframe{display:block;border:0;background:#000;box-shadow:0 0 0 2px #000}</style></head>
+<body><div id="box"></div>
+<script>
+// 開發用：用手機尺寸檢查手把排版 Dev only: check the controller layout at phone sizes. ?s=844x390,667x375
+const q=new URLSearchParams(location.search);const sizes=(q.get('s')||'844x390').split(',');
+for(const s of sizes){const[w,h]=s.split('x').map(Number);if(!w||!h)continue;const d=document.createElement('div');d.className='f';
+ d.innerHTML='<div>'+w+' × '+h+'</div><iframe width="'+w+'" height="'+h+'" src="pad.html?c='+encodeURIComponent((q.get('c')||'TEST').slice(0,4))+'"></iframe>';box.appendChild(d)}
+</script></body></html>
