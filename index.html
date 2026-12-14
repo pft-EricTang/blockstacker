@@ -1634,5 +1634,9 @@ window.__spOpen=open;
 })();
 
 </script>
+<script src="pad-bridge.js"></script>
+<script>/* 模擬 Switch 手把：手機當手把 Phone-as-Switch-controller */
+if(window.PadBridge&&!(typeof claude!=='undefined'&&claude&&typeof claude.use==='function'))PadBridge.mount(document.querySelector('.notice'),'after');
+</script>
 </body>
 </html>

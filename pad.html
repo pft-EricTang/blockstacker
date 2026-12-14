@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b1b1f">
+<title>模擬 Switch 手把 | Phone Switch Controller</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--body:#2a2a30;--body2:#202026;--btn:#3a3a42;--btn2:#4a4a54;--tx:#f2f2f5;--mut:#9a9aa8;--red:#e60012;--blue:#00b8f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* ---------- pairing screen ---------- */
+#join{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 30% 20%,#3a0a10,#111 70%);touch-action:auto;user-select:auto;-webkit-user-select:auto}
+#join .bx{width:min(420px,100%);background:#1d1d23;border:1px solid #33333d;border-radius:16px;padding:22px}
+#join h1{margin:0 0 4px;font-size:20px}#join h1 small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+#join p{font-size:14px;line-height:1.5;color:#cfcfd8}
+#join input{width:100%;font:800 34px ui-monospace,Menlo,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;background:#111;color:#ffc857;border:2px solid #44444f;border-radius:12px;padding:10px}
+#join .go{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:16px}
+#join .err{color:#f87171;font-size:13px;min-height:18px;margin-top:6px}
+
+/* ---------- controller ---------- */
+#pad{position:fixed;inset:0;display:grid;grid-template-columns:1fr minmax(120px,22vw) 1fr;background:linear-gradient(180deg,var(--body),var(--body2));
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.side{position:relative}
+.sh{position:absolute;top:0;display:flex;gap:2vw;width:62%}
+.side.l .sh{left:2%}.side.r .sh{right:2%;flex-direction:row-reverse}
+.sh button{flex:1;height:min(13vh,58px);border-radius:14px 14px 10px 10px;border:1px solid #55555f;background:linear-gradient(180deg,#4b4b55,#36363e);font-weight:800;font-size:min(4.6vh,20px);letter-spacing:.04em}
+.sh button.z{background:linear-gradient(180deg,#3d3d46,#2c2c33);color:#d6d6e0}
+/* sticks / dpad positions follow the Pro Controller: left stick top, D-pad lower; ABXY top, right stick lower */
+.stick{position:absolute;width:min(40vh,42vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#1a1a1f 0 58%,#2f2f37 60% 100%);border:2px solid #44444f;box-shadow:inset 0 4px 14px #0008}
+.stick .knob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a5a66,#2b2b32 70%);border:2px solid #61616d;box-shadow:0 4px 10px #000a;transition:transform .06s}
+.stick.on .knob{transition:none}
+.side.l .stick{left:4%;top:20%}
+.side.r .stick{right:34%;top:64%;width:min(28vh,28vw);opacity:.5;pointer-events:none;z-index:0}
+.face{z-index:1}
+.dpad{position:absolute;right:4%;top:56%;width:min(40vh,40vw);aspect-ratio:1}
+.dpad i{position:absolute;width:34%;height:34%;background:linear-gradient(180deg,#45454f,#34343c);border:1px solid #5a5a66;border-radius:8px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:min(5vh,22px);color:#cfcfd8}
+.dpad i.u{left:33%;top:0}.dpad i.d{left:33%;bottom:0}.dpad i.lf{left:0;top:33%}.dpad i.rt{right:0;top:33%}
+.dpad i.on{background:linear-gradient(180deg,#6a6a78,#55555f);color:#fff;transform:scale(.95)}
+.face{position:absolute;right:4%;top:17%;width:min(46vh,44vw);aspect-ratio:1}
+.face button{position:absolute;width:33%;height:33%;border-radius:50%;border:2px solid #5a5a66;background:radial-gradient(circle at 40% 35%,#55555f,#33333a 75%);font-weight:900;font-size:min(7vh,30px);box-shadow:0 4px 10px #0008}
+.face .x{left:33.5%;top:0}.face .b{left:33.5%;bottom:0}.face .y{left:0;top:33.5%}.face .a{right:0;top:33.5%}
+.face button small{display:block;font-size:min(2.4vh,10px);font-weight:700;color:#bdbdca;margin-top:-2px}
+.face .y{opacity:.6}
+button.on,.sh button.on{filter:brightness(1.6);transform:scale(.94)}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2vh 0;gap:1vh;min-width:0}
+.pm{display:flex;justify-content:space-between;width:100%;padding:0 2px}
+.pm button{width:min(11vh,46px);height:min(11vh,46px);border-radius:50%;border:1px solid #5a5a66;background:#3a3a42;font-size:min(6vh,26px);font-weight:900;line-height:1}
+.conn{text-align:center;font-size:min(3.2vh,13px);line-height:1.35}
+.conn b{display:inline-block;padding:3px 10px;border-radius:999px;background:#5b4a14;color:#ffd76a;font-size:min(3.2vh,13px)}
+.conn b.on{background:#14532d;color:#86efac}.conn b.e{background:#5b1414;color:#fca5a5}
+.conn .cd{font:800 min(5vh,20px) ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#ffc857;margin-top:4px}
+.conn small{color:var(--mut);display:block}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tools button{border:1px solid #4a4a55;background:#2c2c33;border-radius:999px;padding:5px 10px;font-size:min(3vh,12px);font-weight:700}
+.home{display:flex;gap:4vw;align-items:center}
+.home span{width:min(7vh,28px);height:min(7vh,28px);border-radius:50%;background:#3a3a42;border:1px solid #55555f;display:flex;align-items:center;justify-content:center;font-size:min(3.6vh,14px);color:#bbb}
+.home span.cap{border-radius:6px;width:min(6vh,24px);height:min(6vh,24px)}
+.brand{font-size:min(2.6vh,11px);color:#77778a;letter-spacing:.12em;font-weight:800}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px;touch-action:auto}
+.ov .bx{position:relative;max-width:640px;width:100%;max-height:92vh;overflow:auto;background:#1d1d23;border:1px solid #33333d;border-radius:14px;padding:16px 16px 12px}
+.ov .xx{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font:700 16px system-ui}
+.ov h2{margin:0 36px 6px 0;font-size:17px}.ov h2 small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.ov table{width:100%;border-collapse:collapse;font-size:13px}.ov td{border-top:1px solid #2f2f38;padding:5px 4px;vertical-align:top}
+.ov td:first-child{white-space:nowrap;font-weight:800;color:#ffc857;width:1%}.ov td small{color:var(--mut)}
+#rot .bx{text-align:center;font-size:16px;line-height:1.6}#rot .ph{font-size:56px;display:inline-block;animation:rr 1.6s infinite}
+@keyframes rr{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+</style>
+</head>
+<body>
+
+<div id="join" class="hidden"><div class="bx">
+  <h1>🎮 模擬 Switch 手把<small>Phone as a Switch controller</small></h1>
+  <p>在電腦的遊戲頁按「模擬 Switch 手把」，輸入畫面上的 4 位代碼。<br><small style="color:#9a9aa8">On the computer, open the game and press “Phone as Switch controller”, then enter the 4-character code shown there.</small></p>
+  <input id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+  <div class="err" id="jerr"></div>
+  <button class="go" id="goBtn">連線 Connect</button>
+</div></div>
+
+<div id="pad" class="hidden">
+  <div class="side l">
+    <div class="sh"><button class="z" data-b="ZL">ZL</button><button data-b="L">L</button></div>
+    <div class="stick" id="lstick"><div class="knob"></div></div>
+    <div class="dpad" id="dpad"><i class="u">▲</i><i class="lf">◀</i><i class="rt">▶</i><i class="d">▼</i></div>
+  </div>
+  <div class="mid">
+    <div class="pm"><button data-b="MINUS" aria-label="minus">−</button><button data-b="PLUS" aria-label="plus">+</button></div>
+    <div class="conn"><b id="cst">連線中… Connecting…</b><div class="cd" id="ccode"></div><small id="cgame"></small></div>
+    <div class="tools"><button id="fsBtn">⛶ 全螢幕 Full</button><button id="helpBtn">? 按鍵 Keys</button><button id="chgBtn">換代碼 Code</button></div>
+    <div class="home"><span class="cap">◉</span><span>⌂</span></div>
+    <div class="brand">PRO CONTROLLER</div>
+  </div>
+  <div class="side r">
+    <div class="sh"><button class="z" data-b="ZR">ZR</button><button data-b="R">R</button></div>
+    <div class="face">
+      <button class="x" data-b="X">X<small>大招 Ult</small></button>
+      <button class="y" data-b="Y">Y<small>—</small></button>
+      <button class="a" data-b="A">A<small>右轉 ↻</small></button>
+      <button class="b" data-b="B">B<small>左轉 ↺</small></button>
+    </div>
+    <div class="stick" id="rstick" aria-hidden="true"><div class="knob"></div></div>
+  </div>
+</div>
+
+<div class="ov hidden" id="help"><div class="bx">
+  <button class="xx" data-close="help" aria-label="close">✕</button>
+  <h2>按鍵對照（照「魔法氣泡 特趣思」Switch 版）<small>Button map (Puyo Puyo Tetris on Switch)</small></h2>
+  <table>
+    <tr><td>十字鍵 / 左搖桿 ← →</td><td>左右移動<br><small>Move left / right</small></td></tr>
+    <tr><td>十字鍵 / 左搖桿 ↓</td><td>軟降（加速落下）<br><small>Soft drop</small></td></tr>
+    <tr><td>十字鍵 / 左搖桿 ↑</td><td>硬降（直接落地）<br><small>Hard drop</small></td></tr>
+    <tr><td>A</td><td>向右轉（順時針）<br><small>Rotate right (clockwise)</small></td></tr>
+    <tr><td>B</td><td>向左轉（逆時針）<br><small>Rotate left (counter-clockwise)</small></td></tr>
+    <tr><td>L / R / ZL / ZR</td><td>HOLD 暫存方塊<br><small>Hold piece</small></td></tr>
+    <tr><td>＋</td><td>暫停 / 開始<br><small>Pause / start</small></td></tr>
+    <tr><td>−</td><td>打開這個說明<br><small>Show this help</small></td></tr>
+    <tr><td>X</td><td>大招（本遊戲額外功能，魔法氣泡沒有）<br><small>Ultimate (extra in this game only)</small></td></tr>
+  </table>
+</div></div>
+
+<div class="ov hidden" id="rot"><div class="bx">
+  <button class="xx" data-close="rot" aria-label="close">✕</button>
+  <div class="ph">📱</div><br>請把手機橫放，像拿 Switch 手把一樣<br><small style="color:#9a9aa8">Turn your phone sideways and hold it like a Switch controller.</small>
+</div></div>
+
+<script>
+'use strict';
+const CFG={url:'https://nqkvrpvadfqpyjqbkvxv.supabase.co',key:'sb_publishable_gT1l6dx42Am44wLbEU71bA_JcPGr0ZT'};
+const $=id=>document.getElementById(id);
+const ID=Math.random().toString(36).slice(2,10);
+let code='',sb=null,ch=null,lastOk=0,hiT=0,stT=0,ready=false,lastChg=0;
+const held={};                     // button -> true
+
+/* ---------- networking ---------- */
+function tx(event,payload){if(!ch||!ready)return;try{ch.send({type:'broadcast',event,payload}).catch(()=>{})}catch(e){}}
+function setConn(){const on=Date.now()-lastOk<6500;const b=$('cst');
+  if(!ready){b.className='';b.textContent='連線中… Connecting…'}
+  else if(on){b.className='on';b.textContent='✅ 已連線 Connected'}
+  else{b.className='';b.textContent='⏳ 找電腦中… Looking for computer…'}}
+function start(c){
+  code=c;$('ccode').textContent=code;$('join').classList.add('hidden');$('pad').classList.remove('hidden');
+  const u=new URL(location.href);u.searchParams.set('c',code);history.replaceState(null,'',u.toString());
+  try{localStorage.setItem('pf_padcode_last',code)}catch(e){}
+  if(!window.supabase){$('cst').className='e';$('cst').textContent='⚠️ 無法載入連線元件 Could not load';return}
+  sb=sb||window.supabase.createClient(CFG.url,CFG.key,{realtime:{params:{eventsPerSecond:60}}});
+  if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null;ready=false}
+  ch=sb.channel('bspad-'+code,{config:{broadcast:{self:false,ack:false}}});
+  ch.on('broadcast',{event:'ok'},()=>{lastOk=Date.now();setConn()});
+  ch.subscribe(s=>{if(s==='SUBSCRIBED'){ready=true;tx('hi',{id:ID});setConn()}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){$('cst').className='e';$('cst').textContent='⚠️ 連線失敗，重新整理 Reload'}});
+  clearInterval(hiT);hiT=setInterval(()=>{if(!document.hidden)tx('hi',{id:ID});setConn()},2000);
+  clearInterval(stT);stT=setInterval(()=>{const h=Object.keys(held).filter(k=>held[k]);if(!document.hidden&&(h.length||Date.now()-lastChg<1500))tx('st',{id:ID,h})},300); // keep repeating briefly after a release, so a lost key-up can't leave a key stuck
+}
+function press(b,d){
+  d=!!d;if(!!held[b]===d)return;held[b]=d;lastChg=Date.now();
+  if(b==='MINUS'){if(d)toggleHelp();return}
+  tx('p',{id:ID,b,d:d?1:0});
+  if(d&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  if(!d&&!Object.keys(held).some(k=>held[k]))tx('st',{id:ID,h:[]});
+}
+function releaseAll(){Object.keys(held).forEach(k=>{if(held[k])press(k,0)});document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))}
+
+/* ---------- buttons ---------- */
+document.querySelectorAll('[data-b]').forEach(el=>{
+  const b=el.dataset.b;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}el.classList.add('on');press(b,1)});
+  const up=e=>{el.classList.remove('on');press(b,0)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
+});
+
+/* ---------- D-pad and left stick: directions from finger position, sliding allowed ---------- */
+function dirs(dx,dy,r,dead){ // returns set of 'U','D','L','R'
+  const s=new Set(),ax=Math.abs(dx),ay=Math.abs(dy),m=Math.hypot(dx,dy);
+  if(m<r*dead)return s;
+  // up = hard drop: only when clearly upward, so sliding sideways never drops by accident
+  if(dy<0&&ay>ax*1.3){s.add('U');return s}
+  if(ax>ay*0.5)s.add(dx<0?'L':'R');
+  if(dy>0&&ay>ax*0.5)s.add('D');
+  return s;
+}
+function dirControl(el,prefix,opts){
+  let pid=null;const knob=el.querySelector('.knob');const parts=opts.parts||{};
+  const apply=set=>{['U','D','L','R'].forEach(k=>{const on=set.has(k);press(prefix+k,on);if(parts[k])parts[k].classList.toggle('on',on)})};
+  const at=e=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=r.width/2;
+    let dx=e.clientX-cx,dy=e.clientY-cy;
+    if(knob){const m=Math.hypot(dx,dy),lim=rad*0.55;const k=m>lim?lim/m:1;knob.style.transform='translate('+(dx*k)+'px,'+(dy*k)+'px)'}
+    apply(dirs(dx,dy,rad,opts.dead))};
+  el.addEventListener('pointerdown',e=>{if(pid!==null)return;e.preventDefault();pid=e.pointerId;try{el.setPointerCapture(pid)}catch(x){}el.classList.add('on');at(e)});
+  el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;at(e)});
+  const end=e=>{if(e.pointerId!==pid)return;pid=null;el.classList.remove('on');if(knob)knob.style.transform='';apply(new Set())};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
+}
+const dp=$('dpad');
+dirControl(dp,'D',{dead:0.18,parts:{U:dp.querySelector('.u'),D:dp.querySelector('.d'),L:dp.querySelector('.lf'),R:dp.querySelector('.rt')}});
+dirControl($('lstick'),'S',{dead:0.3});
+
+/* ---------- help, rotate hint, fullscreen ---------- */
+function toggleHelp(){$('help').classList.toggle('hidden')}
+$('helpBtn').addEventListener('click',toggleHelp);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const o=$(b.dataset.close);o.classList.add('hidden');if(o.id==='rot')rotClosed=true}));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o){o.classList.add('hidden');if(o.id==='rot')rotClosed=true}}));
+let rotClosed=false; // only for this view: a refresh shows the hint again
+function checkRot(){const portrait=innerHeight>innerWidth;$('rot').classList.toggle('hidden',!portrait||rotClosed||$('pad').classList.contains('hidden'))}
+addEventListener('resize',checkRot);addEventListener('orientationchange',()=>setTimeout(checkRot,200));
+$('fsBtn').addEventListener('click',async()=>{try{const d=document.documentElement;
+  if(!document.fullscreenElement){await (d.requestFullscreen||d.webkitRequestFullscreen).call(d);try{await screen.orientation.lock('landscape')}catch(e){}}
+  else await document.exitFullscreen()}catch(e){}});
+$('chgBtn').addEventListener('click',()=>{releaseAll();showJoin('')});
+let wl=null;async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+addEventListener('pointerdown',wake,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();tx('bye',{id:ID})}else{wake();tx('hi',{id:ID})}});
+addEventListener('pagehide',()=>{releaseAll();clearInterval(hiT);clearInterval(stT);tx('bye',{id:ID})});
+addEventListener('pageshow',e=>{if(e.persisted&&code)start(code)});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- pairing ---------- */
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+function showJoin(pre){$('pad').classList.add('hidden');$('join').classList.remove('hidden');$('rot').classList.add('hidden');const i=$('codeIn');i.value=pre||'';setTimeout(()=>i.focus(),50)}
+$('codeIn').addEventListener('input',e=>{e.target.value=norm(e.target.value);$('jerr').textContent=''});
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('goBtn').click()});
+$('goBtn').addEventListener('click',()=>{const c=norm($('codeIn').value);if(c.length!==4){$('jerr').textContent='請輸入 4 位代碼 Enter the 4-character code';return}start(c);checkRot()});
+(function(){const c=norm(new URLSearchParams(location.search).get('c'));
+  if(c.length===4){start(c);checkRot()}else{let last='';try{last=localStorage.getItem('pf_padcode_last')||''}catch(e){}showJoin(last)}})();
+setInterval(setConn,1000);
+window.__pad={press,dirs,held,touch:()=>{lastChg=Date.now()},state:()=>({code,ready,lastOk})};
+</script>
+</body>
+</html>

@@ -899,4 +899,10 @@ window.__spOpen=open;
  scan();setTimeout(scan,500);setTimeout(scan,2000);
 })();
 
+</script>
+<script src="pad-bridge.js"></script>
+<script>/* 模擬 Switch 手把：手機當手把 Phone-as-Switch-controller */
+if(window.PadBridge)PadBridge.mount(document.querySelector('#lobby .cta'),'after',{onPlus(){
+  const vis=el=>el&&!el.disabled&&el.offsetParent!==null&&getComputedStyle(el).display!=='none';
+  const b=[document.getElementById('bBack'),document.getElementById('bStart')].find(vis);if(b)b.click();}});
 </script></body></html>
