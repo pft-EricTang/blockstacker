@@ -9,5 +9,5 @@
 // 開發用：用手機尺寸檢查手把排版 Dev only: check the controller layout at phone sizes. ?s=844x390,667x375
 const q=new URLSearchParams(location.search);const sizes=(q.get('s')||'844x390').split(',');
 for(const s of sizes){const[w,h]=s.split('x').map(Number);if(!w||!h)continue;const d=document.createElement('div');d.className='f';
- d.innerHTML='<div>'+w+' × '+h+'</div><iframe width="'+w+'" height="'+h+'" src="pad.html?c='+encodeURIComponent((q.get('c')||'TEST').slice(0,4))+'"></iframe>';box.appendChild(d)}
+ d.innerHTML='<div>'+w+' × '+h+'</div><iframe width="'+w+'" height="'+h+'" src="pad.html?c='+encodeURIComponent((q.get('c')||'TEST').slice(0,4))+'&v='+Date.now()+'"></iframe>';box.appendChild(d)}
 </script></body></html>

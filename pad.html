@@ -37,11 +37,11 @@ body.jr .jc{background:linear-gradient(180deg,var(--red),var(--red2))}
 .slr{position:absolute;top:0;width:19%;height:calc(var(--H)*.17);border:0;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#26262c,#3d3d45);color:#eee;font-weight:800;font-size:calc(var(--H)*.06);box-shadow:0 3px 4px #0007}
 .slr.sl{left:7%}.slr.sr{right:7%}
 /* small round − / + and capture / home */
-.mini{position:absolute;top:calc(var(--H)*.22);width:calc(var(--H)*.11);height:calc(var(--H)*.11);border-radius:50%;border:0;background:#1f1f23;color:#ddd;font-size:calc(var(--H)*.09);font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 3px #0006}
-body.jl .mini{left:6%}body.jr .mini{right:6%}
+.mini{position:absolute;top:calc(var(--H)*.2);width:calc(var(--H)*.11);height:calc(var(--H)*.11);border-radius:50%;border:0;background:#1f1f23;color:#ddd;font-size:calc(var(--H)*.09);font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 3px #0006}
+body.jl .mini{left:4%}body.jr .mini{right:4%}
 .cap,.home{position:absolute;top:calc(var(--H)*.23)}
-.cap{right:6%;width:calc(var(--H)*.085);height:calc(var(--H)*.085);border-radius:3px;background:#1f1f23;box-shadow:inset 0 0 0 2px #2c2c32}
-.home{left:6%;width:calc(var(--H)*.1);height:calc(var(--H)*.1);border-radius:50%;background:#1f1f23;box-shadow:0 0 0 2px #c9c9cf55;color:#bbb;font-size:calc(var(--H)*.06);display:flex;align-items:center;justify-content:center}
+.cap{right:4.5%;width:calc(var(--H)*.085);height:calc(var(--H)*.085);border-radius:3px;background:#1f1f23;box-shadow:inset 0 0 0 2px #2c2c32}
+.home{left:4%;width:calc(var(--H)*.1);height:calc(var(--H)*.1);border-radius:50%;background:#1f1f23;box-shadow:0 0 0 2px #c9c9cf55;color:#bbb;font-size:calc(var(--H)*.06);display:flex;align-items:center;justify-content:center}
 body.jl .home,body.jr .cap,body.jl .pl,body.jr .mn{display:none}
 /* stick on the left */
 .stick{position:absolute;left:9%;top:29%;width:calc(var(--U)*.52);height:calc(var(--U)*.52);border-radius:50%;background:radial-gradient(circle,#18181b 0 60%,#2a2a2f 62% 100%);box-shadow:inset 0 3px 8px #000c,0 1px 0 #ffffff30}
@@ -50,7 +50,7 @@ body.jl .home,body.jr .cap,body.jl .pl,body.jr .mn{display:none}
 .stick .knob::after{content:"";position:absolute;inset:22%;border-radius:50%;background:repeating-radial-gradient(circle,#34343a 0 2px,#2c2c32 2px 4px)}
 .stick.on .knob{transition:none}
 /* four round buttons on the right: right = A (rotate right), down = B (rotate left) */
-.cl{position:absolute;right:7%;top:25%;width:calc(var(--U)*.62);height:calc(var(--U)*.62)}
+.cl{position:absolute;right:9%;top:29%;width:calc(var(--U)*.62);height:calc(var(--U)*.62)}
 .cl button{position:absolute;width:36%;height:36%;border-radius:50%;border:0;background:radial-gradient(circle at 45% 35%,#33333a,#1b1b1f 70%);color:#e8e8ee;
   display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--U)*.075);box-shadow:0 3px 4px #0007,inset 0 1px 1px #ffffff22}
 .cl .pt{left:32%;top:0}.cl .pb{left:32%;bottom:0}.cl .pl{left:0;top:32%}.cl .pr{right:0;top:32%}
