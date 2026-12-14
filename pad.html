@@ -138,13 +138,14 @@ body.jr .cl .lbl{transform:rotate(90deg)}
 const CFG={url:'https://nqkvrpvadfqpyjqbkvxv.supabase.co',key:'sb_publishable_gT1l6dx42Am44wLbEU71bA_JcPGr0ZT'};
 const $=id=>document.getElementById(id);
 const ID=Math.random().toString(36).slice(2,10);
-let code='',sb=null,ch=null,lastOk=0,hiT=0,stT=0,ready=false,lastChg=0;
+let code='',sb=null,ch=null,lastOk=0,lastBusy=0,hiT=0,stT=0,ready=false,lastChg=0;
 const held={};                     // button -> true
 
 /* ---------- networking ---------- */
 function tx(event,payload){if(!ch||!ready)return;try{ch.send({type:'broadcast',event,payload}).catch(()=>{})}catch(e){}}
 function setConn(){const on=Date.now()-lastOk<6500;const b=$('cst');
   if(!ready){b.className='';b.textContent='連線中… Connecting…'}
+  else if(Date.now()-lastBusy<6500){b.className='e';b.textContent='⚠️ 這個代碼已有別的手機在用。每個遊戲視窗配一支手機，請到另一個視窗掃它的 QR code Code in use: one phone per game window'}
   else if(on){b.className='on';b.textContent='✅ 已連線 Connected'}
   else{b.className='';b.textContent='⏳ 找電腦中… Looking for computer…'}}
 function start(c){
@@ -155,7 +156,8 @@ function start(c){
   sb=sb||window.supabase.createClient(CFG.url,CFG.key,{realtime:{params:{eventsPerSecond:60}}});
   if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null;ready=false}
   ch=sb.channel('bspad-'+code,{config:{broadcast:{self:false,ack:false}}});
-  ch.on('broadcast',{event:'ok'},()=>{lastOk=Date.now();setConn()});
+  ch.on('broadcast',{event:'ok'},({payload:m})=>{if(m&&m.id&&m.id!==ID)return;lastOk=Date.now();lastBusy=0;setConn()});
+  ch.on('broadcast',{event:'busy'},({payload:m})=>{if(!m||m.id!==ID)return;lastBusy=Date.now();lastOk=0;setConn()});
   ch.subscribe(s=>{if(s==='SUBSCRIBED'){ready=true;tx('hi',{id:ID});setConn()}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){$('cst').className='e';$('cst').textContent='⚠️ 連線失敗，重新整理 Reload'}});
   clearInterval(hiT);hiT=setInterval(()=>{if(!document.hidden)tx('hi',{id:ID});setConn()},2000);
   clearInterval(stT);stT=setInterval(()=>{const h=Object.keys(held).filter(k=>held[k]);if(!document.hidden&&(h.length||Date.now()-lastChg<1500))tx('st',{id:ID,h})},300); // keep repeating briefly after a release, so a lost key-up can't leave a key stuck

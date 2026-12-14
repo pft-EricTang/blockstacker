@@ -44,15 +44,17 @@ function connect(){
   if(!/^[A-Z0-9]{4}$/.test(code)){code=mkCode();try{sessionStorage.setItem('pf_padcode',code)}catch(e){}}
   sb=sb||window.supabase.createClient(CFG.url,CFG.key,{realtime:{params:{eventsPerSecond:60}}});
   ch=sb.channel('bspad-'+code,{config:{broadcast:{self:false,ack:false}}});
-  ch.on('broadcast',{event:'p'},({payload:m})=>{if(!m)return;onPhone(m.id);press(String(m.b),m.d?1:0)});
-  ch.on('broadcast',{event:'st'},({payload:m})=>{if(!m)return;onPhone(m.id);reconcile(m.h)});
-  ch.on('broadcast',{event:'hi'},({payload:m})=>{if(!m)return;onPhone(m.id);send('ok',{id:m.id})});
-  ch.on('broadcast',{event:'bye'},()=>{releaseAll();phoneId=null;setStatus('wait')});
+  ch.on('broadcast',{event:'p'},({payload:m})=>{if(!m||other(m.id))return;onPhone(m.id);press(String(m.b),m.d?1:0)});
+  ch.on('broadcast',{event:'st'},({payload:m})=>{if(!m||other(m.id))return;onPhone(m.id);reconcile(m.h)});
+  ch.on('broadcast',{event:'hi'},({payload:m})=>{if(!m||other(m.id))return;onPhone(m.id);send('ok',{id:m.id})});
+  ch.on('broadcast',{event:'bye'},({payload:m})=>{if(m&&m.id&&phoneId&&m.id!==phoneId)return;releaseAll();phoneId=null;setStatus('wait')});
   ch.subscribe(s=>{if(s==='SUBSCRIBED'){setStatus(phoneId?'on':'wait');send('ok',{})}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')setStatus('err')});
   clearInterval(wd);wd=setInterval(()=>{if(phoneId&&Date.now()-lastRx>5000){releaseAll();phoneId=null;setStatus('wait')}},1000);
   setStatus('wait');
 }
 function send(event,payload){try{ch&&ch.send({type:'broadcast',event,payload}).catch(()=>{})}catch(e){}}
+// one phone per game window: a second phone on the same code is told it's busy and ignored
+function other(id){if(phoneId&&id&&id!==phoneId&&Date.now()-lastRx<5000){send('busy',{id});return true}return false}
 function onPhone(id){lastRx=Date.now();if(phoneId!==id){const first=!phoneId;phoneId=id||'x';setStatus('on');if(first)toast('🎮 手把已連線 Controller connected')}}
 function newCode(){releaseAll();try{ch&&sb.removeChannel(ch)}catch(e){}ch=null;phoneId=null;try{sessionStorage.removeItem('pf_padcode')}catch(e){}connect();if(ui&&ui.m.classList.contains('on'))openModal()}
 
