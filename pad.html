@@ -39,7 +39,7 @@ body.jr .jc{background:linear-gradient(180deg,var(--red),var(--red2))}
 /* small round − / + and capture / home */
 .mini{position:absolute;top:calc(var(--H)*.2);width:calc(var(--H)*.11);height:calc(var(--H)*.11);border-radius:50%;border:0;background:#1f1f23;color:#ddd;font-size:calc(var(--H)*.09);font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 3px #0006}
 body.jl .mini{left:4%}body.jr .mini{right:4%}
-.cap,.home{position:absolute;top:calc(var(--H)*.23)}
+.cap,.home{position:absolute;top:calc(var(--H)*.23);border:0;padding:0}
 .cap{right:4.5%;width:calc(var(--H)*.085);height:calc(var(--H)*.085);border-radius:3px;background:#1f1f23;box-shadow:inset 0 0 0 2px #2c2c32}
 .home{left:4%;width:calc(var(--H)*.1);height:calc(var(--H)*.1);border-radius:50%;background:#1f1f23;box-shadow:0 0 0 2px #c9c9cf55;color:#bbb;font-size:calc(var(--H)*.06);display:flex;align-items:center;justify-content:center}
 body.jl .home,body.jr .cap,body.jl .mini.mp,body.jr .mini.mn{display:none}
@@ -97,7 +97,7 @@ body.jr .cl .lbl{transform:rotate(90deg)}
     <button class="slr sl" data-b="L">SL</button><button class="slr sr" data-b="R">SR</button>
     <button class="mini mn" data-b="PLUS" aria-label="minus">−</button>
     <button class="mini mp" data-b="PLUS" aria-label="plus">+</button>
-    <span class="cap"></span><span class="home">⌂</span>
+    <button class="cap" data-b="HOME" aria-label="capture"></button><button class="home" data-b="HOME" aria-label="home">⌂</button>
     <div class="stick" id="lstick"><div class="knob"></div></div>
     <div class="cl">
       <button class="pt" data-b="X"><span class="lbl"></span></button>
@@ -107,7 +107,7 @@ body.jr .cl .lbl{transform:rotate(90deg)}
     </div>
     <div class="info">
       <div class="conn"><b id="cst">連線中… Connecting…</b><div class="cd" id="ccode"></div></div>
-      <div class="legend"><b>右鍵</b> 右轉 · <b>下鍵</b> 左轉<br><b>搖桿 ↑</b> 硬降 · <b>↓</b> 軟降<br><b>SL / SR</b> Hold · <b id="lgP">−</b> 開始/暫停</div>
+      <div class="legend"><b>右鍵 / 上鍵</b> 右轉 · <b>下鍵 / 左鍵</b> 左轉<br><b>搖桿 ↑</b> 硬降 · <b>↓</b> 軟降<br><b>SL / SR</b> Hold · <b id="lgP">−</b> 開始/暫停</div>
       <div class="tools"><button id="sideBtn">換紅/藍 Joy-Con</button><button id="helpBtn">? 說明</button><button id="fsBtn">⛶ 全螢幕</button><button id="chgBtn">換代碼</button></div>
     </div>
   </div>
@@ -120,11 +120,11 @@ body.jr .cl .lbl{transform:rotate(90deg)}
     <tr><td>搖桿 ← →</td><td>左右移動<br><small>Move left / right</small></td></tr>
     <tr><td>搖桿 ↓</td><td>軟降（加速落下）<br><small>Soft drop</small></td></tr>
     <tr><td>搖桿 ↑</td><td>硬降（直接落地）<br><small>Hard drop</small></td></tr>
-    <tr><td>右邊的鍵</td><td>向右轉（順時針，等於 A）<br><small>Right button: rotate right (acts as A)</small></td></tr>
-    <tr><td>下面的鍵</td><td>向左轉（逆時針，等於 B）<br><small>Bottom button: rotate left (acts as B)</small></td></tr>
+    <tr><td>右邊 / 上面的鍵</td><td>向右轉（順時針）<br><small>Right or top button: rotate right</small></td></tr>
+    <tr><td>下面 / 左邊的鍵</td><td>向左轉（逆時針）<br><small>Bottom or left button: rotate left</small></td></tr>
     <tr><td>SL / SR</td><td>HOLD 暫存方塊<br><small>Hold piece</small></td></tr>
     <tr><td>− 或 ＋</td><td>開始 / 暫停（藍色是 −，紅色是 ＋）<br><small>Start / pause (− on blue, + on red)</small></td></tr>
-    <tr><td>上面的鍵</td><td>大招（本遊戲額外功能，魔法氣泡沒有）<br><small>Top button: ultimate (extra in this game only)</small></td></tr>
+    <tr><td>⌂ 或 ◻ 小鍵</td><td>大招（本遊戲額外功能，魔法氣泡沒有）<br><small>Home / capture button: ultimate (extra in this game only)</small></td></tr>
   </table>
 </div></div>
 

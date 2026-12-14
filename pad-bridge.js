@@ -2,7 +2,7 @@
  * The phone opens pad.html; this script (on the computer) pairs with it by a short code over
  * Supabase Realtime and turns each button into the game's own keyboard keys.
  * Button layout follows 魔法氣泡 特趣思 (Puyo Puyo Tetris) on Switch:
- *   D-pad / left stick ←→ move · ↓ soft drop · ↑ hard drop · A rotate right · B rotate left
+ *   Sideways Joy-Con (PPT): stick ←→ move · ↓ soft drop · ↑ hard drop · right/top button rotate right · bottom/left rotate left · SL/SR hold · +/− pause
  *   L / R / ZL / ZR hold · + pause/start. X = this game's ultimate (extra, not in PPT).
  */
 (function(){
@@ -12,7 +12,7 @@ const CFG={url:'https://nqkvrpvadfqpyjqbkvxv.supabase.co',key:'sb_publishable_gT
 const QR_SRC='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
 // Switch button -> [game key, held?]. held keys (move / soft drop) use refcounts so D-pad + stick don't fight.
 const MAP={DL:['a',1],DR:['d',1],DD:['s',1],DU:['w',0],SL:['a',1],SR:['d',1],SD:['s',1],SU:['w',0],
-  A:['p',0],B:['l',0],L:[' ',0],R:[' ',0],ZL:[' ',0],ZR:[' ',0],X:['q',0]};
+  A:['p',0],B:['l',0],X:['p',0],Y:['l',0],L:[' ',0],R:[' ',0],ZL:[' ',0],ZR:[' ',0],HOME:['q',0]}; // sideways Joy-Con: all four face buttons rotate (PPT)
 const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 let opts={},code='',sb=null,ch=null,phoneId=null,lastRx=0,wd=0,ui=null,status='off';
 const down={};            // button -> true while held
@@ -86,11 +86,11 @@ const ROWS=[
  ['搖桿 ← →','左右移動','Stick left / right: move'],
  ['搖桿 ↓','軟降（加速落下）','Stick down: soft drop'],
  ['搖桿 ↑','硬降（直接落地）','Stick up: hard drop'],
- ['右邊的鍵','向右轉（順時針，等於 A）','Right button: rotate right (A)'],
- ['下面的鍵','向左轉（逆時針，等於 B）','Bottom button: rotate left (B)'],
+ ['右邊 / 上面的鍵','向右轉（順時針）','Right or top button: rotate right'],
+ ['下面 / 左邊的鍵','向左轉（逆時針）','Bottom or left button: rotate left'],
  ['SL / SR','HOLD 暫存方塊','Hold piece'],
  ['− 或 ＋','開始 / 暫停','Start / pause'],
- ['上面的鍵','大招（本遊戲額外功能，魔法氣泡沒有）','Top button: ultimate (extra in this game only)']
+ ['⌂ 或 ◻ 小鍵','大招（本遊戲額外功能，魔法氣泡沒有）','Home / capture button: ultimate (extra in this game only)']
 ];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function stText(){return status==='on'?['on','✅ 手機已連線，可以開始玩','Phone connected — ready to play']:status==='err'?['e','⚠️ 連線失敗，請重新整理再試','Connection failed — reload and try again']:['w','⏳ 等待手機連線…','Waiting for the phone…']}
