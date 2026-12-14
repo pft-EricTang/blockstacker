@@ -81,14 +81,14 @@ body.playing .pbCard{display:none!important}
 .pbToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#16a34a;color:#fff;padding:8px 16px;border-radius:999px;font:700 14px system-ui,"Noto Sans TC",sans-serif;box-shadow:0 4px 14px #0006;transition:opacity .4s;pointer-events:none}
 `;
 const ROWS=[
- ['十字鍵 / 左搖桿 ← →','左右移動','Move left / right'],
- ['十字鍵 / 左搖桿 ↓','軟降（加速落下）','Soft drop'],
- ['十字鍵 / 左搖桿 ↑','硬降（直接落地）','Hard drop'],
- ['A','向右轉（順時針）','Rotate right (clockwise)'],
- ['B','向左轉（逆時針）','Rotate left (counter-clockwise)'],
- ['L / R / ZL / ZR','HOLD 暫存方塊','Hold piece'],
- ['＋','暫停 / 開始','Pause / start'],
- ['X','大招（本遊戲額外功能，魔法氣泡沒有）','Ultimate (extra in this game only)']
+ ['搖桿 ← →','左右移動','Stick left / right: move'],
+ ['搖桿 ↓','軟降（加速落下）','Stick down: soft drop'],
+ ['搖桿 ↑','硬降（直接落地）','Stick up: hard drop'],
+ ['右邊的鍵','向右轉（順時針，等於 A）','Right button: rotate right (A)'],
+ ['下面的鍵','向左轉（逆時針，等於 B）','Bottom button: rotate left (B)'],
+ ['SL / SR','HOLD 暫存方塊','Hold piece'],
+ ['− 或 ＋','開始 / 暫停','Start / pause'],
+ ['上面的鍵','大招（本遊戲額外功能，魔法氣泡沒有）','Top button: ultimate (extra in this game only)']
 ];
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function stText(){return status==='on'?['on','✅ 手機已連線，可以開始玩','Phone connected — ready to play']:status==='err'?['e','⚠️ 連線失敗，請重新整理再試','Connection failed — reload and try again']:['w','⏳ 等待手機連線…','Waiting for the phone…']}
@@ -107,7 +107,7 @@ function drawQR(){const box=ui.m.querySelector('.qr');const url=padUrl();
 function openModal(){
   connect();const url=padUrl();
   ui.m.querySelector('.bx').innerHTML='<button class="x" aria-label="close">✕</button>'+
-   '<h3>🎮 模擬 Switch 手把<small>用手機當 Switch 手把（按鍵照「魔法氣泡 特趣思」）Use your phone as a Switch controller (Puyo Puyo Tetris layout)</small></h3>'+
+   '<h3>🎮 模擬 Switch 手把<small>手機變成一支橫握的 Joy-Con（按鍵照「魔法氣泡 特趣思」）Your phone becomes one sideways Joy-Con (Puyo Puyo Tetris layout)</small></h3>'+
    '<div class="row"><div class="qr">QR 載入中… Loading…</div><div style="flex:1;min-width:200px">'+
    '<div style="font-size:13px">① 用手機掃 QR 碼<br><small style="color:#8b93a9">Scan the QR code with your phone</small></div>'+
    '<div style="font-size:13px;margin-top:8px">② 或在手機打開連結，輸入代碼<br><small style="color:#8b93a9">Or open the link on your phone and enter the code</small></div>'+
@@ -115,7 +115,7 @@ function openModal(){
    '<div class="lnk"><input readonly value="'+esc(url)+'"><button class="s" data-a="copy">複製 Copy</button></div>'+
    '<div class="stt"></div></div></div>'+
    '<b style="font-size:14px">按鍵對照 Button map</b><table>'+ROWS.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'<br><small>'+esc(r[2])+'</small></td></tr>').join('')+'</table>'+
-   '<div class="tip">💡 手機請橫放；手把畫面上按 − 可以看按鍵說明。關掉這個視窗不會斷線。<br>Hold the phone sideways; press − on the controller to see the button map. Closing this window keeps the connection.<br>'+
+   '<div class="tip">💡 手機請橫放，像比賽時一樣單手橫握一支 Joy-Con；手把畫面上按「? 說明」可以看按鍵。關掉這個視窗不會斷線。<br>Hold the phone sideways like one Joy-Con; tap “? 說明” on the controller for the button map. Closing this window keeps the connection.<br>'+
    '💡 兩人同一台電腦練習：開兩個瀏覽器視窗左右並排（用多人連線進同一房間），每個視窗各配對一支手機。<br>Two players, one computer: open two browser windows side by side (join the same room), and pair one phone to each window.</div>'+
    '<div style="margin-top:10px;text-align:right"><button class="s" data-a="new">換一組代碼 New code</button></div>';
   ui.m.classList.add('on');paint();drawQR();
@@ -126,7 +126,7 @@ function mount(where,pos,o){
   if(ui)return;opts=o||{};
   const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
   const card=document.createElement('button');card.type='button';card.className='pbCard';
-  card.innerHTML='<span>🎮 新功能 New！<b>模擬 Switch 手把 Phone as Switch controller</b><br><small>手機當手把、按鍵照「魔法氣泡 特趣思」，在電腦畫面上練習尾牙比賽<br>Use your phone as a Switch pad with Puyo Puyo Tetris buttons and play on this screen.</small><br><span class="st"></span></span><span class="go">配對 Pair ➜</span>';
+  card.innerHTML='<span>🎮 新功能 New！<b>模擬 Switch 手把 Phone as Switch controller</b><br><small>手機變成一支橫握 Joy-Con、按鍵照「魔法氣泡 特趣思」，在電腦畫面上練習尾牙比賽<br>Your phone becomes one sideways Joy-Con with Puyo Puyo Tetris buttons and play on this screen.</small><br><span class="st"></span></span><span class="go">配對 Pair ➜</span>';
   if(where&&where.parentNode){if(pos==='before')where.parentNode.insertBefore(card,where);else where.parentNode.insertBefore(card,where.nextSibling)}
   else document.body.insertBefore(card,document.body.firstChild);
   const m=document.createElement('div');m.id='pbM';m.innerHTML='<div class="bx"></div>';document.body.appendChild(m);

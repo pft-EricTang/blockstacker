@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1b1b1f">
+<meta name="theme-color" content="#0d0d10">
 <title>模擬 Switch 手把 | Phone Switch Controller</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
@@ -25,56 +25,51 @@ button{font:inherit;color:inherit}
 #join .go{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:16px}
 #join .err{color:#f87171;font-size:13px;min-height:18px;margin-top:6px}
 
-/* ---------- controller: two Joy-Con on the sides of a Switch-style screen ---------- */
-:root{--vh:100vh;--H:calc(var(--vh) - 14px);--W:min(calc(var(--H) * .62),31vw);--blue:#00b4d8;--blue2:#0096c7;--red:#ff4554;--red2:#e63946}
-#pad{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:0;background:#0d0d10;
-  padding:7px max(6px,env(safe-area-inset-right)) 7px max(6px,env(safe-area-inset-left))}
-.jc{position:relative;flex:none;width:var(--W);height:var(--H);box-shadow:inset 0 2px 0 #ffffff40,inset 0 -3px 6px #0004,0 6px 18px #000a}
-.jc.l{background:linear-gradient(160deg,var(--blue),var(--blue2));border-radius:calc(var(--W)*.5) 10px 10px calc(var(--W)*.5) / calc(var(--W)*.42) 10px 10px calc(var(--W)*.42)}
-.jc.r{background:linear-gradient(200deg,var(--red),var(--red2));border-radius:10px calc(var(--W)*.5) calc(var(--W)*.5) 10px / 10px calc(var(--W)*.42) calc(var(--W)*.42) 10px}
-/* shoulder buttons follow the top outer curve; ZL/ZR peek out behind L/R */
-.jc .zb,.jc .sb{position:absolute;top:0;border:0;color:#e9e9ee;font-weight:800;display:flex;justify-content:center;width:80%}
-.jc .zb{height:calc(var(--W)*.22);font-size:calc(var(--W)*.06);align-items:flex-start;padding-top:calc(var(--W)*.012);background:linear-gradient(180deg,#1c1c20,#2a2a2f);color:#b9b9c4}
-.jc .sb{top:calc(var(--W)*.085);height:calc(var(--W)*.15);font-size:calc(var(--W)*.075);align-items:center;background:linear-gradient(180deg,#45454d,#2b2b31);box-shadow:0 2px 3px #0006,inset 0 1px 0 #ffffff26}
-.jc.l .zb,.jc.l .sb{left:0;border-radius:calc(var(--W)*.5) 6px 4px 4px / calc(var(--W)*.42) 6px 4px 4px}
-.jc.r .zb,.jc.r .sb{right:0;border-radius:6px calc(var(--W)*.5) 4px 4px / 6px calc(var(--W)*.42) 4px 4px}
-.jc .sb{border-radius:calc(var(--W)*.45) 6px 4px 4px / calc(var(--W)*.3) 6px 4px 4px!important}
-.jc.r .sb{border-radius:6px calc(var(--W)*.45) 4px 4px / 6px calc(var(--W)*.3) 4px 4px!important}
-.jc.l .zb,.jc.l .sb{padding-left:8%}.jc.r .zb,.jc.r .sb{padding-right:8%}
-.jc .body{position:absolute;left:0;right:0;bottom:0;top:calc(var(--W)*.27)}
-.mini{position:absolute;width:calc(var(--W)*.13);height:calc(var(--W)*.13);border-radius:50%;border:0;background:#1f1f23;color:#ddd;font-size:calc(var(--W)*.11);font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 3px #0006}
-.jc.l .mini{right:9%;top:2%}.jc.r .mini{left:9%;top:2%}
-/* sticks */
-.stick{position:absolute;left:50%;width:calc(var(--W)*.5);height:calc(var(--W)*.5);transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,#18181b 0 60%,#2a2a2f 62% 100%);box-shadow:inset 0 3px 8px #000c,0 1px 0 #ffffff30}
+/* ---------- controller: ONE Joy-Con held sideways (each player at the party gets one) ---------- */
+:root{--vh:100vh;--blue:#00b4d8;--blue2:#0090c0;--red:#ff4554;--red2:#e0303f}
+#pad{position:fixed;inset:0;background:#0d0d10;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.jc{--H:calc(var(--vh) - 12px);--U:min(var(--H),42vw);position:relative;width:100%;height:100%;max-height:calc(var(--H));
+  border-radius:18px 18px calc(var(--H)*.42) calc(var(--H)*.42) / 18px 18px calc(var(--H)*.5) calc(var(--H)*.5);
+  background:linear-gradient(180deg,var(--blue),var(--blue2));box-shadow:inset 0 3px 0 #ffffff40,inset 0 -6px 12px #0003,0 8px 20px #000a}
+body.jr .jc{background:linear-gradient(180deg,var(--red),var(--red2))}
+/* rail on top with SL / SR */
+.rail{position:absolute;left:3%;right:3%;top:0;height:calc(var(--H)*.07);background:#1d1d22;border-radius:0 0 8px 8px;opacity:.9}
+.slr{position:absolute;top:0;width:19%;height:calc(var(--H)*.17);border:0;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#26262c,#3d3d45);color:#eee;font-weight:800;font-size:calc(var(--H)*.06);box-shadow:0 3px 4px #0007}
+.slr.sl{left:7%}.slr.sr{right:7%}
+/* small round − / + and capture / home */
+.mini{position:absolute;top:calc(var(--H)*.22);width:calc(var(--H)*.11);height:calc(var(--H)*.11);border-radius:50%;border:0;background:#1f1f23;color:#ddd;font-size:calc(var(--H)*.09);font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 3px #0006}
+body.jl .mini{left:6%}body.jr .mini{right:6%}
+.cap,.home{position:absolute;top:calc(var(--H)*.23)}
+.cap{right:6%;width:calc(var(--H)*.085);height:calc(var(--H)*.085);border-radius:3px;background:#1f1f23;box-shadow:inset 0 0 0 2px #2c2c32}
+.home{left:6%;width:calc(var(--H)*.1);height:calc(var(--H)*.1);border-radius:50%;background:#1f1f23;box-shadow:0 0 0 2px #c9c9cf55;color:#bbb;font-size:calc(var(--H)*.06);display:flex;align-items:center;justify-content:center}
+body.jl .home,body.jr .cap,body.jl .pl,body.jr .mn{display:none}
+/* stick on the left */
+.stick{position:absolute;left:9%;top:29%;width:calc(var(--U)*.52);height:calc(var(--U)*.52);border-radius:50%;background:radial-gradient(circle,#18181b 0 60%,#2a2a2f 62% 100%);box-shadow:inset 0 3px 8px #000c,0 1px 0 #ffffff30}
 .stick .knob{position:absolute;left:50%;top:50%;width:72%;height:72%;margin:-36% 0 0 -36%;border-radius:50%;
   background:radial-gradient(circle at 50% 45%,#3b3b42 0 38%,#2a2a30 40% 62%,#1c1c21 64%);box-shadow:0 4px 8px #000b,inset 0 1px 1px #ffffff26;transition:transform .06s}
 .stick .knob::after{content:"";position:absolute;inset:22%;border-radius:50%;background:repeating-radial-gradient(circle,#34343a 0 2px,#2c2c32 2px 4px)}
 .stick.on .knob{transition:none}
-.jc.l .stick{top:8%}
-.jc.r .stick{top:57%;width:calc(var(--W)*.46);height:calc(var(--W)*.46);opacity:.85;pointer-events:none}
-/* round button clusters: left = direction buttons, right = ABXY */
-.cl{position:absolute;left:50%;width:calc(var(--W)*.7);height:calc(var(--W)*.7);transform:translateX(-50%)}
-.jc.l .cl{top:49%;width:calc(var(--W)*.64);height:calc(var(--W)*.64)}.jc.r .cl{top:4%}
-.cl>*{position:absolute;width:36%;height:36%;border-radius:50%;border:0;background:radial-gradient(circle at 45% 35%,#33333a,#1b1b1f 70%);color:#e8e8ee;
-  display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:calc(var(--W)*.1);box-shadow:0 3px 4px #0007,inset 0 1px 1px #ffffff22}
-.cl .u,.cl .x{left:32%;top:0}.cl .d,.cl .b{left:32%;bottom:0}.cl .lf,.cl .y{left:0;top:32%}.cl .rt,.cl .a{right:0;top:32%}
-.cl i{font-size:calc(var(--W)*.075)}
+/* four round buttons on the right: right = A (rotate right), down = B (rotate left) */
+.cl{position:absolute;right:7%;top:25%;width:calc(var(--U)*.62);height:calc(var(--U)*.62)}
+.cl button{position:absolute;width:36%;height:36%;border-radius:50%;border:0;background:radial-gradient(circle at 45% 35%,#33333a,#1b1b1f 70%);color:#e8e8ee;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--U)*.075);box-shadow:0 3px 4px #0007,inset 0 1px 1px #ffffff22}
+.cl .pt{left:32%;top:0}.cl .pb{left:32%;bottom:0}.cl .pl{left:0;top:32%}.cl .pr{right:0;top:32%}
+.cl .lbl{display:inline-block}
+body.jl .cl .lbl{font-size:calc(var(--H)*.055)}
+body.jr .cl .lbl{transform:rotate(90deg)}
 .cl .on,button.on{filter:brightness(1.9);transform:scale(.93)}
-.cap{position:absolute;right:11%;bottom:4%;width:calc(var(--W)*.11);height:calc(var(--W)*.11);border-radius:3px;background:#1f1f23;box-shadow:inset 0 0 0 2px #2c2c32}
-.home{position:absolute;left:10%;bottom:4%;width:calc(var(--W)*.13);height:calc(var(--W)*.13);border-radius:50%;background:#1f1f23;box-shadow:0 0 0 2px #c9c9cf55;color:#bbb;font-size:calc(var(--W)*.08);display:flex;align-items:center;justify-content:center}
-/* middle "screen" */
-.scr{flex:1;min-width:0;height:calc(var(--H) - 0px);background:#222226;border-radius:4px;padding:calc(var(--H)*.04);box-shadow:inset 0 0 0 1px #34343a}
-.scr .in{height:100%;background:linear-gradient(160deg,#16161b,#101014);border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--H)*.035) 8px;overflow:hidden;text-align:center}
-.conn{font-size:clamp(11px,calc(var(--H)*.034),15px);line-height:1.35}
-.conn b{display:inline-block;padding:3px 10px;border-radius:999px;background:#5b4a14;color:#ffd76a}
+.cl .tag,.stick .tag{position:absolute;white-space:nowrap;font-size:clamp(10px,calc(var(--H)*.034),14px);font-weight:800;color:#fff;text-shadow:0 1px 2px #0008;pointer-events:none}
+/* centre: status, code, help */
+.info{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--H)*.2);width:26%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--H)*.025);text-align:center}
+.conn{font-size:clamp(10px,calc(var(--H)*.032),14px);line-height:1.3}
+.conn b{display:inline-block;padding:3px 9px;border-radius:999px;background:#5b4a14;color:#ffd76a}
 .conn b.on{background:#14532d;color:#86efac}.conn b.e{background:#5b1414;color:#fca5a5}
-.conn .cd{font:800 clamp(14px,calc(var(--H)*.06),24px) ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#ffc857;margin-top:3px}
-.legend{display:grid;grid-template-columns:auto auto;gap:2px 10px;font-size:clamp(10px,calc(var(--H)*.032),14px);line-height:1.3;text-align:left;color:#d6d6de}
-.legend b{color:#ffc857;white-space:nowrap;text-align:right}
-.legend span small{color:#8a8a98}
-.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.tools button{border:1px solid #3c3c46;background:#26262d;border-radius:999px;padding:4px 10px;font-size:clamp(10px,calc(var(--H)*.03),12px);font-weight:700}
-@media (max-width:700px){.legend span small{display:none}}
+.conn .cd{font:800 clamp(14px,calc(var(--H)*.06),24px) ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#fff;margin-top:3px;text-shadow:0 1px 2px #0006}
+.tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.tools button{border:0;background:#0000003a;color:#fff;border-radius:999px;padding:4px 9px;font-size:clamp(10px,calc(var(--H)*.03),12px);font-weight:700}
+.legend{font-size:clamp(9px,calc(var(--H)*.03),12px);line-height:1.45;color:#ffffffe6;text-shadow:0 1px 2px #0007}
+.legend b{color:#fff}
+
 /* overlays */
 .ov{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px;touch-action:auto}
 .ov .bx{position:relative;max-width:640px;width:100%;max-height:92vh;overflow:auto;background:#1d1d23;border:1px solid #33333d;border-radius:14px;padding:16px 16px 12px}
@@ -97,53 +92,39 @@ button{font:inherit;color:inherit}
 </div></div>
 
 <div id="pad" class="hidden">
-  <div class="jc l">
-    <button class="zb" data-b="ZL">ZL</button><button class="sb" data-b="L">L</button>
-    <div class="body">
-      <button class="mini" data-b="MINUS" aria-label="minus">−</button>
-      <div class="stick" id="lstick"><div class="knob"></div></div>
-      <div class="cl" id="dpad"><i class="u">▲</i><i class="lf">◀</i><i class="rt">▶</i><i class="d">▼</i></div>
-      <span class="cap"></span>
+  <div class="jc">
+    <div class="rail"></div>
+    <button class="slr sl" data-b="L">SL</button><button class="slr sr" data-b="R">SR</button>
+    <button class="mini mn" data-b="PLUS" aria-label="minus">−</button>
+    <button class="mini pl" data-b="PLUS" aria-label="plus">+</button>
+    <span class="cap"></span><span class="home">⌂</span>
+    <div class="stick" id="lstick"><div class="knob"></div></div>
+    <div class="cl">
+      <button class="pt" data-b="X"><span class="lbl"></span></button>
+      <button class="pl" data-b="Y"><span class="lbl"></span></button>
+      <button class="pr" data-b="A"><span class="lbl"></span></button>
+      <button class="pb" data-b="B"><span class="lbl"></span></button>
     </div>
-  </div>
-  <div class="scr"><div class="in">
-    <div class="conn"><b id="cst">連線中… Connecting…</b><div class="cd" id="ccode"></div></div>
-    <div class="legend">
-      <b>← →</b><span>移動 <small>Move</small></span>
-      <b>↓ / ↑</b><span>軟降 / 硬降 <small>Soft / hard drop</small></span>
-      <b>A / B</b><span>右轉 / 左轉 <small>Rotate R / L</small></span>
-      <b>L R ZL ZR</b><span>Hold 暫存 <small>Hold</small></span>
-      <b>＋</b><span>開始 / 暫停 <small>Start / pause</small></span>
-    </div>
-    <div class="tools"><button id="fsBtn">⛶ 全螢幕 Full</button><button id="helpBtn">? 說明 Help</button><button id="chgBtn">換代碼 Code</button></div>
-  </div></div>
-  <div class="jc r">
-    <button class="zb" data-b="ZR">ZR</button><button class="sb" data-b="R">R</button>
-    <div class="body">
-      <button class="mini" data-b="PLUS" aria-label="plus">+</button>
-      <div class="cl">
-        <button class="x" data-b="X">X</button><button class="y" data-b="Y">Y</button>
-        <button class="a" data-b="A">A</button><button class="b" data-b="B">B</button>
-      </div>
-      <div class="stick" id="rstick" aria-hidden="true"><div class="knob"></div></div>
-      <span class="home">⌂</span>
+    <div class="info">
+      <div class="conn"><b id="cst">連線中… Connecting…</b><div class="cd" id="ccode"></div></div>
+      <div class="legend"><b>右鍵</b> 右轉 · <b>下鍵</b> 左轉<br><b>搖桿 ↑</b> 硬降 · <b>↓</b> 軟降<br><b>SL / SR</b> Hold · <b id="lgP">−</b> 開始/暫停</div>
+      <div class="tools"><button id="sideBtn">換紅/藍 Joy-Con</button><button id="helpBtn">? 說明</button><button id="fsBtn">⛶ 全螢幕</button><button id="chgBtn">換代碼</button></div>
     </div>
   </div>
 </div>
 
 <div class="ov hidden" id="help"><div class="bx">
   <button class="xx" data-close="help" aria-label="close">✕</button>
-  <h2>按鍵對照（照「魔法氣泡 特趣思」Switch 版）<small>Button map (Puyo Puyo Tetris on Switch)</small></h2>
+  <h2>單支 Joy-Con 橫握的按鍵（照「魔法氣泡 特趣思」）<small>One sideways Joy-Con, Puyo Puyo Tetris layout</small></h2>
   <table>
-    <tr><td>十字鍵 / 左搖桿 ← →</td><td>左右移動<br><small>Move left / right</small></td></tr>
-    <tr><td>十字鍵 / 左搖桿 ↓</td><td>軟降（加速落下）<br><small>Soft drop</small></td></tr>
-    <tr><td>十字鍵 / 左搖桿 ↑</td><td>硬降（直接落地）<br><small>Hard drop</small></td></tr>
-    <tr><td>A</td><td>向右轉（順時針）<br><small>Rotate right (clockwise)</small></td></tr>
-    <tr><td>B</td><td>向左轉（逆時針）<br><small>Rotate left (counter-clockwise)</small></td></tr>
-    <tr><td>L / R / ZL / ZR</td><td>HOLD 暫存方塊<br><small>Hold piece</small></td></tr>
-    <tr><td>＋</td><td>暫停 / 開始<br><small>Pause / start</small></td></tr>
-    <tr><td>−</td><td>打開這個說明<br><small>Show this help</small></td></tr>
-    <tr><td>X</td><td>大招（本遊戲額外功能，魔法氣泡沒有）<br><small>Ultimate (extra in this game only)</small></td></tr>
+    <tr><td>搖桿 ← →</td><td>左右移動<br><small>Move left / right</small></td></tr>
+    <tr><td>搖桿 ↓</td><td>軟降（加速落下）<br><small>Soft drop</small></td></tr>
+    <tr><td>搖桿 ↑</td><td>硬降（直接落地）<br><small>Hard drop</small></td></tr>
+    <tr><td>右邊的鍵</td><td>向右轉（順時針，等於 A）<br><small>Right button: rotate right (acts as A)</small></td></tr>
+    <tr><td>下面的鍵</td><td>向左轉（逆時針，等於 B）<br><small>Bottom button: rotate left (acts as B)</small></td></tr>
+    <tr><td>SL / SR</td><td>HOLD 暫存方塊<br><small>Hold piece</small></td></tr>
+    <tr><td>− 或 ＋</td><td>開始 / 暫停（藍色是 −，紅色是 ＋）<br><small>Start / pause (− on blue, + on red)</small></td></tr>
+    <tr><td>上面的鍵</td><td>大招（本遊戲額外功能，魔法氣泡沒有）<br><small>Top button: ultimate (extra in this game only)</small></td></tr>
   </table>
 </div></div>
 
@@ -181,8 +162,7 @@ function start(c){
 }
 function press(b,d){
   d=!!d;if(!!held[b]===d)return;held[b]=d;lastChg=Date.now();
-  if(b==='MINUS'){if(d)toggleHelp();return}
-  tx('p',{id:ID,b,d:d?1:0});
+    tx('p',{id:ID,b,d:d?1:0});
   if(d&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   if(!d&&!Object.keys(held).some(k=>held[k]))tx('st',{id:ID,h:[]});
 }
@@ -218,9 +198,14 @@ function dirControl(el,prefix,opts){
   const end=e=>{if(e.pointerId!==pid)return;pid=null;el.classList.remove('on');if(knob)knob.style.transform='';apply(new Set())};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);
 }
-const dp=$('dpad');
-dirControl(dp,'D',{dead:0.18,parts:{U:dp.querySelector('.u'),D:dp.querySelector('.d'),L:dp.querySelector('.lf'),R:dp.querySelector('.rt')}});
 dirControl($('lstick'),'S',{dead:0.3});
+/* blue (left) or red (right) Joy-Con: same functions by position, different look */
+const LBL={jl:{X:'▲',Y:'◀',A:'▶',B:'▼'},jr:{X:'Y',Y:'B',A:'X',B:'A'}}; // physical letters of a right Joy-Con turned sideways
+function setSide(sd){document.body.classList.remove('jl','jr');document.body.classList.add(sd);
+  document.querySelectorAll('.cl button').forEach(b=>{b.querySelector('.lbl').textContent=LBL[sd][b.dataset.b]});
+  $('lgP').textContent=sd==='jl'?'−':'＋';try{localStorage.setItem('pf_padside',sd)}catch(e){}}
+let side='jr';try{side=localStorage.getItem('pf_padside')==='jl'?'jl':'jr'}catch(e){}
+setSide(side);$('sideBtn').addEventListener('click',()=>{releaseAll();setSide(document.body.classList.contains('jl')?'jr':'jl')});
 
 /* ---------- help, rotate hint, fullscreen ---------- */
 function toggleHelp(){$('help').classList.toggle('hidden')}
