@@ -85,6 +85,7 @@ body[data-v=over] #ov{display:flex}
   <div id="msg" class="msg">單人也能玩：加幾位 AI 同事就能開始。想多人連線就按「建立／加入」，再把邀請連結傳給同事。<br><span class="en">Solo works: add AI bots and start. For multiplayer, press Create / Join and share the invite link.</span></div>
   <button id="bStart" class="go">開始遊戲 Start Game</button>
   <div class="help">🎮 鍵盤 Keys（與一般版相同 same as Block Stacker）：A/D 移動 move　S 軟降 soft drop　W 硬降 hard drop　L/P 逆/順時針 rotate CCW/CW　Space 暫存 hold　　📱 手機 Mobile：點棋盤＝旋轉、左右滑＝移動、下滑＝加速、快速長下滑＝直落，或用下方按鈕 tap = rotate, swipe = move / drop, or use the buttons</div>
+  <div class="help"><button type="button" id="tsBtn"></button> <a href="tspin.html" style="color:#c084fc;font-weight:700">🌀 T 轉練習 T-Spin practice ➜</a></div>
  </div>
 </div>
 <div id="game" class="scr">
@@ -104,6 +105,7 @@ body[data-v=over] #ov{display:flex}
  <div id="ov"></div>
  <div id="big"></div>
 </div>
+<script src="tspin.js"></script>
 <script>
 /* ================= 本機盤面模擬（每位玩家在自己的裝置上跑自己的盤面） ================= */
 const ROWS=20,COLS=10,DAS=150,ARR=45,SOFT=40;
@@ -137,15 +139,16 @@ function move(s,dx,dy){const p=s.p;if(!p)return false;if(!hit(p.m,p.x+dx,p.y+dy,
 function rotate(s,dir){
  const p=s.p;if(!p||p.t==='O')return false;
  const nm=dir>0?rotCW(p.m):rotCCW(p.m);
- for(const[k,j]of[[0,0],[-1,0],[1,0],[0,-1],[-1,-1],[1,-1],[-2,0],[2,0],[0,-2]]){
-  if(!hit(nm,p.x+k,p.y+j,s)){p.m=nm;p.x+=k;p.y+=j;p.r=(p.r+(dir>0?1:3))%4;p.lastRot=true;touched(s);return true}}
+ const ks=TSpin.kicks(p.t,p.r,dir);   /* SRS */
+ for(let n=0;n<ks.length;n++){const[k,j]=ks[n];
+  if(!hit(nm,p.x+k,p.y+j,s)){p.m=nm;p.x+=k;p.y+=j;p.r=(p.r+(dir>0?1:3))%4;p.lastRot=true;p.kick=n;touched(s);return true}}
  return false}
 function tspin(s){
  const p=s.p;if(p.t!=='T'||!p.lastRot)return 0;
  const blk=(c,r)=>hit([[1]],p.x+c,p.y+r,s)?1:0;
  const cs=[blk(0,0),blk(2,0),blk(0,2),blk(2,2)];
  if(cs[0]+cs[1]+cs[2]+cs[3]<3)return 0;
- const f=[[0,1],[1,3],[2,3],[0,2]][p.r];return cs[f[0]]&&cs[f[1]]?2:1}
+ const f=[[0,1],[1,3],[2,3],[0,2]][p.r];return (cs[f[0]]&&cs[f[1]])||p.kick===4?2:1}
 function say(s,t){s.tn++;s.tt=t}
 function addGarbage(s,n){
  if(s.dead||n<=0)return;let over=false;const h=Math.random()*COLS|0;
@@ -608,6 +611,17 @@ function drawOpps(){
   U.emos.forEach(e=>{if(e.to===i){const a=(t-e.t)/1800;if(a<1){c.globalAlpha=1-a;c.font=Math.max(16,s*3)+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(EMO[e.e],bx+5*s,by+ROWS*s*.5-a*s*8);c.globalAlpha=1}}})});
  U.emos=U.emos.filter(e=>t-e.t<1800)}
 function ghostY(s){const p=s.p;let y=p.y;while(!hit(p.m,p.x,y+1,s))y++;return y}
+let tsOn=TSpin.enabled(),tsKey='',tsHint=null;
+function drawTsHint(c,s,bx,by,cs){
+ const p=s.p;if(!tsOn||!p||s.mir>0)return;   /* 操作反向時不提示按鍵 */
+ const key=[s.gv,p.t,p.r,p.x,p.y,p.lastRot,s.hold,s.q.join(''),p.canHold].join();
+ if(key!==tsKey){tsKey=key;tsHint=TSpin.hint({grid:s.grid,cur:{t:p.t,r:p.r,x:p.x,y:p.y,k:p.lastRot?p.kick:-1},hold:s.hold,next:s.q.join(''),canHold:p.canHold})}
+ if(!tsHint)return;
+ c.save();c.translate(bx,by);TSpin.draw(c,tsHint,cs);
+ const W=COLS*cs,y=cs*3;c.fillStyle=tsHint.level==='soon'?'rgba(70,55,0,.85)':'rgba(110,30,170,.9)';c.fillRect(2,y,W-4,32);
+ c.textAlign='center';c.fillStyle='#ffe66d';c.font='bold 11px system-ui';c.fillText(tsHint.msg,W/2,y+13,W-8);
+ c.fillStyle='#fff';c.font='9px system-ui';c.fillText(tsHint.sub,W/2,y+26,W-8);c.restore();
+}
 function drawMe(){
  const w=$('mw'),pw=w.clientWidth,ph=w.clientHeight;const LW=340,LH=430;
  const sc=Math.max(.2,Math.min(pw/LW,ph/LH));const W=Math.floor(LW*sc),H=Math.floor(LH*sc);
@@ -624,6 +638,7 @@ function drawMe(){
    for(let r=0;r<p.m.length;r++)for(let q=0;q<p.m.length;q++)if(p.m[r][q]){
     if(gy+r>=0)cell(c,bx+(p.x+q)*cs,by+(gy+r)*cs,cs,COL[p.t],.22);
     if(p.y+r>=0)cell(c,bx+(p.x+q)*cs,by+(p.y+r)*cs,cs,COL[p.t])}}
+  drawTsHint(c,s,bx,by,cs);
   /* pending garbage bar */
   if(s.pend>0){c.fillStyle='#ff5d5d';const hh=Math.min(ROWS,s.pend)*cs;c.fillRect(bx-8,by+ROWS*cs-hh,5,hh)}
   /* hold / next */
@@ -672,6 +687,7 @@ function press(k,down){
   else if(k==='HD')act(s,'hd');else if(k==='RL')act(s,'rl');else if(k==='RR')act(s,'rr');else if(k==='H')act(s,'hold')}
  else{if(k==='L')s.held.a=0;else if(k==='R')s.held.d=0;else if(k==='D')s.held.s=0}}
 const KM={a:'L',A:'L',d:'R',D:'R',s:'D',S:'D',w:'HD',W:'HD',l:'RL',L:'RL',p:'RR',P:'RR',' ':'H'};
+{const b=$('tsBtn'),t=()=>b.textContent='T轉提示 T-spin hint: '+(tsOn?'ON':'OFF');b.onclick=()=>{b.blur();tsOn=!tsOn;TSpin.setEnabled(tsOn);t()};t()}
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const k=KM[e.key];if(!k)return;e.preventDefault();if(e.repeat)return;press(k,true)});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)press(k,false)});
 addEventListener('blur',()=>{if(ME){ME.held.a=ME.held.d=ME.held.s=0}});

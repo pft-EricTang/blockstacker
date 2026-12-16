@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>T 轉練習 T-Spin Practice</title>
+<style>
+body{margin:0;background:#0d1024;color:#eef0ff;font-family:system-ui,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
+.wrap{max-width:860px;margin:0 auto;padding:14px 12px 24px}
+a{color:#c084fc}
+h1{font-size:22px;margin:4px 0 10px}h1 small{font-size:13px;color:#9aa3d0;font-weight:500}
+#list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button{font:inherit;color:#eef0ff;background:#232a52;border:1px solid #3b447a;border-radius:8px;padding:7px 11px;cursor:pointer}
+button.on{background:#7c3aed;border-color:#c084fc}
+.main{display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.stage{display:flex;gap:10px;align-items:flex-start}
+#board{width:auto;height:min(62vh,560px);background:#080a18;border:2px solid #3b447a;border-radius:6px;touch-action:none}
+#next{width:56px;background:#141a3a;border-radius:6px}
+.side{flex:1;min-width:250px;max-width:380px}
+#goal{font-size:17px;font-weight:800;color:#ffd93d;margin-bottom:6px}
+#tip{font-size:14px;line-height:1.6}#tipEn{font-size:12px;color:#9aa3d0;line-height:1.5;margin-top:4px}
+#msg{margin:10px 0;padding:10px 12px;border-radius:8px;background:#1b2145;font-weight:700;min-height:22px}
+#msg.ok{background:#14532d}#msg.bad{background:#7f1d1d}
+#path{font-size:14px;color:#ffe66d;min-height:40px;line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.keys{font-size:12px;color:#9aa3d0;line-height:1.7}
+#pad{display:none;justify-content:space-between;gap:8px;margin-top:10px}
+#pad div{display:flex;gap:6px}#pad button{font-size:22px;min-width:52px;height:56px;touch-action:none}
+@media (pointer:coarse){#pad{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;padding:8px;background:#0d1024ee}
+.wrap{padding-bottom:90px}#list{flex-wrap:nowrap;overflow-x:auto}#list button{flex:none;white-space:nowrap}
+#board{height:calc(100vh - 290px);height:calc(100dvh - 290px);min-height:260px}h1{font-size:18px}h1 small{display:none}
+.main{gap:8px}#goal{text-align:center}}
+</style></head><body>
+<div class="wrap">
+<a href="index.html">← 回到疊方塊 Back to Block Stacker</a>
+<h1>🌀 T 轉練習 <small>T-Spin Practice · 不限時間、不會自動落下 no timer, no gravity</small></h1>
+<div id="list"></div>
+<div class="main">
+  <div class="stage"><canvas id="board" width="280" height="560"></canvas><canvas id="next" width="56" height="170"></canvas></div>
+  <div class="side">
+    <div id="goal"></div><div id="tip"></div><div id="tipEn"></div>
+    <div id="msg"></div><div id="path"></div>
+    <div class="row"><button id="retry">重來 Retry (R)</button><button id="guide">引導 Guide (H)</button><button id="nextBtn">下一題 Next (Enter)</button></div>
+    <div class="keys">A / D 移動 · S 軟降 · W 硬降（鎖定）· L 逆時針 ⟲ · P 順時針 ⟳<br>方向鍵也可以 Arrow keys work too</div>
+    <div id="pbAnchor" style="margin-top:12px"></div>
+  </div>
+</div>
+<div id="pad"><div><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div><div><button data-k="l">⟲</button><button data-k="p">⟳</button><button data-k="w">⤓</button></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="tspin.js"></script>
+<script src="tspin-lessons.js"></script>
+<script src="pad-bridge.js"></script>
+<script>
+(()=>{
+'use strict';
+const T=TSpin,CS=28,DAS=150,ARR=45,SOFT=40;
+const COL={'#':'#6b7280',I:'#35d6e8',O:'#ffd93d',T:'#b266ff',S:'#4cd964',Z:'#ff5d5d',J:'#4d7cff',L:'#ff9f43'};
+const $=id=>document.getElementById(id);
+const N=TSLessons.LESSONS.length+1;           // last one = random drill
+let idx=0,les,grid,step,p,state,guide=true,done={},gKey='';
+try{done=JSON.parse(localStorage.getItem('pf_tsdone'))||{}}catch(e){}
+function list(){
+  const box=$('list');box.textContent='';
+  for(let i=0;i<N;i++){const b=document.createElement('button');
+    b.textContent=(i<N-1?TSLessons.LESSONS[i].name:'⑦ 實戰隨機題')+(done[i]?' ✓':'');
+    b.className=i===idx?'on':'';b.onclick=()=>{b.blur();load(i)};box.appendChild(b)}
+}
+function load(i,keep){
+  idx=i;
+  if(!keep){les=i<N-1?TSLessons.LESSONS[i]:TSLessons.randomDrill();guide=i<N-1}
+  grid=Array.from({length:T.ROWS},()=>Array(T.COLS).fill(0));
+  les.rows.forEach((r,n)=>[...r].forEach((c,x)=>{if(c==='#')grid[T.ROWS-les.rows.length+n][x]='#'}));
+  step=0;state='play';gKey='';
+  $('tip').textContent=les.tip;$('tipEn').textContent=les.en;
+  say('');list();spawn();
+}
+function spawn(){
+  const s=les.steps[step],t=s.t,st=T.spawnState(t);
+  p={t,x:st.x,y:st.y,r:0,k:-1};
+  $('goal').textContent=s.cells?'第 '+(step+1)+' 步：放好 '+t+'（虛線位置）Place the '+t:'目標 Goal：T-Spin '+['','Single','Double','Triple'][s.lines];
+  draw();
+}
+function say(t,cls){$('msg').textContent=t;$('msg').className=cls||''}
+const mat=()=>T.MATS[p.t][p.r];
+const free=(x,y,m)=>!T.hit(grid,m||mat(),x,y);
+function move(dx,dy){if(!free(p.x+dx,p.y+dy))return false;p.x+=dx;p.y+=dy;p.k=-1;return true}
+function rotate(dir){
+  if(p.t==='O')return;
+  const nr=(p.r+(dir>0?1:3))%4,ks=T.kicks(p.t,p.r,dir);
+  for(let n=0;n<ks.length;n++){const x=p.x+ks[n][0],y=p.y+ks[n][1];
+    if(free(x,y,T.MATS[p.t][nr])){p.x=x;p.y=y;p.r=nr;p.k=n;return}}
+}
+const target=s=>s.cells.map(([x,u])=>[x,T.ROWS-1-u]);
+function drop(){
+  let n=0;while(free(p.x,p.y+1)){p.y++;n++}if(n)p.k=-1;
+  const s=les.steps[step],cells=T.cellsOf(p.t,p.x,p.y,p.r);
+  const spin=p.t==='T'&&p.k>=0?T.spinType(grid,p.x,p.y,p.r,p.k):0;
+  cells.forEach(([x,y])=>{if(y>=0)grid[y][x]=p.t});
+  let cl=0;for(let y=T.ROWS-1;y>=0;y--)if(grid[y].every(v=>v)){grid.splice(y,1);grid.unshift(Array(T.COLS).fill(0));cl++;y++}
+  const ok=s.cells?target(s).every(a=>cells.some(c=>c[0]===a[0]&&c[1]===a[1])):spin===2&&cl===s.lines;
+  if(!ok){state='fail';p=null;
+    say(s.cells?'位置不對，按 R 重來 Wrong spot, press R':(spin===0?'這次不是 T-Spin：最後一個動作要是旋轉。Not a T-spin: rotate last.':'T-Spin 了，但只清 '+cl+' 行（目標 '+s.lines+' 行）Spin OK, wrong line count')+' · R 重來','bad')}
+  else if(step+1<les.steps.length){step++;say(s.cells?'👍 屋簷蓋好了 Nice setup':'✨ 第一個完成，再一次！B2B next','ok');spawn();return}
+  else{state='win';p=null;done[idx]=1;try{localStorage.setItem('pf_tsdone',JSON.stringify(done))}catch(e){}
+    say('🎉 成功！'+(s.cells?'':'T-Spin '+['','Single','Double','Triple'][cl])+'　按 Enter 下一題 Press Enter','ok');list()}
+  draw();
+}
+function guidance(){
+  if(!guide||state!=='play')return null;
+  const s=les.steps[step],key=[idx,step,p.x,p.y,p.r,p.k].join();
+  if(key!==gKey){gKey=key;
+    const tg=s.cells&&target(s);
+    guidance.res=T.search(grid,p.t,p,s.cells?r=>tg.every(a=>r.cells.some(c=>c[0]===a[0]&&c[1]===a[1]))?1:null:r=>r.spin===2&&r.lines===s.lines?1:null)}
+  return guidance.res;
+}
+function cell(c,x,y,col,a){c.globalAlpha=a||1;c.fillStyle=col;c.fillRect(x*CS+1,y*CS+1,CS-2,CS-2);c.fillStyle='rgba(255,255,255,.22)';c.fillRect(x*CS+1,y*CS+1,CS-2,4);c.globalAlpha=1}
+function draw(){
+  const c=$('board').getContext('2d');c.clearRect(0,0,280,560);
+  c.strokeStyle='rgba(255,255,255,.07)';
+  for(let k=1;k<T.COLS;k++){c.beginPath();c.moveTo(k*CS,0);c.lineTo(k*CS,560);c.stroke()}
+  for(let k=1;k<T.ROWS;k++){c.beginPath();c.moveTo(0,k*CS);c.lineTo(280,k*CS);c.stroke()}
+  grid.forEach((r,y)=>r.forEach((v,x)=>{if(v)cell(c,x,y,COL[v])}));
+  const g=p&&guidance();
+  if(g)T.draw(c,{level:'now',cells:g.cells},CS);
+  if(p){let gy=p.y;while(free(p.x,gy+1))gy++;
+    T.cellsOf(p.t,p.x,gy,p.r).forEach(([x,y])=>{if(y>=0)cell(c,x,y,COL[p.t],.25)});
+    T.cellsOf(p.t,p.x,p.y,p.r).forEach(([x,y])=>{if(y>=0)cell(c,x,y,COL[p.t])})}
+  $('path').textContent=g?'按鍵 Inputs：'+T.pathText(g.path):(p&&guide?'這個位置轉不進去了，按 R 重來 No route from here, press R':'');
+  $('guide').className=guide?'on':'';
+  const n=$('next').getContext('2d');n.clearRect(0,0,56,170);n.fillStyle='#9aa3d0';n.font='11px system-ui';n.textAlign='center';n.fillText('NEXT',28,13);
+  les.steps.slice(step+1,step+4).forEach((s,i)=>{const m=T.SH[s.t];m.forEach((r,y)=>r.forEach((v,x)=>{if(v){n.fillStyle=COL[s.t];n.fillRect(28-m.length*6+x*12,26+i*48+y*12,11,11)}}))});
+}
+/* input: same keys as the game; held keys repeat (DAS / ARR / soft drop) */
+const MAP={a:'a',d:'d',s:'s',w:'w',l:'l',p:'p',ArrowLeft:'a',ArrowRight:'d',ArrowDown:'s',ArrowUp:'w'};
+const held={};
+const norm=e=>MAP[e.key.length===1?e.key.toLowerCase():e.key];
+const again=()=>load(idx,true),fwd=()=>load(idx<N-2?idx+1:N-1);
+addEventListener('keydown',e=>{
+  const k=norm(e),raw=e.key.toLowerCase();
+  if(k||raw==='enter'||raw===' ')e.preventDefault();
+  if(e.repeat)return;
+  if(raw==='r')return again();
+  if(raw==='h'){guide=!guide;gKey='';return draw()}
+  if(raw==='enter')return state==='fail'?again():fwd();
+  if(!k||state!=='play')return;
+  if(k==='a'||k==='d'||k==='s')held[k]={t:0,first:true};
+  if(k==='a')move(-1,0);else if(k==='d')move(1,0);else if(k==='s')move(0,1);else if(k==='l')rotate(-1);else if(k==='p')rotate(1);else return drop();
+  draw();
+});
+addEventListener('keyup',e=>{const k=norm(e);if(k)delete held[k]});
+addEventListener('blur',()=>{for(const k in held)delete held[k]});
+let last=performance.now();
+(function loop(now){
+  const dt=Math.min(50,now-last||0);last=now;let moved=false;
+  if(state==='play')for(const k in held){const h=held[k];h.t+=dt;
+    const gap=k==='s'?SOFT:h.first?DAS:ARR;
+    if(h.t>=gap){h.t=0;h.first=false;moved=move(k==='a'?-1:k==='d'?1:0,k==='s'?1:0)||moved}}
+  if(moved)draw();
+  requestAnimationFrame(loop);
+})(last);
+const key=(type,k)=>dispatchEvent(new KeyboardEvent(type,{key:k}));
+$('pad').querySelectorAll('button').forEach(b=>{
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key('keydown',b.dataset.k)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,()=>key('keyup',b.dataset.k)));
+});
+$('retry').onclick=e=>{e.currentTarget.blur();again()};
+$('nextBtn').onclick=e=>{e.currentTarget.blur();fwd()};
+$('guide').onclick=e=>{e.currentTarget.blur();guide=!guide;gKey='';draw()};
+if(window.PadBridge)PadBridge.mount($('pbAnchor'),'after',{onPlus(){state==='win'?fwd():again()}});
+load(0);
+window.__P={state:()=>state,idx:()=>idx,grid:()=>grid,les:()=>les,piece:()=>p,path:()=>{const g=guidance();return g&&g.path},load};
+})();
+</script>
+</body></html>

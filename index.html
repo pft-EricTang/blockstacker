@@ -37,6 +37,7 @@ h1{margin:4px 0 6px;font-size:28px}
   <h1>疊方塊 Block Stacker</h1>
   <p class="sub">鍵盤小遊戲，一局 3 分鐘，每人有自己的盤面。<b>① 選人數 → ② 選玩法 → ③ 開始</b>。Keyboard game, 3 minutes: pick players → pick mode → start.</p>
   <a href="royale.html" class="rcard" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;border-radius:12px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#6d28d9,#2563eb);font-weight:800;border:1px solid #8b5cf6"><span>🧱 新玩法 New！<b>15 人方塊大逃殺 Block Royale</b><br><small style="font-weight:500;opacity:.9">10–15 人同場混戰，淘汰後變觀眾干擾領先者；電腦手機都能玩<br>10–15 players battle royale; eliminated players spectate &amp; jam the leader. PC &amp; mobile.</small></span><span style="background:#fff;color:#4c1d95;padding:7px 14px;border-radius:999px;white-space:nowrap">前往 Go ➜</span></a>
+<a href="tspin.html" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;border-radius:12px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#a21caf,#7c3aed);font-weight:800;border:1px solid #c084fc"><span>🌀 新功能 New！<b>T 轉練習模式 T-Spin Practice</b><br><small style="font-weight:500;opacity:.9">TSS、TSD、TST 實戰教學，附按鍵引導 · Guided T-spin lessons with step-by-step inputs</small></span><span style="background:#fff;color:#6b21a8;padding:7px 14px;border-radius:999px;white-space:nowrap">去練習 Go ➜</span></a>
 <div class="notice">電腦：用鍵盤（操作說明在頁面下方）。手機／平板：點棋盤＝旋轉、左右滑＝移動、下滑＝加速、快速長下滑＝直落，也可用下方按鈕。Phone: tap board = rotate, swipe = move / drop, or use the buttons.</div>
 
 <style>
@@ -234,6 +235,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-o
     <div class="box ctl">
       <button id="rst">重來 Restart</button><button id="pse">暫停 Pause</button>
       <button id="sndBtn" title="音效 Sound" style="padding:2px 10px">🔊</button><span class="tog">Hard Drop 硬降 <button id="hdBtn" style="padding:2px 10px">ON</button></span>
+      <span class="tog">T轉提示 T-spin hint <button id="tsBtn" style="padding:2px 10px">ON</button></span>
     </div>
   </div>
   </div>
@@ -293,6 +295,7 @@ h3{margin:0 0 8px;font-size:15px}
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="tspin.js"></script>
 <div id="pad" class="hidden">
   <div id="padSk"></div>
   <div class="padrow">
@@ -383,6 +386,12 @@ function assignSlots(){
   guests.forEach(c=>{c.slot=k<MAXN-1?++k:0;
     if(c.slot&&c.team===undefined){const a=countTeam(0,c),b=countTeam(1,c);c.team=a>=TCAP?1:b>=TCAP?0:a<2?0:a<=b?0:1}
     try{c.send({role:c.slot?'guest':'spec',slot:c.slot})}catch(e){}});
+}
+/* 新局開始時，上一局的按鍵一律視為處理過，避免重播到新盤面 */
+function skipOldActs(pr){
+  if(!pr||!Array.isArray(pr.acts))return;
+  const ep=pr.ep||'x';
+  for(const a of pr.acts)if(Array.isArray(a)&&a[0]>(lastAct[ep]||0))lastAct[ep]=a[0];
 }
 function feedPartner(i,pr){
   if(!pr||!S||i<1||i>=S.np||!S.pl[i])return;
@@ -652,7 +661,6 @@ function newSim(np){
   for(let i=0;i<np;i++)S.pl.push(mkPl());
   S.pl[0].held={a:!!keys.a,d:!!keys.d,s:!!keys.s};
   for(let i=0;i<np;i++)nextFor(i);
-  for(const k in lastAct)delete lastAct[k];
 }
 function spawn(i,t){
   const pl=S.pl[i],m=SH[t].map(r=>r.slice()),n=m.length;
@@ -788,8 +796,9 @@ function move(pl,dx,dy){const p=pl.p;if(!p)return false;
 function rotate(pl,dir){
   const p=pl.p;if(!p||p.t==='O')return;
   const nm=dir>0?rotCW(p.m):rotCCW(p.m);
-  for(const[k,j]of[[0,0],[-1,0],[1,0],[0,-1],[-1,-1],[1,-1],[-2,0],[2,0],[0,-2]]){
-    if(!hit(nm,p.x+k,p.y+j,pl)){p.m=nm;p.x+=k;p.y+=j;p.r=(p.r+(dir>0?1:3))%4;p.lastRot=true;touched(pl);return}}
+  const ks=TSpin.kicks(p.t,p.r,dir);   /* SRS 標準旋轉（與 魔法氣泡 特趣思 相同系統） */
+  for(let n=0;n<ks.length;n++){const[k,j]=ks[n];
+    if(!hit(nm,p.x+k,p.y+j,pl)){p.m=nm;p.x+=k;p.y+=j;p.r=(p.r+(dir>0?1:3))%4;p.lastRot=true;p.kick=n;touched(pl);return}}
 }
 function tspin(pl){
   const p=pl.p;if(p.t!=='T'||!p.lastRot)return 0;
@@ -797,7 +806,7 @@ function tspin(pl){
   const cs=[blk(0,0),blk(2,0),blk(0,2),blk(2,2)];
   if(cs[0]+cs[1]+cs[2]+cs[3]<3)return 0;
   const f=[[0,1],[1,3],[2,3],[0,2]][p.r];
-  return cs[f[0]]&&cs[f[1]]?2:1;
+  return (cs[f[0]]&&cs[f[1]])||p.kick===4?2:1;
 }
 function toast(pl,t){pl.tn++;pl.tt=t}
 function lock(i){
@@ -867,7 +876,7 @@ function snapshot(){
     if(!q){pls.push({b:'.'.repeat(COLS*ROWS),p:0,h:'',q:'',sc:0,ln:0,lv:1,cb:0,d:0,tn:0,tt:''});continue}
     let nx='';for(let k=0;k<5;k++)nx+=pieceAt(q.ix+k);
     pls.push({b:q.grid.map(r=>r.map(v=>v||'.').join('')).join(''),p:q.p?[q.p.t,q.p.r,q.p.x,q.p.y]:0,h:q.hold,q:nx,
-      sc:q.score,ln:q.lines,lv:q.level,cb:Math.max(0,q.combo-1),d:q.dead?1:0,tn:q.tn,tt:q.tt,bl:q.blind>0?1:0,fs:q.fast>0?1:0});
+      sc:q.score,ln:q.lines,lv:q.level,k:q.p&&q.p.lastRot?q.p.kick:-1,ch:q.p&&q.p.canHold?1:0,cb:Math.max(0,q.combo-1),d:q.dead?1:0,tn:q.tn,tt:q.tt,bl:q.blind>0?1:0,fs:q.fast>0?1:0});
   }
   const lbL=seatList(),nn=[];
   for(let i=0;i<np;i++)nn.push(lbL[i]?lbL[i].name:((S&&S.names&&S.names[i])||''));
@@ -1022,7 +1031,7 @@ function startGame(){
   if(!isHost())return;
   if(rm&&!gameActive()&&playerGuests().some(c=>!c.ready))return;
   assignSlots();newSim(nPlayers());
-  playerGuests().forEach(c=>feedPartner(c.slot,c.last));
+  playerGuests().forEach(c=>{skipOldActs(c.last);feedPartner(c.slot,c.last)});
   paint();
 }
 function togglePause(){
@@ -1062,6 +1071,7 @@ function drawPlayer(i,q){
       if(!q.bl&&gy!==p.y&&gy+r>=0)cell(bc,p.x+c,gy+r,COL[p.t],CS,.22);
       if(p.y+r>=0)cell(bc,p.x+c,p.y+r,COL[p.t],CS)}
   }
+  if(i===myIdx()&&q.p&&!q.d&&!q.bl)drawTsHint(bc,q);
   if(q.d){bc.fillStyle='rgba(8,10,16,.7)';bc.fillRect(0,0,COLS*CS,ROWS*CS);bc.fillStyle='#fff';bc.font='bold 22px sans-serif';bc.textAlign='center';bc.fillText('TOP OUT',COLS*CS/2,ROWS*CS/2);bc.textAlign='left'}
   cd.h.clearRect(0,0,88,56);cd.n.clearRect(0,0,88,200);
   if(q.h)mini(cd.h,q.h,q.h==='I'?0:q.h==='O'?1:.5,.3,20);
@@ -1073,6 +1083,23 @@ function drawPlayer(i,q){
   if(q.tn!==lastToast[i]){lastToast[i]=q.tn;if(q.tt){fxToast(i,q.tt);const e=$('t'+i);e.textContent=q.tt;e.classList.add('on');clearTimeout(toastT[i]);toastT[i]=setTimeout(()=>e.classList.remove('on'),1100)}}
 }
 const TC=['#ff5d8f','#35d6e8'];
+/* T 轉時機提示 T-spin opportunity hint (own board only) */
+let tsOn=TSpin.enabled(),tsKey='',tsHint=null;
+function drawTsHint(ctx,q){
+  if(!tsOn)return;
+  const key=q.b+q.p.join(',')+q.k+q.h+q.q+q.ch;
+  if(key!==tsKey){tsKey=key;
+    const grid=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},(_,c)=>q.b[r*COLS+c]!=='.'?1:0));
+    tsHint=TSpin.hint({grid,cur:{t:q.p[0],r:q.p[1],x:q.p[2],y:q.p[3],k:q.k},hold:q.h,next:q.q,canHold:!!q.ch})}
+  if(!tsHint)return;
+  TSpin.draw(ctx,tsHint,CS);
+  const W=COLS*CS,y=CS*3;
+  ctx.fillStyle=tsHint.level==='soon'?'rgba(70,55,0,.85)':'rgba(110,30,170,.9)';ctx.fillRect(4,y,W-8,42);
+  ctx.textAlign='center';ctx.fillStyle='#ffe66d';ctx.font='bold 15px system-ui';ctx.fillText(tsHint.msg,W/2,y+18,W-16);
+  ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.fillText(tsHint.sub,W/2,y+35,W-16);ctx.textAlign='left';
+}
+function tsBtnText(){$('tsBtn').textContent=tsOn?'ON':'OFF'}
+$('tsBtn').onclick=e=>{e.currentTarget.blur();tsOn=!tsOn;TSpin.setEnabled(tsOn);tsBtnText();paint()};tsBtnText();
 const tName=(sn,t)=>(sn.tmn&&sn.tmn[t])||('隊伍 '+'AB'[t]);
 const teamOf=(sn,i)=>(sn.tms&&sn.tms[i])||0;
 function renderTeams(sn){
